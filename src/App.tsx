@@ -9,6 +9,7 @@ import { Comebacks } from './screens/Comebacks'
 import { Credits } from './screens/Credits'
 import { Daily } from './screens/Daily'
 import { Home } from './screens/Home'
+import { LearningPath } from './screens/LearningPath'
 import { PowerOn } from './screens/PowerOn'
 import { Practice } from './screens/Practice'
 import { Teach } from './screens/Teach'
@@ -44,6 +45,7 @@ export function App() {
         </div>
       )}
       {route === 'daily' ? <Daily />
+        : route === 'path' || route.startsWith('path/') ? <LearningPath lessonId={route.startsWith('path/') ? route.slice(5) : undefined} />
         : route === 'credits' ? <Credits />
         : route === 'comebacks' ? <Comebacks />
         : route === 'teach' ? <Teach />

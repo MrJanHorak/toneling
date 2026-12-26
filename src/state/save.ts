@@ -1,4 +1,5 @@
 import { decodeAssignment, roundCount } from '../game/assignment'
+import { LESSONS, LESSON_GOAL, LESSON_PASS } from '../game/path'
 import { DAILY_ROUNDS, daysBetween } from '../game/daily'
 import type { Levels } from '../game/make'
 import { SCORED_SKILLS, SPOT_KINDS } from '../game/result'
@@ -38,6 +39,8 @@ export interface SaveData {
   history: DailyResult[]
   /** Teacher assignments begun on this device, newest first. */
   assignments: AssignmentProgress[]
+  /** Successful rounds in each guided lesson, capped at its goal. */
+  path: Record<string, number>
 }
 
 export interface AssignmentProgress {
@@ -82,6 +85,7 @@ export const defaultSave = (): SaveData => ({
   daily: { day: null, totals: [] },
   history: [],
   assignments: [],
+  path: {},
 })
 
 // ---------------------------------------------------------------- Loading
@@ -161,6 +165,7 @@ export function parseSave(text: string | null): SaveData {
         ? [{ day: played, totals, streak: num(obj(entry).streak, 1, 1) }]
         : []
     }).slice(0, HISTORY),
+    path: Object.fromEntries(LESSONS.map(({ id }) => [id, Math.floor(num(obj(raw.path)[id], 0, 0, LESSON_GOAL))] as const).filter(([, count]) => count > 0)),
     assignments: (Array.isArray(raw.assignments) ? raw.assignments : []).flatMap((entry): AssignmentProgress[] => {
       const { code, totals } = obj(entry)
       const assignment = typeof code === 'string' ? decodeAssignment(code) : null
@@ -169,6 +174,12 @@ export function parseSave(text: string | null): SaveData {
       return [{ code: code as string, totals: rounds }]
     }).slice(0, ASSIGNMENTS),
   }
+}
+
+/** Credit a successful lesson round without changing practice settings. */
+export function withLessonRound(data: SaveData, id: string, points: number): SaveData {
+  if (!LESSONS.some((lesson) => lesson.id === id) || !Number.isFinite(points) || points < LESSON_PASS) return data
+  return { ...data, path: { ...data.path, [id]: Math.min(LESSON_GOAL, (data.path[id] ?? 0) + 1) } }
 }
 
 // ---------------------------------------------------------------- Updates

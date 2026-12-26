@@ -37,9 +37,22 @@ To try it on a phone in the same network, use `npm run dev -- --host` and open t
 
 ## Comebacks, assignments and the microphone
 
+- **Learning path.** `#/path` recommends ten short lessons, from contour and simple rhythm to full-scale melodies and syncopation. Players can choose any lesson. Two rounds scoring at least 700/1,000 complete a lesson; progress is saved locally and lesson rounds also update the normal skill and comeback records. Lesson settings do not change the player's free-practice settings.
 - **Comebacks.** A missed key, interval or subdivision is owed two good rounds (`owed` in `save.ts`). Half of the practice rounds bring one back if the level allows it, but never the one from a moment ago. `#/comebacks` plays the queue. Prompt generators take the weak spot as an optional `focus`. Without one, a seed gives the same round as before.
 - **Assignments.** `#/teach` builds a link that holds the whole assignment: version, seed, rounds and title (`assignment.ts`). Teachers keep these links, so never change a mode letter or a level code, which a test checks. A change to a prompt generator changes the questions behind existing links.
 - **Microphone.** Off until the player switches it on, and closed when they leave the mode or hide the tab. Nothing is recorded, stored or sent. While claps are graded, the clicks stop after the count-in, so the microphone can't hear them. Claps have their own calibration.
+
+## Phase 4 validation checklist
+
+Automated tests cover save migration, lesson progress, weak-spot queues, assignment links, tuning, odd-one-out and pitch/clap detection. A passing suite does not replace testing with audio hardware. Record device, browser version, input/output device and results for each run.
+
+- On desktop Chrome and Firefox, and on iPhone Safari and an Android browser, unlock audio with a gesture; play, stop, replay, change rounds, hide and resume the tab, and check for stuck or overlapping sound.
+- Complete two qualifying path rounds, reload, check the next recommendation, revisit a completed lesson and confirm free-practice levels are unchanged. Try with storage unavailable as well.
+- Miss a key, interval and subdivision; check that they appear in Comebacks and each leaves after two successful rounds. Check results after reload.
+- Play tuner and each odd-one-out category; check feedback, replay, scoring and navigation on touch and keyboard.
+- With permission denied, disconnected, or revoked, check that microphone controls recover. With permission granted, test clap calibration and singing in a quiet room and verify the microphone closes on tab hide or leaving the mode. Try wired and Bluetooth audio separately.
+- Create an assignment covering several modes, open it on another device, check matching prompts, resume after reload and share a completed result. Existing assignment links encode a seed, not frozen questions: changes to generators or the atlas can change old links.
+- Run the SoundFont modes over HTTPS on a phone; listen for glitches when stems join, and check the map and country-list alternative with touch and keyboard.
 
 ## Music and licenses
 

@@ -99,6 +99,13 @@ export function Home() {
   return (
     <main className="flex flex-col gap-4">
       <DailyCard save={save} />
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-panel p-5">
+        <div>
+          <Tape as="h2" className="self-start text-2xl">Learning path</Tape>
+          <p className="mt-2 max-w-prose text-pretty text-cream/90">Start with the basics and build toward full-scale melodies and syncopation, one short lesson at a time.</p>
+        </div>
+        <a href="#/path" className={`${linkButton} bg-key text-ink`}>Explore the path</a>
+      </section>
       {comebacks > 0 && <ComebackCard count={comebacks} />}
       <div className="grid gap-4 sm:grid-cols-2">
         {SKILL_IDS.map((skill) => <Channel key={skill} skill={skill} save={save} />)}
