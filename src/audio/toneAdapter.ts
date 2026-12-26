@@ -138,7 +138,12 @@ export const createToneAdapter: AdapterFactory = async (context, output) => {
     bandPlayer?.setMuted(stem, muted, time)
   }
 
-  function play(score: Score, { onMarker, muted = [] }: PlayOptions = {}): Playback {
+  function setMelodyDetune(cents: number) {
+    melody.set({ detune: cents })
+    bandPlayer?.setMelodyDetune(cents)
+  }
+
+  function play(score: Score, { onMarker, muted = [], detune = 0 }: PlayOptions = {}): Playback {
     if (score.band && !bandPlayer) throw new Error('Call loadBand() before playing a track')
     stop()
     startTime = Math.max(context.currentTime + START_DELAY, stoppedAt + 0.02)
@@ -150,6 +155,7 @@ export const createToneAdapter: AdapterFactory = async (context, output) => {
     transport.loopEnd = ticks(score.lengthBeats)
     if (score.band) bandPlayer!.setBand(score.band)
     for (const stem of STEMS) setStemMuted(stem, muted.includes(stem))
+    setMelodyDetune(detune)
     for (const event of score.events) scheduleEvent(event, ticks, score.band ? bandPlayer : null)
     if (onMarker) {
       for (const { beat, index } of score.markers ?? []) {
@@ -194,6 +200,7 @@ export const createToneAdapter: AdapterFactory = async (context, output) => {
     play,
     stop,
     setStemMuted: (stem, muted) => setStemMuted(stem, muted),
+    setMelodyDetune,
     chime(kind) {
       const now = context.currentTime + 0.02
       CHIMES[kind].forEach((midi, i) =>

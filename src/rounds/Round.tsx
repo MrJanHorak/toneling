@@ -4,6 +4,7 @@ import { AtlasRound } from './AtlasRound'
 import { KeyRound } from './KeyRound'
 import { RhythmRound } from './RhythmRound'
 import { SequenceRound } from './SequenceRound'
+import { TunerRound } from './TunerRound'
 import { UnmaskRound } from './UnmaskRound'
 
 /** Renders the right round. Give it `key={prompt.id}` so each prompt starts clean. */
@@ -24,5 +25,7 @@ export function Round({ prompt, onScored, forceTempo }: {
       return <UnmaskRound prompt={prompt} onScored={onScored} />
     case 'atlas':
       return <AtlasRound prompt={prompt} onScored={onScored} />
+    case 'tuner':
+      return <TunerRound prompt={prompt} onScored={onScored} />
   }
 }

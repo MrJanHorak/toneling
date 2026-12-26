@@ -84,6 +84,19 @@ function Levels({ skill, settings }: { skill: Skill; settings: Settings }) {
           onChange={(sequenceTier) => updateSettings({ sequenceTier })}
         />
       )
+    case 'tuner':
+      return (
+        <Segmented
+          label="Level"
+          value={settings.tunerLevel}
+          options={[
+            { value: 1, label: 'Match the band' },
+            { value: 2, label: 'Fine tuning' },
+            { value: 3, label: 'From memory' },
+          ]}
+          onChange={(tunerLevel) => updateSettings({ tunerLevel })}
+        />
+      )
     case 'atlas':
       return null
   }

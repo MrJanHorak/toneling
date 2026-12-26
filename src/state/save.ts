@@ -1,6 +1,6 @@
 import { DAILY_ROUNDS, daysBetween } from '../game/daily'
 import type { Levels } from '../game/make'
-import { SPOT_KINDS } from '../game/result'
+import { SCORED_SKILLS, SPOT_KINDS } from '../game/result'
 import type { RoundResult, ScoredSkill, SpotKind } from '../game/result'
 import type { SyllableSystem } from '../game/rhythm'
 import type { PitchLabelSystem } from '../game/theory'
@@ -45,6 +45,9 @@ const HISTORY = 14
 
 export const LATENCY_RANGE = { min: -100, max: 400 }
 
+const bySkill = <T,>(value: (skill: ScoredSkill) => T) =>
+  Object.fromEntries(SCORED_SKILLS.map((id) => [id, value(id)])) as Record<ScoredSkill, T>
+
 export const defaultSave = (): SaveData => ({
   version: 1,
   settings: {
@@ -56,17 +59,11 @@ export const defaultSave = (): SaveData => ({
     keyLevel: 1,
     rhythmLevel: 1,
     sequenceTier: 0,
+    tunerLevel: 1,
   },
   latencyMs: null,
   streak: { current: 0, best: 0, lastDay: null },
-  skills: {
-    key: { rounds: 0, points: 0 },
-    rhythm: { rounds: 0, points: 0 },
-    tempo: { rounds: 0, points: 0 },
-    sequence: { rounds: 0, points: 0 },
-    meter: { rounds: 0, points: 0 },
-    origin: { rounds: 0, points: 0 },
-  },
+  skills: bySkill(() => ({ rounds: 0, points: 0 })),
   weakSpots: { key: {}, interval: {}, subdivision: {} },
   daily: { day: null, totals: [] },
   history: [],
@@ -126,20 +123,14 @@ export function parseSave(text: string | null): SaveData {
       keyLevel: oneOf(s.keyLevel, [1, 2, 3], d.settings.keyLevel),
       rhythmLevel: oneOf(s.rhythmLevel, [1, 2, 3], d.settings.rhythmLevel),
       sequenceTier: oneOf(s.sequenceTier, [0, 1, 2, 3], d.settings.sequenceTier),
+      tunerLevel: oneOf(s.tunerLevel, [1, 2, 3], d.settings.tunerLevel),
     },
     latencyMs:
       typeof raw.latencyMs === 'number'
         ? num(raw.latencyMs, 0, LATENCY_RANGE.min, LATENCY_RANGE.max)
         : null,
     streak: { current: num(streak.current, 0), best: num(streak.best, 0), lastDay: day(streak.lastDay) },
-    skills: {
-      key: skill('key'),
-      rhythm: skill('rhythm'),
-      tempo: skill('tempo'),
-      sequence: skill('sequence'),
-      meter: skill('meter'),
-      origin: skill('origin'),
-    },
+    skills: bySkill(skill),
     weakSpots: {
       key: tallies(weak.key),
       interval: tallies(weak.interval),

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { engine } from '../audio/engine'
 import { tonicChordNotes } from '../audio/scores'
 import { usePlayer } from '../audio/usePlayer'
@@ -22,6 +22,7 @@ import {
 import type { PulseFeel, UnmaskPrompt } from '../game/unmask'
 import type { StemId } from '../types/track'
 import type { RoundProps } from './types'
+import { useBand } from './useBand'
 
 const FEELS: { value: PulseFeel; label: string }[] = [
   { value: 'simple', label: 'Twos and fours' },
@@ -40,7 +41,7 @@ interface Pulse {
 export function UnmaskRound({ prompt, onScored }: RoundProps<UnmaskPrompt>) {
   const { track, key: truth, bpm, transpose, feel: trueFeel } = prompt
   const { play, stop, playing } = usePlayer<'track'>()
-  const [band, setBand] = useState<'loading' | 'ready' | 'error'>('loading')
+  const band = useBand({ simple: false })
   const [heard, setHeard] = useState(false)
   const [revealed, setRevealed] = useState(1)
   const [off, setOff] = useState<ReadonlySet<StemId>>(new Set())
@@ -54,19 +55,6 @@ export function UnmaskRound({ prompt, onScored }: RoundProps<UnmaskPrompt>) {
   const [selected, setSelected] = useState<MusicalKey | null>(null)
   const [guesses, setGuesses] = useState<{ key: MusicalKey; points: number }[]>([])
   const [over, setOver] = useState(false)
-
-  useEffect(() => {
-    if (band !== 'loading') return
-    let current = true
-    engine.loadBand().then(
-      () => current && setBand('ready'),
-      (error: unknown) => {
-        console.error('SoundFont could not load', error)
-        if (current) setBand('error')
-      },
-    )
-    return () => void (current = false)
-  }, [band])
 
   const next = STEMS[revealed]
   const lastGuess = guesses.at(-1)
@@ -153,18 +141,7 @@ export function UnmaskRound({ prompt, onScored }: RoundProps<UnmaskPrompt>) {
     })
   }
 
-  if (band === 'error') {
-    return (
-      <div className="flex flex-col gap-4">
-        <Guide mood="encouraging" title="The band didn’t show up">
-          {window.isSecureContext
-            ? 'The instruments could not load. Check your connection and try again.'
-            : 'This mode only works on a secure address: https, or localhost.'}
-        </Guide>
-        <Button variant="primary" className="self-start" onClick={() => setBand('loading')}>Try again</Button>
-      </div>
-    )
-  }
+  if (band.trouble) return band.trouble
 
   return (
     <div className="grid items-start gap-5 md:grid-cols-[1fr_1.1fr]">
@@ -207,8 +184,8 @@ export function UnmaskRound({ prompt, onScored }: RoundProps<UnmaskPrompt>) {
         )}
         <StemMixer band={track.band} revealed={revealed} off={off} playing={playing !== null} onToggle={toggleStem} />
         <div className="flex flex-wrap gap-3">
-          <Button variant={heard ? 'secondary' : 'primary'} disabled={band === 'loading'} onClick={togglePlay}>
-            {band === 'loading' ? 'The band is setting up…' : playing ? 'Stop' : heard ? 'Play again' : 'Play the drums'}
+          <Button variant={heard ? 'secondary' : 'primary'} disabled={band.loading} onClick={togglePlay}>
+            {band.loading ? 'The band is setting up…' : playing ? 'Stop' : heard ? 'Play again' : 'Play the drums'}
           </Button>
           {pulse && !over && next && (
             <Button onClick={() => reveal(revealed + 1)}>Add the {STEM_NAMES[next]} (−10%)</Button>

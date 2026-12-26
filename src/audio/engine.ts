@@ -98,6 +98,10 @@ export class AudioEngine {
     this.adapter?.setStemMuted(stem, muted)
   }
 
+  setMelodyDetune(cents: number) {
+    this.adapter?.setMelodyDetune(cents)
+  }
+
   audition(midi: readonly number[]) {
     this.adapter?.audition(midi)
   }

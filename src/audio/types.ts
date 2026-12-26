@@ -38,6 +38,8 @@ export interface PlayOptions {
   onMarker?: (index: number) => void
   /** Stems that start silent. They keep running, so unmuting joins mid-phrase. */
   muted?: readonly StemId[]
+  /** Cents the melody starts out of tune. setMelodyDetune() moves it while it plays. */
+  detune?: number
 }
 
 export interface Playback {
@@ -63,6 +65,8 @@ export interface AudioAdapter {
   stop(): void
   /** Fades a stem in or out while it plays. The next play() starts from its own `muted`. */
   setStemMuted(stem: StemId, muted: boolean): void
+  /** Bends the melody, sounding notes included, against everything else. Up to ±1200 cents. */
+  setMelodyDetune(cents: number): void
   /** Short UI sound, layered over any playback. */
   chime(kind: Chime): void
   /** A chord to compare with, layered over any playback. */

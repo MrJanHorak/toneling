@@ -6,6 +6,7 @@ import { formatPoints } from './ui'
 
 const NAMES: Record<ScoredSkill, string> = {
   key: 'Key', rhythm: 'Rhythm', tempo: 'Tempo', sequence: 'Melody', meter: 'Beat', origin: 'Origin',
+  tuning: 'Tuning',
 }
 
 /** Appears once a round is scored, with the way onward. */

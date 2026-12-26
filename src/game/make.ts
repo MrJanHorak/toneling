@@ -6,6 +6,8 @@ import type { KeyLevel, Prompt, RhythmLevel, SequenceTier, Skill } from './promp
 import type { SpotKind } from './result'
 import { cellById } from './rhythm'
 import type { MeterFeel } from './rhythm'
+import { makeTunerPrompt } from './tuner'
+import type { TunerLevel } from './tuner'
 import { makeUnmaskPrompt } from './unmask'
 
 /** Everything that decides how hard a round is, for all modes. */
@@ -14,6 +16,7 @@ export interface Levels {
   rhythmLevel: RhythmLevel
   meter: MeterFeel | 'mixed'
   sequenceTier: SequenceTier
+  tunerLevel: TunerLevel
 }
 
 export function makePrompt(skill: Skill, levels: Levels, seed: string, focus?: string): Prompt {
@@ -28,6 +31,8 @@ export function makePrompt(skill: Skill, levels: Levels, seed: string, focus?: s
       return makeUnmaskPrompt(seed, levels.keyLevel)
     case 'atlas':
       return makeAtlasPrompt(seed)
+    case 'tuner':
+      return makeTunerPrompt(seed, levels.tunerLevel)
   }
 }
 
@@ -41,6 +46,8 @@ export function levelId(skill: Skill, levels: Levels): string {
       return `${levels.rhythmLevel}-${levels.meter}`
     case 'sequence':
       return `${levels.sequenceTier}`
+    case 'tuner':
+      return `${levels.tunerLevel}`
     case 'atlas':
       return ''
   }

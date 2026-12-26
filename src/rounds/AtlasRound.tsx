@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { engine } from '../audio/engine'
 import { usePlayer } from '../audio/usePlayer'
 import { Guide } from '../components/Toneling'
@@ -13,6 +13,7 @@ import { ISO_CODES, countryName, pinFor } from '../game/geo'
 import type { LngLat } from '../game/geo'
 import { roundTotal } from '../game/scoring'
 import type { RoundProps } from './types'
+import { useBand } from './useBand'
 
 /** Sorted by what players read, but every option's value is the ISO code. */
 const OPTIONS = ISO_CODES.map((iso) => ({ iso, name: countryName(iso) })).sort((a, b) => a.name.localeCompare(b.name, 'en'))
@@ -30,24 +31,11 @@ export function AtlasRound({ prompt, onScored }: RoundProps<AtlasPrompt>) {
   const { track } = prompt
   const truth = track.originCountryIso
   const { play, stop, playing } = usePlayer<'tune'>()
-  const [band, setBand] = useState<'loading' | 'ready' | 'error' | 'synth'>('loading')
+  const band = useBand({ simple: true })
   const [heard, setHeard] = useState(false)
   const [draft, setDraft] = useState<{ point: LngLat; iso: string | null } | null>(null)
   const [guesses, setGuesses] = useState<PinResult[]>([])
   const [over, setOver] = useState(false)
-
-  useEffect(() => {
-    if (band !== 'loading') return
-    let current = true
-    engine.loadBand().then(
-      () => current && setBand('ready'),
-      (error: unknown) => {
-        console.error('SoundFont could not load', error)
-        if (current) setBand('error')
-      },
-    )
-    return () => void (current = false)
-  }, [band])
 
   const last = guesses.at(-1)
   const allClues = clues(prompt)
@@ -66,8 +54,7 @@ export function AtlasRound({ prompt, onScored }: RoundProps<AtlasPrompt>) {
   function togglePlay() {
     if (playing) return stop()
     setHeard(true)
-    const score = atlasScore(track)
-    play('tune', band === 'synth' ? { ...score, band: undefined } : score)
+    play('tune', band.arrange(atlasScore(track)))
   }
 
   function finish(all: readonly PinResult[]) {
@@ -86,21 +73,7 @@ export function AtlasRound({ prompt, onScored }: RoundProps<AtlasPrompt>) {
     if (result.solved || all.length === ATLAS_TRIES) finish(all)
   }
 
-  if (band === 'error') {
-    return (
-      <div className="flex flex-col gap-4">
-        <Guide mood="encouraging" title="The band didn’t show up">
-          {window.isSecureContext
-            ? 'The instruments could not load. Try again, or let me hum the tune with simple sounds.'
-            : 'The instruments need a secure address: https, or localhost. I can still hum the tune with simple sounds.'}
-        </Guide>
-        <div className="flex flex-wrap gap-3">
-          <Button variant="primary" onClick={() => setBand('synth')}>Use simple sounds</Button>
-          <Button onClick={() => setBand('loading')}>Try again</Button>
-        </div>
-      </div>
-    )
-  }
+  if (band.trouble) return band.trouble
 
   const heat = last && warmth(last.km)
   const chosen = draft?.iso ? countryName(draft.iso) : 'this spot'
@@ -146,8 +119,8 @@ export function AtlasRound({ prompt, onScored }: RoundProps<AtlasPrompt>) {
               </li>
             ))}
           </ol>
-          <Button variant={heard ? 'secondary' : 'primary'} disabled={band === 'loading'} onClick={togglePlay}>
-            {band === 'loading' ? 'The band is setting up…' : playing ? 'Stop' : heard ? 'Play again' : 'Play the tune'}
+          <Button variant={heard ? 'secondary' : 'primary'} disabled={band.loading} onClick={togglePlay}>
+            {band.loading ? 'The band is setting up…' : playing ? 'Stop' : heard ? 'Play again' : 'Play the tune'}
           </Button>
         </div>
       </div>

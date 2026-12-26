@@ -13,7 +13,7 @@ export function usePlayer<Id extends string>() {
   const [marker, setMarker] = useState<number | null>(null)
   const current = useRef<Playback | null>(null)
 
-  const play = useCallback((id: Id, score: Score, options?: Pick<PlayOptions, 'muted'>): Playback => {
+  const play = useCallback((id: Id, score: Score, options?: Pick<PlayOptions, 'muted' | 'detune'>): Playback => {
     // Replacing a playback settles the previous one first, so ownership is checked below.
     const playback = engine.play(score, { ...options, onMarker: setMarker })
     current.current = playback

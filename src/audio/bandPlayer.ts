@@ -10,12 +10,15 @@ export interface BandPlayer {
   noteOn(stem: StemId, midi: readonly number[], velocity: number, time: number): void
   noteOff(stem: StemId, midi: readonly number[], time: number): void
   setMuted(stem: StemId, muted: boolean, time: number): void
+  setMelodyDetune(cents: number): void
   /** Cuts every note at `time`, including ones queued before it. */
   silence(time: number): void
   dispose(): void
 }
 
 const ALL_SOUND_OFF = 120
+/** Semitones the melody's 14-bit pitch wheel reaches either way. */
+const BEND_RANGE = 12
 
 /** Loudness balance between the stems. */
 const LEVELS: Record<StemId, number> = { drums: 2.3, bass: 1.35, harmony: 2, melody: 2.5 }
@@ -79,6 +82,7 @@ export async function createBandPlayer(
     gains[stem] = gain
   }
   await warmUp(synth, context)
+  synth.pitchWheelRange(STEM_CHANNEL.melody, BEND_RANGE)
 
   return {
     setBand(band) {
@@ -95,6 +99,10 @@ export async function createBandPlayer(
     },
     setMuted(stem, muted, time) {
       gains[stem].gain.setTargetAtTime(muted ? 0 : LEVELS[stem], time, 0.015)
+    },
+    setMelodyDetune(cents) {
+      const wheel = 8192 + Math.round((cents / (BEND_RANGE * 100)) * 8192)
+      synth.pitchWheel(STEM_CHANNEL.melody, Math.min(16383, Math.max(0, wheel)))
     },
     silence(time) {
       for (const stem of STEMS) synth.controllerChange(STEM_CHANNEL[stem], ALL_SOUND_OFF, 0, { time })

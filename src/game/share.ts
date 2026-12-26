@@ -2,7 +2,7 @@ import { DAILY_ROUNDS } from './daily'
 import type { Skill } from './prompts'
 import { MAX_ROUND } from './scoring'
 
-const ICONS: Record<Skill, string> = { key: '🎹', rhythm: '🥁', sequence: '🎼', unmask: '🎚️', atlas: '🌍' }
+const ICONS: Record<Skill, string> = { key: '🎹', rhythm: '🥁', sequence: '🎼', unmask: '🎚️', atlas: '🌍', tuner: '🎻' }
 const STEPS = 5
 
 /** Lit squares out of five. Only a perfect round lights them all, and any points light one. */

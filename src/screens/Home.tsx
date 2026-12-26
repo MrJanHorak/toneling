@@ -66,7 +66,7 @@ function ComebackCard({ count }: { count: number }) {
 
 /** One mode as a channel strip: level meter on top, tape label, faceplate notes. */
 function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
-  const acc = accuracy(save, skill === 'unmask' ? 'meter' : skill === 'atlas' ? 'origin' : skill)
+  const acc = accuracy(save, SKILLS[skill].score)
   const tempo = skill === 'rhythm' ? accuracy(save, 'tempo') : null
   const kind = spotKindOf(skill)
   const due = kind ? dueSpots(save, kind).slice(0, 3) : []

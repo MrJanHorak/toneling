@@ -7,6 +7,7 @@ import type { Rng } from './rng'
 import { contourOf, intervalBetween, keyAtPosition, keyName, stepToSemitones } from './theory'
 import type { Direction, KeyMode, MusicalKey, Step } from './theory'
 import type { AtlasPrompt } from './atlas'
+import type { TunerPrompt } from './tuner'
 import type { UnmaskPrompt } from './unmask'
 
 export interface MelodyNote {
@@ -52,7 +53,7 @@ export interface SequencePrompt extends PromptBase {
 }
 
 /** Rounds made from a fixed library can't be built around a weak spot. */
-export type Prompt = KeyPrompt | RhythmPrompt | SequencePrompt | UnmaskPrompt | AtlasPrompt
+export type Prompt = KeyPrompt | RhythmPrompt | SequencePrompt | UnmaskPrompt | AtlasPrompt | TunerPrompt
 export type Skill = Prompt['skill']
 
 export type KeyLevel = 1 | 2 | 3
