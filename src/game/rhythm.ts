@@ -82,17 +82,21 @@ const VOCABULARY: Record<MeterFeel, readonly (readonly BeatCell[])[]> = {
 /** Finds a subdivision by its id among the cells of a level, or null if it isn't used there. */
 export function cellById(id: string, level: 1 | 2 | 3): { feel: MeterFeel; cell: BeatCell } | null {
   for (const feel of ['simple', 'compound'] as const) {
-    const cell = VOCABULARY[feel].slice(0, level).flat().find((c) => c.length > 0 && cellId(feel, c) === id)
+    const cell = cellsAtLevel(feel, level).find((c) => cellId(feel, c) === id)
     if (cell) return { feel, cell }
   }
   return null
 }
 
+/** Every subdivision with a sound in it that a level draws on. */
+export const cellsAtLevel = (feel: MeterFeel, level: 1 | 2 | 3): BeatCell[] =>
+  VOCABULARY[feel].slice(0, level).flat().filter((c) => c.length > 0)
+
 export function generateRhythm(rng: Rng, feel: MeterFeel, level: 1 | 2 | 3): RhythmPattern {
   const bars = feel === 'compound' || rng.chance(0.4) ? 2 : 1
   const beats = bars * METER[feel].beatsPerBar
   const fresh = VOCABULARY[feel][level - 1]!
-  const familiar = VOCABULARY[feel].slice(0, level).flat().filter((c) => c.length > 0)
+  const familiar = cellsAtLevel(feel, level)
 
   // The first beat always sounds, so the pattern has a clear start.
   const cells: BeatCell[] = [rng.pick(familiar.filter((c) => c[0] === 0))]

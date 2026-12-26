@@ -60,6 +60,7 @@ export const defaultSave = (): SaveData => ({
     rhythmLevel: 1,
     sequenceTier: 0,
     tunerLevel: 1,
+    oddKind: 'sound',
   },
   latencyMs: null,
   streak: { current: 0, best: 0, lastDay: null },
@@ -124,6 +125,7 @@ export function parseSave(text: string | null): SaveData {
       rhythmLevel: oneOf(s.rhythmLevel, [1, 2, 3], d.settings.rhythmLevel),
       sequenceTier: oneOf(s.sequenceTier, [0, 1, 2, 3], d.settings.sequenceTier),
       tunerLevel: oneOf(s.tunerLevel, [1, 2, 3], d.settings.tunerLevel),
+      oddKind: oneOf(s.oddKind, ['sound', 'chord', 'rhythm', 'tune'], d.settings.oddKind),
     },
     latencyMs:
       typeof raw.latencyMs === 'number'

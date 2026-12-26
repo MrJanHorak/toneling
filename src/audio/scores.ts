@@ -1,5 +1,6 @@
+import type { OddPrompt } from '../game/odd'
 import type { KeyPrompt, RhythmPrompt, SequencePrompt } from '../game/prompts'
-import { METER } from '../game/rhythm'
+import { METER, onsetBeats } from '../game/rhythm'
 import type { MeterFeel } from '../game/rhythm'
 import { stepToMidi, tonicMidi } from '../game/theory'
 import type { MusicalKey, Step } from '../game/theory'
@@ -170,4 +171,40 @@ export function calibrationScore(): Score {
 export function pulseScore(bpm: number): Score {
   const beats = bpm > 140 ? 8 : 4
   return { bpm, lengthBeats: beats, events: metronome(beats, 4, 'simple', () => 0.9) }
+}
+
+/** One of the five clips of Odd-Sound-Out. */
+export function oddScore({ clips, bpm }: OddPrompt, index: number): Score {
+  const clip = clips[index]!
+  switch (clip.kind) {
+    case 'chord':
+      return { bpm, lengthBeats: 2, events: chord(clip.key, 'I', 0, 1.8) }
+    case 'rhythm': {
+      const { feel, cells } = clip
+      const beats = cells.length
+      return {
+        bpm,
+        lengthBeats: beats + 0.5,
+        events: [
+          ...metronome(beats, METER[feel].beatsPerBar, feel, () => 0.35).filter((e) => e.velocity === 0.35),
+          ...onsetBeats({ feel, bars: 1, cells: [...cells] }).map((beat): ScoreEvent => ({
+            beat, durationBeats: 0.1, voice: 'drums', midi: [57], velocity: 0.9,
+          })),
+        ],
+      }
+    }
+    case 'sound':
+    case 'tune': {
+      const { key, steps } = clip
+      return {
+        bpm,
+        lengthBeats: steps.length + 1,
+        events: steps.map((step, beat) => ({
+          beat, durationBeats: beat === steps.length - 1 ? 1.8 : 1, voice: 'melody', midi: [stepToMidi(step, key)],
+        })),
+        // The rest of the band has nothing to play here.
+        ...(clip.kind === 'sound' && { band: { bass: 'upright', harmony: 'nylon', melody: clip.lead } }),
+      }
+    }
+  }
 }

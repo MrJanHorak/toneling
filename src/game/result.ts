@@ -1,5 +1,5 @@
 /** Everything that is scored and tracked. Tempo and meter are guessed inside other rounds. */
-export const SCORED_SKILLS = ['key', 'rhythm', 'tempo', 'sequence', 'meter', 'origin', 'tuning'] as const
+export const SCORED_SKILLS = ['key', 'rhythm', 'tempo', 'sequence', 'meter', 'origin', 'tuning', 'oddity'] as const
 export type ScoredSkill = (typeof SCORED_SKILLS)[number]
 
 export interface RoundResult {

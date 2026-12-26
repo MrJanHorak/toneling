@@ -1,4 +1,6 @@
 import { makeAtlasPrompt } from './atlas'
+import { makeOddPrompt } from './odd'
+import type { OddKind } from './odd'
 import {
   keyAtLevel, makeKeyPrompt, makeRhythmPrompt, makeSequencePrompt, modesWithInterval,
 } from './prompts'
@@ -17,6 +19,7 @@ export interface Levels {
   meter: MeterFeel | 'mixed'
   sequenceTier: SequenceTier
   tunerLevel: TunerLevel
+  oddKind: OddKind
 }
 
 export function makePrompt(skill: Skill, levels: Levels, seed: string, focus?: string): Prompt {
@@ -33,6 +36,8 @@ export function makePrompt(skill: Skill, levels: Levels, seed: string, focus?: s
       return makeAtlasPrompt(seed)
     case 'tuner':
       return makeTunerPrompt(seed, levels.tunerLevel)
+    case 'odd':
+      return makeOddPrompt(seed, levels.oddKind)
   }
 }
 
@@ -48,6 +53,8 @@ export function levelId(skill: Skill, levels: Levels): string {
       return `${levels.sequenceTier}`
     case 'tuner':
       return `${levels.tunerLevel}`
+    case 'odd':
+      return levels.oddKind
     case 'atlas':
       return ''
   }

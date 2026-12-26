@@ -9,13 +9,13 @@ import { Button } from '../components/ui'
  * Loads the sampled instruments for a round. `trouble` replaces the round while they can't be
  * had. With `simple`, players may go on with plain synth sounds instead.
  */
-export function useBand({ simple }: { simple: boolean }): {
+export function useBand({ simple, needed = true }: { simple: boolean; needed?: boolean }): {
   loading: boolean
   /** Fits a score to the instruments there are. */
   arrange: (score: Score) => Score
   trouble: ReactNode
 } {
-  const [band, setBand] = useState<'loading' | 'ready' | 'error' | 'synth'>('loading')
+  const [band, setBand] = useState<'loading' | 'ready' | 'error' | 'synth'>(needed ? 'loading' : 'ready')
   useEffect(() => {
     if (band !== 'loading') return
     let current = true

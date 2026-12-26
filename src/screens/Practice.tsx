@@ -97,6 +97,20 @@ function Levels({ skill, settings }: { skill: Skill; settings: Settings }) {
           onChange={(tunerLevel) => updateSettings({ tunerLevel })}
         />
       )
+    case 'odd':
+      return (
+        <Segmented
+          label="What differs"
+          value={settings.oddKind}
+          options={[
+            { value: 'sound', label: 'Sound' },
+            { value: 'chord', label: 'Chord' },
+            { value: 'rhythm', label: 'Rhythm' },
+            { value: 'tune', label: 'Tune' },
+          ]}
+          onChange={(oddKind) => updateSettings({ oddKind })}
+        />
+      )
     case 'atlas':
       return null
   }

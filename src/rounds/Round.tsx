@@ -2,6 +2,7 @@ import type { Prompt } from '../game/prompts'
 import type { RoundResult } from '../game/result'
 import { AtlasRound } from './AtlasRound'
 import { KeyRound } from './KeyRound'
+import { OddRound } from './OddRound'
 import { RhythmRound } from './RhythmRound'
 import { SequenceRound } from './SequenceRound'
 import { TunerRound } from './TunerRound'
@@ -27,5 +28,7 @@ export function Round({ prompt, onScored, forceTempo }: {
       return <AtlasRound prompt={prompt} onScored={onScored} />
     case 'tuner':
       return <TunerRound prompt={prompt} onScored={onScored} />
+    case 'odd':
+      return <OddRound prompt={prompt} onScored={onScored} />
   }
 }

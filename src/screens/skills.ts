@@ -9,5 +9,6 @@ export const SKILLS: Record<Skill, { name: string; pitch: string; score: ScoredS
   unmask: { name: 'Stem Unmask', pitch: 'Start with only the drums. Name the beat, then the key, as the band joins in.', score: 'meter' },
   atlas: { name: 'Tune Atlas', pitch: 'Hear a tune, then pin the country it comes from on the world map.', score: 'origin' },
   tuner: { name: 'Pitch-Shift Tuner', pitch: 'The melody got knocked out of tune. Slide it back by ear.', score: 'tuning' },
+  odd: { name: 'Odd-Sound-Out', pitch: 'Five clips, and one doesn’t belong. Find it.', score: 'oddity' },
 }
 export const SKILL_IDS = Object.keys(SKILLS) as Skill[]
