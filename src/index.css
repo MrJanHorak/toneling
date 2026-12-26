@@ -2,7 +2,8 @@
 @import '@fontsource-variable/albert-sans/wght.css';
 @import '@fontsource/caveat-brush/latin-400.css';
 
-@theme {
+/* static: skill colours are only referenced through --accent, so Tailwind can't see them. */
+@theme static {
   --font-sans: 'Albert Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-tape: 'Caveat Brush', 'Marker Felt', cursive;
 
@@ -45,5 +46,11 @@
   :focus-visible {
     outline: 3px solid var(--color-tape);
     outline-offset: 2px;
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-4px) rotate(2deg);
   }
 }
