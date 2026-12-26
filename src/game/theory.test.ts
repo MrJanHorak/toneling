@@ -25,7 +25,7 @@ describe('theory', () => {
       [1, 2, 3, 4, 5, 6, 7].map((s) => noteName(s, { tonic, mode })).join(' ')
     expect(spell(6, 'major')).toBe('F♯ G♯ A♯ B C♯ D♯ E♯')
     expect(spell(0, 'minor')).toBe('C D E♭ F G A♭ B♭')
-    expect(spell(3, 'minor')).toBe('E♭ F G♭ A♭ B♭ C♭ D♭')
+    expect(spell(3, 'minor')).toBe('D♯ E♯ F♯ G♯ A♯ B C♯')
   })
 
   it('labels steps in every system and marks the octave', () => {

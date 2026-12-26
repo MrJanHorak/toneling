@@ -24,7 +24,7 @@ const SCALE: Record<KeyMode, readonly number[]> = {
 }
 
 const MAJOR_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B']
-const MINOR_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B']
+const MINOR_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B']
 
 // Tonic-anchored ("do-based") solfege, so do is always home, in minor too.
 const SOLFEGE: Record<KeyMode, readonly string[]> = {
