@@ -135,11 +135,13 @@ export function arrange(tune: Tune, groove: Groove, bpm: number, band: Band): Sc
   const lengthBeats = BARS * beatsPerBar
   const events: ScoreEvent[] = []
 
+  // Some drummers were recorded far softer than others. Level the loops, keep the accents.
+  const loudest = Math.max(...groove.hits.map(([, , velocity]) => velocity))
   for (let start = 0; start < lengthBeats; start += groove.beats) {
     for (const [tick, note, velocity] of groove.hits) {
       const beat = start + tick / TICKS
       if (beat < lengthBeats) {
-        events.push({ beat, durationBeats: 0.1, voice: 'drums', midi: [note], velocity: velocity / 127 })
+        events.push({ beat, durationBeats: 0.1, voice: 'drums', midi: [note], velocity: (0.9 * velocity) / loudest })
       }
     }
   }

@@ -1,8 +1,8 @@
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
-import type { ScoredSkill } from '../game/result'
+import type { Skill } from '../game/prompts'
 
 /** Sets --accent, which every control below picks up. */
-export const accent = (skill: ScoredSkill) =>
+export const accent = (skill: Skill | 'tempo') =>
   ({ '--accent': `var(--color-${skill})` }) as CSSProperties
 
 const VARIANTS = {
@@ -63,8 +63,10 @@ export function Segmented<T extends string | number>({ label, value, options, on
   )
 }
 
-export function Toggle({ label, checked, onChange, disabled }: {
+export function Toggle({ label, name, checked, onChange, disabled }: {
   label: string
+  /** Accessible name, where the visible label needs its surroundings to make sense. */
+  name?: string
   checked: boolean
   onChange: (checked: boolean) => void
   disabled?: boolean
@@ -73,6 +75,7 @@ export function Toggle({ label, checked, onChange, disabled }: {
     <button
       type="button"
       role="switch"
+      aria-label={name}
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}

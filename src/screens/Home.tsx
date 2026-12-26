@@ -48,7 +48,7 @@ function DailyCard({ save }: { save: SaveData }) {
 
 /** One mode as a channel strip: level meter on top, tape label, faceplate notes. */
 function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
-  const acc = accuracy(save, skill)
+  const acc = accuracy(save, skill === 'unmask' ? 'meter' : skill)
   const tempo = skill === 'rhythm' ? accuracy(save, 'tempo') : null
   const weak =
     skill === 'key'
@@ -57,7 +57,7 @@ function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
         ? weakest(save.weakSpots.subdivision, 3)
         : []
   const percent = (n: number) => `${Math.round(n * 100)}%`
-  const summary = acc === null ? 'Not played yet' : `${percent(acc)} accuracy`
+  const summary = acc === null ? 'Not played yet' : `${percent(acc)} ${skill === 'unmask' ? 'of beats named' : 'accuracy'}`
   return (
     <section style={accent(skill)} className="flex flex-col gap-4 rounded-2xl bg-panel p-5">
       <div className="flex flex-col gap-2">
@@ -84,7 +84,7 @@ export function Home() {
   return (
     <main className="flex flex-col gap-4">
       <DailyCard save={save} />
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         {SKILL_IDS.map((skill) => <Channel key={skill} skill={skill} save={save} />)}
       </div>
     </main>

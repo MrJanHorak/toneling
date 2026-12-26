@@ -18,7 +18,7 @@ export interface BandPlayer {
 const ALL_SOUND_OFF = 120
 
 /** Loudness balance between the stems. */
-const LEVELS: Record<StemId, number> = { drums: 1.8, bass: 1.3, harmony: 2, melody: 2.6 }
+const LEVELS: Record<StemId, number> = { drums: 2.3, bass: 1.35, harmony: 2, melody: 2.5 }
 
 /**
  * Plays every sample once with the gains closed. Samples are decoded on first use, inside the

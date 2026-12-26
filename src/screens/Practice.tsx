@@ -4,6 +4,7 @@ import { Button, Segmented, Tape, accent } from '../components/ui'
 import { makeKeyPrompt, makeRhythmPrompt, makeSequencePrompt } from '../game/prompts'
 import type { Prompt, Skill } from '../game/prompts'
 import type { RoundResult } from '../game/result'
+import { makeUnmaskPrompt } from '../game/unmask'
 import { Round } from '../rounds/Round'
 import { withRound } from '../state/save'
 import type { Settings } from '../state/save'
@@ -18,6 +19,8 @@ function makePrompt(skill: Skill, settings: Settings, seed: string): Prompt {
       return makeRhythmPrompt(seed, settings.rhythmLevel, settings.meter)
     case 'sequence':
       return makeSequencePrompt(seed, settings.sequenceTier)
+    case 'unmask':
+      return makeUnmaskPrompt(seed, settings.keyLevel)
   }
 }
 
@@ -26,6 +29,7 @@ const newSeed = () => `practice:${crypto.getRandomValues(new Uint32Array(2)).joi
 function Levels({ skill, settings }: { skill: Skill; settings: Settings }) {
   switch (skill) {
     case 'key':
+    case 'unmask':
       return (
         <Segmented
           label="Level"
@@ -87,7 +91,7 @@ export function Practice({ skill }: { skill: Skill }) {
 
   // The id covers the level too, so changing level swaps in a fresh round.
   const { keyLevel, rhythmLevel, sequenceTier, meter } = settings
-  const level = { key: keyLevel, rhythm: `${rhythmLevel}-${meter}`, sequence: sequenceTier }[skill]
+  const level = { key: keyLevel, rhythm: `${rhythmLevel}-${meter}`, sequence: sequenceTier, unmask: keyLevel }[skill]
   const id = `${seed}:${level}`
   const prompt = makePrompt(skill, settings, id)
   const result = scored?.id === id ? scored.result : null

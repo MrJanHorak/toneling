@@ -1,5 +1,5 @@
-/** Everything that is scored and tracked. Tempo is guessed inside rhythm rounds. */
-export type ScoredSkill = 'key' | 'rhythm' | 'tempo' | 'sequence'
+/** Everything that is scored and tracked. Tempo and meter are guessed inside other rounds. */
+export type ScoredSkill = 'key' | 'rhythm' | 'tempo' | 'sequence' | 'meter'
 
 export interface RoundResult {
   /** 0..5000 */

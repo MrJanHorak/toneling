@@ -53,6 +53,7 @@ export const defaultSave = (): SaveData => ({
     rhythm: { rounds: 0, points: 0 },
     tempo: { rounds: 0, points: 0 },
     sequence: { rounds: 0, points: 0 },
+    meter: { rounds: 0, points: 0 },
   },
   weakSpots: { key: {}, subdivision: {} },
   daily: { day: null, totals: [] },
@@ -112,7 +113,13 @@ export function parseSave(text: string | null): SaveData {
         ? num(raw.latencyMs, 0, LATENCY_RANGE.min, LATENCY_RANGE.max)
         : null,
     streak: { current: num(streak.current, 0), best: num(streak.best, 0), lastDay: day(streak.lastDay) },
-    skills: { key: skill('key'), rhythm: skill('rhythm'), tempo: skill('tempo'), sequence: skill('sequence') },
+    skills: {
+      key: skill('key'),
+      rhythm: skill('rhythm'),
+      tempo: skill('tempo'),
+      sequence: skill('sequence'),
+      meter: skill('meter'),
+    },
     weakSpots: { key: tallies(weak.key), subdivision: tallies(weak.subdivision) },
     daily: {
       day: day(daily.day),

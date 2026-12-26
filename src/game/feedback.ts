@@ -66,3 +66,10 @@ export function timingAdvice(deltasMs: readonly number[]): string | null {
     ? `You're about ${ms} ms late on average. Feel the next beat coming.`
     : `You're about ${ms} ms early on average. Let the beat come to you.`
 }
+
+export function tempoFeedback(guess: number, truth: number, badge?: string) {
+  if (guess === truth) return `${truth} BPM on the nose.`
+  if (badge) return `You felt it ${guess < truth ? 'half' : 'twice'} as fast. It ran at ${truth} BPM.`
+  const off = Math.abs(guess - truth)
+  return `Tempo was ${truth} BPM, so your guess was ${off} too ${guess > truth ? 'fast' : 'slow'}.`
+}

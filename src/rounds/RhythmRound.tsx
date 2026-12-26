@@ -8,7 +8,7 @@ import { TapPad } from '../components/TapPad'
 import { TempoDial } from '../components/TempoDial'
 import { Guide } from '../components/Toneling'
 import { Button, Toggle, accent } from '../components/ui'
-import { timingAdvice } from '../game/feedback'
+import { tempoFeedback, timingAdvice } from '../game/feedback'
 import type { RhythmPrompt } from '../game/prompts'
 import { METER, cellId, tapsInPattern } from '../game/rhythm'
 import { roundTotal, scoreBpm, scoreRhythmTaps, tapWindows } from '../game/scoring'
@@ -21,13 +21,6 @@ function praise(points: number) {
   if (points >= 750) return 'That grooves.'
   if (points >= 450) return 'Getting there.'
   return 'A tricky one.'
-}
-
-function tempoFeedback(guess: number, truth: number, badge?: string) {
-  if (guess === truth) return `${truth} BPM on the nose.`
-  if (badge) return `You felt it ${guess < truth ? 'half' : 'twice'} as fast. The clicks ran at ${truth} BPM.`
-  const off = Math.abs(guess - truth)
-  return `Tempo was ${truth} BPM, so your guess was ${off} too ${guess > truth ? 'fast' : 'slow'}.`
 }
 
 /** Which subdivisions went wrong, for weak-spot tracking. */

@@ -4,5 +4,6 @@ export const SKILLS: Record<Skill, { name: string; pitch: string }> = {
   key: { name: 'Key Wheel', pitch: 'Hear a tune, find its home on the circle of fifths.' },
   rhythm: { name: 'Rhythm Tap-Back', pitch: 'Hear a groove, tap it back, see every millisecond.' },
   sequence: { name: 'Sequence & Contour', pitch: 'Follow a melody by shape, then by scale degree.' },
+  unmask: { name: 'Stem Unmask', pitch: 'Start with only the drums. Name the beat, then the key, as the band joins in.' },
 }
 export const SKILL_IDS = Object.keys(SKILLS) as Skill[]

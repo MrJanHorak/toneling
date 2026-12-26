@@ -19,12 +19,12 @@ export type TrackMode =
   | 'pentatonic'
   | (string & {})
 
-/** One audited, playable track. Phase 2 ingestion must produce these. */
+/** One audited, playable track. src/content/catalog.ts makes these. */
 export interface TrackManifestItem {
   id: string
   title: string
   composerOrTradition: string
-  /** ISO-3166-1 alpha-2, uppercase (e.g. "IE"). The only key used to match countries. */
+  /** Where the source places the tune. ISO-3166-1 alpha-2, uppercase (e.g. "IE"). The only key used to match countries. */
   originCountryIso: string
   /** Display text only: never compare against it. */
   regionLabel: string

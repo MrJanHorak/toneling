@@ -51,6 +51,10 @@ export function keyScore({ key, melody, bpm }: KeyPrompt, withCadence: boolean):
   }
 }
 
+/** The tonic chord as bare notes, for auditions over a playing track. */
+export const tonicChordNotes = (key: MusicalKey): number[] =>
+  chord(key, 'I', 0, 1).flatMap((e) => e.midi)
+
 /** What you hear when touching a key on the wheel. */
 export const tonicChordScore = (key: MusicalKey): Score => ({
   bpm: 90,
