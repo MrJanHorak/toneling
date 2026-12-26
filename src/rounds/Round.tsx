@@ -2,6 +2,7 @@ import type { Prompt } from '../game/prompts'
 import type { RoundResult } from '../game/result'
 import { KeyRound } from './KeyRound'
 import { RhythmRound } from './RhythmRound'
+import { SequenceRound } from './SequenceRound'
 
 /** Renders the right round. Give it `key={prompt.id}` so each prompt starts clean. */
 export function Round({ prompt, onScored, forceTempo }: {
@@ -15,7 +16,7 @@ export function Round({ prompt, onScored, forceTempo }: {
       return <KeyRound prompt={prompt} onScored={onScored} />
     case 'rhythm':
       return <RhythmRound prompt={prompt} onScored={onScored} forceTempo={forceTempo} />
-    default:
-      return null
+    case 'sequence':
+      return <SequenceRound prompt={prompt} onScored={onScored} />
   }
 }
