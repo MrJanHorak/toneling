@@ -1,4 +1,5 @@
 import { createToneAdapter } from './toneAdapter'
+import type { StemId } from '../types/track'
 import type { AdapterFactory, AudioAdapter, Chime, Playback, PlayOptions, Score } from './types'
 
 export type EngineStatus =
@@ -80,11 +81,25 @@ export class AudioEngine {
 
   play(score: Score, options?: PlayOptions): Playback {
     if (!this.adapter) throw new Error('Audio is not unlocked yet')
-    return this.adapter.play({ kind: 'score', score }, options)
+    return this.adapter.play(score, options)
+  }
+
+  /** Fetches the SoundFont instruments (about 3 MB) the first time a mode needs them. */
+  async loadBand(): Promise<void> {
+    if (!this.adapter) throw new Error('Audio is not unlocked yet')
+    await this.adapter.loadBand()
   }
 
   stop() {
     this.adapter?.stop()
+  }
+
+  setStemMuted(stem: StemId, muted: boolean) {
+    this.adapter?.setStemMuted(stem, muted)
+  }
+
+  audition(midi: readonly number[]) {
+    this.adapter?.audition(midi)
   }
 
   chime(kind: Chime) {

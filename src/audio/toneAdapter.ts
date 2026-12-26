@@ -1,5 +1,7 @@
+import { STEMS } from '../content/band'
 import type { StemId } from '../types/track'
-import type { AdapterFactory, Chime, Playback, Score, ScoreEvent, Voice } from './types'
+import type { BandPlayer } from './bandPlayer'
+import type { AdapterFactory, Chime, Playback, PlayOptions, Score, ScoreEvent, Voice } from './types'
 
 /** Gap between pressing play and beat 0. Must exceed Tone's 100 ms scheduling lookahead. */
 const START_DELAY = 0.2
@@ -11,8 +13,9 @@ const CHIMES: Record<Chime, readonly number[]> = {
 }
 
 /**
- * Tone.js playback. Notes are Transport events placed on exact ticks, and every trigger
- * uses the audio time the Transport hands back.
+ * Plays every score on Tone's Transport. Notes are Transport events placed on exact ticks,
+ * and every trigger uses the audio time the Transport hands back. Clicks, prompts and
+ * chimes use Tone synths; the stems of a score with a `band` go to the SoundFont.
  */
 export const createToneAdapter: AdapterFactory = async (context, output) => {
   // Importing "tone" builds a second AudioContext unless one is registered first,
@@ -76,6 +79,9 @@ export const createToneAdapter: AdapterFactory = async (context, output) => {
   chimeSynth.volume.value = -14
   chimeSynth.connect(output)
 
+  let bandPlayer: BandPlayer | null = null
+  let bandLoading: Promise<void> | null = null
+
   const poly = { melody, harmony, bass, drone }
   const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
 
@@ -83,9 +89,14 @@ export const createToneAdapter: AdapterFactory = async (context, output) => {
    * Releases are Transport events too, rather than triggerAttackRelease, so stop() cancels
    * them. Otherwise an old release could cut off the same pitch in the next playback.
    */
-  function scheduleEvent(event: ScoreEvent, ticks: (beat: number) => string) {
+  function scheduleEvent(event: ScoreEvent, ticks: (beat: number) => string, band: BandPlayer | null) {
     const { voice, beat, durationBeats, midi, velocity = 0.7 } = event
     const start = ticks(beat)
+    if (band && voice !== 'click' && voice !== 'drone') {
+      transport.schedule((t) => band.noteOn(voice, midi, velocity, t), start)
+      transport.schedule((t) => band.noteOff(voice, midi, t), ticks(beat + durationBeats * 0.92))
+      return
+    }
     if (voice === 'drums' || voice === 'click') {
       const synth = voice === 'drums' ? drums : click
       const seconds = voice === 'drums' ? 0.05 : 0.03
@@ -116,17 +127,30 @@ export const createToneAdapter: AdapterFactory = async (context, output) => {
     bus.gain.cancelScheduledValues(now)
     bus.gain.setTargetAtTime(0, now, 0.012)
     // Notes already inside the lookahead still start, so release just after it.
-    for (const synth of Object.values(poly)) synth.releaseAll(now + toneContext.lookAhead + 0.01)
+    const silence = now + toneContext.lookAhead + 0.01
+    for (const synth of Object.values(poly)) synth.releaseAll(silence)
+    bandPlayer?.silence(silence)
     resolve(false)
   }
 
-  function playScore(score: Score, onMarker?: (index: number) => void): Playback {
+  function setStemMuted(stem: StemId, muted: boolean, time = context.currentTime) {
+    gains[stem].gain.setTargetAtTime(muted ? 0 : levels[stem], time, 0.015)
+    bandPlayer?.setMuted(stem, muted, time)
+  }
+
+  function play(score: Score, { onMarker, muted = [] }: PlayOptions = {}): Playback {
+    if (score.band && !bandPlayer) throw new Error('Call loadBand() before playing a track')
     stop()
     startTime = Math.max(context.currentTime + START_DELAY, stoppedAt + 0.02)
     transport.bpm.value = score.bpm
     const ticks = (beat: number) => `${Math.round(beat * transport.PPQ)}i`
 
-    for (const event of score.events) scheduleEvent(event, ticks)
+    transport.loop = score.loop ?? false
+    transport.loopStart = 0
+    transport.loopEnd = ticks(score.lengthBeats)
+    if (score.band) bandPlayer!.setBand(score.band)
+    for (const stem of STEMS) setStemMuted(stem, muted.includes(stem))
+    for (const event of score.events) scheduleEvent(event, ticks, score.band ? bandPlayer : null)
     if (onMarker) {
       for (const { beat, index } of score.markers ?? []) {
         transport.schedule((time) => draw.schedule(() => onMarker(index), time), ticks(beat))
@@ -135,6 +159,7 @@ export const createToneAdapter: AdapterFactory = async (context, output) => {
 
     const done = new Promise<boolean>((resolve) => {
       finish = resolve
+      if (score.loop) return
       transport.schedule((time) => {
         draw.schedule(() => {
           if (finish !== resolve) return
@@ -156,23 +181,31 @@ export const createToneAdapter: AdapterFactory = async (context, output) => {
   }
 
   return {
-    supports: (kind) => kind === 'score',
-    play(source, options) {
-      if (source.kind !== 'score') throw new Error(`Tone adapter can't play "${source.kind}"`)
-      return playScore(source.score, options?.onMarker)
+    loadBand() {
+      bandLoading ??= import('./bandPlayer')
+        .then(({ createBandPlayer }) => createBandPlayer(context, (node) => Tone.connect(node, bus)))
+        .then((player) => void (bandPlayer = player))
+        .catch((error: unknown) => {
+          bandLoading = null // so the next visit can retry
+          throw error
+        })
+      return bandLoading
     },
+    play,
     stop,
-    setStemMuted(stem: StemId, muted: boolean) {
-      gains[stem].gain.setTargetAtTime(muted ? 0 : levels[stem], context.currentTime, 0.015)
-    },
+    setStemMuted: (stem, muted) => setStemMuted(stem, muted),
     chime(kind) {
       const now = context.currentTime + 0.02
       CHIMES[kind].forEach((midi, i) =>
         chimeSynth.triggerAttackRelease(hz(midi), 0.15, now + i * 0.09, 0.6),
       )
     },
+    audition(midi) {
+      chimeSynth.triggerAttackRelease(midi.map(hz), 0.9, context.currentTime + 0.02, 0.8)
+    },
     dispose() {
       stop()
+      bandPlayer?.dispose()
       for (const node of [...Object.values(poly), drums, click, chimeSynth]) node.dispose()
       for (const gain of Object.values(gains)) gain.dispose()
       bus.dispose()
