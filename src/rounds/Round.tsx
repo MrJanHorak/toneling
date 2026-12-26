@@ -1,5 +1,6 @@
 import type { Prompt } from '../game/prompts'
 import type { RoundResult } from '../game/result'
+import { AtlasRound } from './AtlasRound'
 import { KeyRound } from './KeyRound'
 import { RhythmRound } from './RhythmRound'
 import { SequenceRound } from './SequenceRound'
@@ -21,5 +22,7 @@ export function Round({ prompt, onScored, forceTempo }: {
       return <SequenceRound prompt={prompt} onScored={onScored} />
     case 'unmask':
       return <UnmaskRound prompt={prompt} onScored={onScored} />
+    case 'atlas':
+      return <AtlasRound prompt={prompt} onScored={onScored} />
   }
 }

@@ -46,6 +46,16 @@ describe('streak', () => {
     expect(d.streak).toMatchObject({ current: 1, best: 2 })
   })
 
+  it('keeps finished days for the share cards, newest first, and survives a reload', () => {
+    let d = defaultSave()
+    for (let i = 1; i <= 20; i++) d = finishDaily(d, `2026-12-${String(i).padStart(2, '0')}`)
+    expect(d.history).toHaveLength(14)
+    expect(d.history[0]).toMatchObject({ day: '2026-12-20', streak: 20 })
+    expect(d.history[0]!.totals).toHaveLength(5)
+    expect(parseSave(JSON.stringify(d))).toEqual(d)
+    expect(parseSave('{"history":[{"day":"x","totals":[]},7,{"day":"2026-12-01","totals":[1]}]}').history).toEqual([])
+  })
+
   it('starts a fresh daily on a new day', () => {
     const d = withDailyRound(defaultSave(), '2026-12-01', 1000)
     expect(dailyTotals(d, '2026-12-01')).toEqual([1000])

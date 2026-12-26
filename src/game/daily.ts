@@ -1,3 +1,4 @@
+import { makeAtlasPrompt } from './atlas'
 import { makeKeyPrompt, makeRhythmPrompt, makeSequencePrompt } from './prompts'
 import type { Prompt } from './prompts'
 
@@ -13,14 +14,14 @@ export function localDay(date = new Date()): string {
 export const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
 
-/** Same date, same five rounds, for everyone. Ordered to warm up gently. */
+/** Same date, same five rounds, for everyone. One round per skill, ending on the map. */
 export function dailyPrompts(day: string): Prompt[] {
   const seed = (round: number) => `daily:${day}:${round}`
   return [
-    makeSequencePrompt(seed(1), 0),
+    makeSequencePrompt(seed(1), 1),
     makeRhythmPrompt(seed(2), 1, 'simple'),
     makeKeyPrompt(seed(3), 2),
     makeRhythmPrompt(seed(4), 2, 'compound'),
-    makeSequencePrompt(seed(5), 2),
+    makeAtlasPrompt(seed(5)),
   ]
 }

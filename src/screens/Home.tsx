@@ -26,7 +26,7 @@ function DailyCard({ save }: { save: SaveData }) {
             ? `Finished with ${score} of 25,000. New rounds arrive tomorrow.`
             : totals.length > 0
               ? `${totals.length} of ${DAILY_ROUNDS} rounds done, ${score} points so far.`
-              : 'Five rounds of melody, rhythm, tempo and key. About five minutes.'}
+              : 'Five rounds: melody, rhythm twice, key, and a tune to find on the map. About five minutes.'}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4">
           <a href="#/daily" className={`${linkButton} bg-key px-6 text-ink`}>
@@ -48,7 +48,7 @@ function DailyCard({ save }: { save: SaveData }) {
 
 /** One mode as a channel strip: level meter on top, tape label, faceplate notes. */
 function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
-  const acc = accuracy(save, skill === 'unmask' ? 'meter' : skill)
+  const acc = accuracy(save, skill === 'unmask' ? 'meter' : skill === 'atlas' ? 'origin' : skill)
   const tempo = skill === 'rhythm' ? accuracy(save, 'tempo') : null
   const weak =
     skill === 'key'

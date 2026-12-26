@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ScoreBar } from '../components/ScoreBar'
 import { Button, Segmented, Tape, accent } from '../components/ui'
+import { makeAtlasPrompt } from '../game/atlas'
 import { makeKeyPrompt, makeRhythmPrompt, makeSequencePrompt } from '../game/prompts'
 import type { Prompt, Skill } from '../game/prompts'
 import type { RoundResult } from '../game/result'
@@ -21,6 +22,8 @@ function makePrompt(skill: Skill, settings: Settings, seed: string): Prompt {
       return makeSequencePrompt(seed, settings.sequenceTier)
     case 'unmask':
       return makeUnmaskPrompt(seed, settings.keyLevel)
+    case 'atlas':
+      return makeAtlasPrompt(seed)
   }
 }
 
@@ -81,6 +84,8 @@ function Levels({ skill, settings }: { skill: Skill; settings: Settings }) {
           onChange={(sequenceTier) => updateSettings({ sequenceTier })}
         />
       )
+    case 'atlas':
+      return null
   }
 }
 
@@ -91,7 +96,7 @@ export function Practice({ skill }: { skill: Skill }) {
 
   // The id covers the level too, so changing level swaps in a fresh round.
   const { keyLevel, rhythmLevel, sequenceTier, meter } = settings
-  const level = { key: keyLevel, rhythm: `${rhythmLevel}-${meter}`, sequence: sequenceTier, unmask: keyLevel }[skill]
+  const level = { key: keyLevel, rhythm: `${rhythmLevel}-${meter}`, sequence: sequenceTier, unmask: keyLevel, atlas: '' }[skill]
   const id = `${seed}:${level}`
   const prompt = makePrompt(skill, settings, id)
   const result = scored?.id === id ? scored.result : null

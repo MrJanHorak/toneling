@@ -6,6 +6,7 @@ import { createRng } from './rng'
 import type { Rng } from './rng'
 import { contourOf, stepToSemitones } from './theory'
 import type { Direction, KeyMode, MusicalKey, Step } from './theory'
+import type { AtlasPrompt } from './atlas'
 import type { UnmaskPrompt } from './unmask'
 
 export interface MelodyNote {
@@ -48,7 +49,7 @@ export interface SequencePrompt extends PromptBase {
   choices: Step[]
 }
 
-export type Prompt = KeyPrompt | RhythmPrompt | SequencePrompt | UnmaskPrompt
+export type Prompt = KeyPrompt | RhythmPrompt | SequencePrompt | UnmaskPrompt | AtlasPrompt
 export type Skill = Prompt['skill']
 
 export type KeyLevel = 1 | 2 | 3

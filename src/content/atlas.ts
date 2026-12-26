@@ -301,5 +301,15 @@ function makeTrack(e: Entry): AtlasTrack {
 /** Every tune the map can ask about. Checked by atlas.test.ts. */
 export const ATLAS: readonly AtlasTrack[] = ENTRIES.map(makeTrack)
 
-export const atlasScore = ({ tune, groove, bpm, band, backing, chords }: AtlasTrack): Score =>
-  arrange(tune, groove, bpm, band, { backing, chords })
+/** Plucked leads fade fast, so everyone else steps back for them. */
+const PLUCKED = new Set<Melody>(['dulcimer', 'guitar', 'banjo'])
+
+export function atlasScore({ tune, groove, bpm, band, backing, chords }: AtlasTrack): Score {
+  const score = arrange(tune, groove, bpm, band, { backing, chords })
+  if (!PLUCKED.has(band.melody)) return score
+  const events = score.events.map((e) => ({
+    ...e,
+    velocity: e.voice === 'melody' ? Math.min(1, (e.velocity ?? 0.7) * 1.25) : (e.velocity ?? 0.7) * 0.65,
+  }))
+  return { ...score, events }
+}

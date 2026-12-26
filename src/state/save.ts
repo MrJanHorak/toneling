@@ -30,7 +30,17 @@ export interface SaveData {
   weakSpots: { key: Record<string, Tally>; subdivision: Record<string, Tally> }
   /** Round totals of the daily in progress (or finished) on `day`. */
   daily: { day: string | null; totals: number[] }
+  /** Finished dailies, newest first, for the share cards. */
+  history: DailyResult[]
 }
+
+export interface DailyResult {
+  day: string
+  totals: number[]
+  /** Streak on that day. */
+  streak: number
+}
+const HISTORY = 14
 
 export const LATENCY_RANGE = { min: -100, max: 400 }
 
@@ -54,9 +64,11 @@ export const defaultSave = (): SaveData => ({
     tempo: { rounds: 0, points: 0 },
     sequence: { rounds: 0, points: 0 },
     meter: { rounds: 0, points: 0 },
+    origin: { rounds: 0, points: 0 },
   },
   weakSpots: { key: {}, subdivision: {} },
   daily: { day: null, totals: [] },
+  history: [],
 })
 
 // ---------------------------------------------------------------- Loading
@@ -68,6 +80,9 @@ const num = (v: unknown, fallback: number, min = 0, max = Infinity) =>
 const oneOf = <T,>(v: unknown, options: readonly T[], fallback: T) =>
   options.includes(v as T) ? (v as T) : fallback
 const day = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null)
+
+const dailyScores = (v: unknown): number[] =>
+  Array.isArray(v) ? v.slice(0, DAILY_ROUNDS).map((t) => num(t, 0, 0, 5000)) : []
 
 function tallies(v: unknown): Record<string, Tally> {
   return Object.fromEntries(
@@ -119,14 +134,17 @@ export function parseSave(text: string | null): SaveData {
       tempo: skill('tempo'),
       sequence: skill('sequence'),
       meter: skill('meter'),
+      origin: skill('origin'),
     },
     weakSpots: { key: tallies(weak.key), subdivision: tallies(weak.subdivision) },
-    daily: {
-      day: day(daily.day),
-      totals: Array.isArray(daily.totals)
-        ? daily.totals.slice(0, DAILY_ROUNDS).map((t) => num(t, 0, 0, 5000))
-        : [],
-    },
+    daily: { day: day(daily.day), totals: dailyScores(daily.totals) },
+    history: (Array.isArray(raw.history) ? raw.history : []).flatMap((entry): DailyResult[] => {
+      const played = day(obj(entry).day)
+      const totals = dailyScores(obj(entry).totals)
+      return played && totals.length === DAILY_ROUNDS
+        ? [{ day: played, totals, streak: num(obj(entry).streak, 1, 1) }]
+        : []
+    }).slice(0, HISTORY),
   }
 }
 
@@ -160,6 +178,7 @@ export function withDailyRound(data: SaveData, today: string, total: number): Sa
   const current = lastDay && daysBetween(lastDay, today) === 1 ? data.streak.current + 1 : 1
   return {
     ...next,
+    history: [{ day: today, totals, streak: current }, ...data.history].slice(0, HISTORY),
     streak: { current, best: Math.max(current, data.streak.best), lastDay: today },
   }
 }
