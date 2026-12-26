@@ -132,7 +132,8 @@ export function rhythmScore(
   const beats = COUNT_IN + pattern.cells.length
   return {
     bpm,
-    lengthBeats: beats + 0.5,
+    // A tapped take stays open one extra beat, so late (Bluetooth) taps still arrive.
+    lengthBeats: beats + (withPattern ? 0.5 : 1),
     events: [
       ...metronome(beats, METER[pattern.feel].beatsPerBar, pattern.feel, (beat) =>
         beat < COUNT_IN ? 0.9 : 0.35,

@@ -100,3 +100,22 @@ export function generateRhythm(rng: Rng, feel: MeterFeel, level: 1 | 2 | 3): Rhy
   }
   return { feel, bars, cells }
 }
+
+/**
+ * Keeps the taps that belong to the pattern: people tap along with the count-in and often
+ * add the downbeat after the end, and neither should count as a mistake.
+ */
+export function tapsInPattern(
+  tapsMs: readonly number[],
+  { latencyMs, beatMs, beats, lastOnsetMs, missMs }: {
+    latencyMs: number
+    beatMs: number
+    beats: number
+    lastOnsetMs: number
+    missMs: number
+  },
+): number[] {
+  const from = -beatMs / 2
+  const to = Math.max(lastOnsetMs + missMs, (beats - 0.25) * beatMs)
+  return tapsMs.filter((t) => t - latencyMs >= from && t - latencyMs <= to)
+}

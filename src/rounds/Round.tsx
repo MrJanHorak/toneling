@@ -1,9 +1,10 @@
 import type { Prompt } from '../game/prompts'
 import type { RoundResult } from '../game/result'
 import { KeyRound } from './KeyRound'
+import { RhythmRound } from './RhythmRound'
 
 /** Renders the right round. Give it `key={prompt.id}` so each prompt starts clean. */
-export function Round({ prompt, onScored }: {
+export function Round({ prompt, onScored, forceTempo }: {
   prompt: Prompt
   onScored: (result: RoundResult) => void
   /** Daily rounds always include the tempo guess. */
@@ -12,6 +13,8 @@ export function Round({ prompt, onScored }: {
   switch (prompt.skill) {
     case 'key':
       return <KeyRound prompt={prompt} onScored={onScored} />
+    case 'rhythm':
+      return <RhythmRound prompt={prompt} onScored={onScored} forceTempo={forceTempo} />
     default:
       return null
   }

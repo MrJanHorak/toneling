@@ -3,7 +3,7 @@ import { dailyPrompts, daysBetween, localDay } from './daily'
 import { keyHint, signatureText } from './feedback'
 import { makeKeyPrompt, makeRhythmPrompt, makeSequencePrompt } from './prompts'
 import type { SequenceTier } from './prompts'
-import { cellId, syllable } from './rhythm'
+import { cellId, syllable, tapsInPattern } from './rhythm'
 import { degreeOf, fifthsPosition } from './theory'
 
 const seeds = Array.from({ length: 300 }, (_, i) => `seed-${i}`)
@@ -87,6 +87,17 @@ describe('syllables', () => {
     expect(row('gordon', 'simple')).toBe('du ta de ta')
     expect(row('gordon', 'compound')).toBe('du ta da ta di ta')
     expect(cellId('compound', [0, 2, 4])).toBe('6/8 ta-ki-da')
+  })
+})
+
+describe('tapsInPattern', () => {
+  it('drops count-in and closing-downbeat taps after latency correction', () => {
+    const options = { latencyMs: 100, beatMs: 600, beats: 4, lastOnsetMs: 1800, missMs: 125 }
+    expect(tapsInPattern([-500, 90, 700, 1910, 2500], options)).toEqual([90, 700, 1910])
+  })
+  it('keeps a late tap on the very last slot', () => {
+    const options = { latencyMs: 0, beatMs: 600, beats: 4, lastOnsetMs: 2250, missMs: 67 }
+    expect(tapsInPattern([2310, 2400], options)).toEqual([2310])
   })
 })
 

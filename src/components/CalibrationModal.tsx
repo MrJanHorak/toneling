@@ -71,7 +71,7 @@ export function CalibrationModal({ onClose }: { onClose: () => void }) {
                   ? 'Those taps were too uneven to measure. Give it another go.'
                   : 'Headphones and screens add delay. Listen to four clicks, then tap along with four more.'}
         </Guide>
-        <BeatLights countIn={listenBeats} beats={tapBeats} beatsPerBar={4} current={marker} />
+        <BeatLights countIn={listenBeats} beats={tapBeats} beatsPerBar={4} current={marker} label="Your turn" />
         <TapPad
           active={playing !== null}
           idleLabel="Press Start, then tap here"
