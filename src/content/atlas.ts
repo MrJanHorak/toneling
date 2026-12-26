@@ -56,6 +56,8 @@ interface Entry {
   band: readonly [Bass, Harmony, Melody]
   backing?: Backing
   chords?: readonly number[]
+  /** Minor tunes that sharpen the note below home: their fifth chord is major. */
+  raisedSeventh?: boolean
   /** First clue: what kind of piece it is. Must not name a place or people. */
   genre: string
   /** Shown once the round is over. */
@@ -67,7 +69,7 @@ const ENTRIES: readonly Entry[] = [
   {
     id: 'sur-le-pont-davignon', title: 'Sur le pont d’Avignon', iso: 'FR', region: 'Provence', at: [43.95, 4.81],
     tradition: 'French traditional', meter: '2/4', beats: 2, tonic: 7, mode: 'major', fifths: 1, unitsPerBeat: 2,
-    abc: 'GGG2|AAA2|BcdG|FGAD|GGG2|AAA2|BcdG|AFG2',
+    abc: 'GGG2|AAA2|B>cdG|F>GAD|GGG2|AAA2|B>cdG|AFG2',
     bpm: 96, groove: 'polka', band: ['upright', 'nylon', 'accordion'],
     genre: 'A song for a ring dance, still taught to children.',
     story: 'It is about dancing on the old bridge of Avignon, in the south of France.',
@@ -90,16 +92,16 @@ const ENTRIES: readonly Entry[] = [
   },
   {
     id: 'la-cucaracha', title: 'La cucaracha', iso: 'MX', region: 'Mexico', at: [23.6, -102.5],
-    tradition: 'Mexican traditional', meter: '4/4', beats: 2, tonic: 5, mode: 'major', fifths: -1, unitsPerBeat: 4,
-    abc: 'F3A2CCC|F3A5|F2F2EEDD|C4zCCC|E3G2CCC|E3G5|c2d2cBAG|F4zCCC',
-    bpm: 62, groove: 'soft', band: ['upright', 'nylon', 'trumpet'],
+    tradition: 'Mexican traditional', meter: '3/4', beats: 3, tonic: 5, mode: 'major', fifths: -1, unitsPerBeat: 2,
+    abc: 'F2ACCC|F2A4|FFEEDD|C3CCC|E2GCCC|E2G4|cdcBAG|F3CCC',
+    bpm: 132, groove: 'waltz', band: ['upright', 'nylon', 'trumpet'],
     genre: 'A ballad with ever-changing verses, sung by soldiers in a revolution.',
     story: 'Its roots may be Spanish. The Mexican Revolution of the 1910s made it famous.',
   },
   {
     id: 'korobeiniki', title: 'Korobeiniki', iso: 'RU', region: 'Russia', at: [55.75, 37.62],
     tradition: 'Russian traditional', meter: '4/4', beats: 2, tonic: 9, mode: 'minor', fifths: 0, unitsPerBeat: 4,
-    abc: 'e2Bcd2cB|A2Ace2dc|B3cd2e2|c2A2A4|zd2fa2gf|e3ce2dc|B2Bcd2e2|c2A2A4',
+    abc: 'E3^GB2^GE|A3ce2dc|B3cd2e2|c2A2A4|f3ga2gf|e3fe2dc|B3cd2e2|c2A2A4', raisedSeventh: true,
     bpm: 72, groove: 'polka', band: ['upright', 'nylon', 'accordion'],
     genre: 'A song about a traveling peddler, played as a dance that speeds up.',
     story: 'The words come from a poem of 1861 by Nikolai Nekrasov. A block-stacking video game carried the tune around the world.',
@@ -108,7 +110,7 @@ const ENTRIES: readonly Entry[] = [
     id: 'shchedryk', title: 'Shchedryk', iso: 'UA', region: 'Ukraine', at: [48.7, 29.2],
     tradition: 'Ukrainian traditional, set by Mykola Leontovych (1877–1921)', meter: '3/4', beats: 3, tonic: 7, mode: 'minor',
     fifths: -2, unitsPerBeat: 2,
-    abc: 'b2abg2|b2abg2|b2abg2|b2abg2|b2abg2|b2abg2|b2abg2|b2abg2', chords: [1, 7, 6, 5, 1, 7, 6, 1],
+    abc: 'B2ABG2|B2ABG2|B2ABG2|B2ABG2|d2cdB2|d2cdB2|d2cdB2|d2cdB2', chords: [1, 7, 6, 5, 6, 1, 4, 1],
     bpm: 160, groove: null, band: ['upright', 'piano', 'choir'],
     genre: 'A New Year song that wishes a household a rich year.',
     story: 'A swallow brings good news in the original words. In English it became “Carol of the Bells”.',
@@ -181,7 +183,7 @@ const ENTRIES: readonly Entry[] = [
     id: 'waltzing-matilda', title: 'Waltzing Matilda', iso: 'AU', region: 'Queensland', at: [-22.4, 143.0],
     tradition: 'Christina Macpherson (1864–1936) and Marie Cowan (1855–1919), after an older march', meter: '4/4', beats: 2,
     tonic: 5, mode: 'major', fifths: -1, unitsPerBeat: 4,
-    abc: 'AAAAG2G2|F2AFDEF2|C2FAc2BA|G2GGG4|AAAAG2G2|F2AFDEF2|C2FAc2BA|G2GGF4',
+    abc: 'A>AAAG2G2|F2AFDEF2|C2F>Ac2cc|ccc2czFG|A2AAG2G2|FGAFDEF2|C2F>Ac2BA|G2GGF4',
     bpm: 58, groove: 'soft', band: ['upright', 'steel', 'harmonica'],
     genre: 'A ballad about a wandering worker, a waterhole and a stolen sheep.',
     story: 'Banjo Paterson wrote the words on a Queensland sheep station in 1895.',
@@ -206,7 +208,7 @@ const ENTRIES: readonly Entry[] = [
   {
     id: 'greensleeves', title: 'Greensleeves', iso: 'GB', region: 'England', at: [51.51, -0.13],
     tradition: 'English traditional', meter: '6/8', beats: 2, tonic: 9, mode: 'minor', fifths: 0, unitsPerBeat: 3,
-    abc: 'c2de>fe|d2BG>AB|c2AA>^GA|B2^GE2A|c2de>fe|d2BG>AB|c>BA^G>^F^G|A3A2A', chords: [1, 7, 1, 5, 1, 7, 1, 1],
+    abc: 'c2de>fe|d2BG>AB|c2AA>^GA|B2^GE2A|c2de>fe|d2BG>AB|c>BA^G>^F^G|A3A2A', chords: [1, 7, 1, 5, 1, 7, 5, 1], raisedSeventh: true,
     bpm: 52, groove: null, band: ['upright', 'nylon', 'flute'],
     genre: 'A courtly love song from the 16th century.',
     story: 'A ballad with this name was registered in London in 1580.',
@@ -241,6 +243,7 @@ export interface AtlasTrack extends TrackManifestItem {
   band: Band
   backing: Backing
   chords?: readonly number[]
+  raisedSeventh?: boolean
   genre: string
   story: string
 }
@@ -293,6 +296,7 @@ function makeTrack(e: Entry): AtlasTrack {
     band: { bass, harmony, melody },
     backing,
     chords: e.chords,
+    raisedSeventh: e.raisedSeventh,
     genre: e.genre,
     story: e.story,
   }
@@ -304,8 +308,8 @@ export const ATLAS: readonly AtlasTrack[] = ENTRIES.map(makeTrack)
 /** Plucked leads fade fast, so everyone else steps back for them. */
 const PLUCKED = new Set<Melody>(['dulcimer', 'guitar', 'banjo'])
 
-export function atlasScore({ tune, groove, bpm, band, backing, chords }: AtlasTrack): Score {
-  const score = arrange(tune, groove, bpm, band, { backing, chords })
+export function atlasScore({ tune, groove, bpm, band, backing, chords, raisedSeventh }: AtlasTrack): Score {
+  const score = arrange(tune, groove, bpm, band, { backing, chords, raisedSeventh })
   if (!PLUCKED.has(band.melody)) return score
   const events = score.events.map((e) => ({
     ...e,

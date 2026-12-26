@@ -59,6 +59,11 @@ const CHORDS: Record<KeyMode, readonly { degree: number; pitches: readonly numbe
 }
 type Chord = (typeof CHORDS)[KeyMode][number]
 
+const chordsOf = (mode: KeyMode, raisedSeventh: boolean): readonly Chord[] =>
+  mode === 'minor' && raisedSeventh
+    ? CHORDS.minor.map((c) => (c.degree === 5 ? { ...c, pitches: [7, 11, 2] } : c))
+    : CHORDS[mode]
+
 /** Home chords get a head start, and the phrase must leave home before it returns. */
 function placeBonus(mode: KeyMode, degree: number, bar: number, bars: number): number {
   const dominant = degree === 5 || (mode === 'minor' && degree === 7)
@@ -70,8 +75,8 @@ function placeBonus(mode: KeyMode, degree: number, bar: number, bars: number): n
 }
 
 /** Picks one chord per bar: the path that best fits the melody notes (Viterbi). */
-export function harmonize(tune: Tune): number[] {
-  const chords = CHORDS[tune.mode]
+export function harmonize(tune: Tune, raisedSeventh = false): number[] {
+  const chords = chordsOf(tune.mode, raisedSeventh)
   const bars = barCount(tune)
   const fit = Array.from({ length: bars }, () => chords.map(() => 0))
   let tick = 0
@@ -136,7 +141,9 @@ function bassHits(groove: Groove, bar: number, beatsPerBar: number): number[] {
 }
 
 /** One chord per bar for the harmony player, and a bass line underneath. */
-function comp(tune: Tune, groove: Groove | null, band: Band, degrees: readonly number[]): ScoreEvent[] {
+function comp(
+  tune: Tune, groove: Groove | null, band: Band, degrees: readonly number[], raisedSeventh: boolean,
+): ScoreEvent[] {
   const { beatsPerBar, keyTonic } = tune
   const events: ScoreEvent[] = []
   const feel = groove?.feel ?? (tune.meter === '6/8' ? 'compound' : beatsPerBar === 3 ? 'triple' : 'simple')
@@ -144,7 +151,7 @@ function comp(tune: Tune, groove: Groove | null, band: Band, degrees: readonly n
   const patternBeats = feel === 'triple' ? 3 : 2
   let voicing: number[] | null = null
   degrees.forEach((degree, bar) => {
-    const chord = CHORDS[tune.mode].find((c) => c.degree === degree)!
+    const chord = chordsOf(tune.mode, raisedSeventh).find((c) => c.degree === degree)!
     const at = bar * beatsPerBar
     voicing = voice(chord, keyTonic, voicing)
     if (SUSTAINED.has(band.harmony)) {
@@ -175,7 +182,12 @@ export function arrange(
   bpm: number,
   band: Band,
   /** `chords` are scale degrees, one per bar, for tunes whose harmony is known. */
-  { backing = 'comp', chords }: { backing?: Backing; chords?: readonly number[] } = {},
+  { backing = 'comp', chords, raisedSeventh = false }: {
+    backing?: Backing
+    chords?: readonly number[]
+    /** Makes the fifth chord of a minor key major. */
+    raisedSeventh?: boolean
+  } = {},
 ): Score {
   const { beatsPerBar, keyTonic } = tune
   const lengthBeats = barCount(tune) * beatsPerBar
@@ -194,7 +206,7 @@ export function arrange(
     }
   }
 
-  if (backing === 'comp') events.push(...comp(tune, groove, band, chords ?? harmonize(tune)))
+  if (backing === 'comp') events.push(...comp(tune, groove, band, chords ?? harmonize(tune, raisedSeventh), raisedSeventh))
   if (backing === 'drone') {
     const root = 33 + mod(keyTonic - 33, 12)
     for (let beat = 0; beat < lengthBeats; beat += beatsPerBar) {
