@@ -110,7 +110,15 @@ export function Practice({ skill }: { skill: Skill }) {
       />
       {result && (
         <ScoreBar result={result}>
-          <Button variant="primary" onClick={() => setSeed(newSeed())}>Next round</Button>
+          <Button
+            variant="primary"
+            onClick={() => {
+              setSeed(newSeed())
+              window.scrollTo(0, 0)
+            }}
+          >
+            Next round
+          </Button>
         </ScoreBar>
       )}
     </main>

@@ -4,6 +4,7 @@ import { useEngineStatus } from './audio/usePlayer'
 import { CalibrationModal } from './components/CalibrationModal'
 import { SettingsBar } from './components/SettingsBar'
 import { Button } from './components/ui'
+import { Daily } from './screens/Daily'
 import { Home } from './screens/Home'
 import { PowerOn } from './screens/PowerOn'
 import { Practice } from './screens/Practice'
@@ -33,7 +34,7 @@ export function App() {
           <Button variant="primary" onClick={() => void engine.unlock()}>Resume sound</Button>
         </div>
       )}
-      {skill ? <Practice key={skill} skill={skill} /> : <Home />}
+      {route === 'daily' ? <Daily /> : skill ? <Practice key={skill} skill={skill} /> : <Home />}
       {calibrating && <CalibrationModal onClose={() => setCalibrating(false)} />}
     </div>
   )
