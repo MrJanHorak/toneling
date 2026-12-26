@@ -1,3 +1,4 @@
+import type { Microphone } from './microphone'
 import { createToneAdapter } from './toneAdapter'
 import type { StemId } from '../types/track'
 import type { AdapterFactory, AudioAdapter, Chime, Playback, PlayOptions, Score } from './types'
@@ -11,6 +12,21 @@ export type EngineStatus =
   | 'interrupted'
   | 'error'
 
+export type MicStatus =
+  | 'off'
+  | 'asking'
+  | 'on'
+  /** The player or the browser said no. */
+  | 'denied'
+  /** No microphone, or it could not start. */
+  | 'failed'
+
+/** Tells browsers that care (iPhones) whether the app also listens. */
+function setAudioSession(type: 'playback' | 'play-and-record') {
+  const session = (navigator as { audioSession?: { type: string } }).audioSession
+  if (session) session.type = type
+}
+
 /** Owns the app's one and only AudioContext, and the adapter that plays through it. */
 export class AudioEngine {
   private context: AudioContext | null = null
@@ -18,6 +34,9 @@ export class AudioEngine {
   private adapterPromise: Promise<void> | null = null
   private status: EngineStatus = 'locked'
   private listeners = new Set<() => void>()
+  private mic: Microphone | null = null
+  private micStatus: MicStatus = 'off'
+  private micHolders = 0
 
   constructor(private readonly createAdapter: AdapterFactory) {}
 
@@ -37,8 +56,7 @@ export class AudioEngine {
   async unlock(): Promise<void> {
     if (!this.context) {
       // Without this, the iPhone's ring/silent switch mutes Web Audio (iOS 17+).
-      const session = (navigator as { audioSession?: { type: string } }).audioSession
-      if (session) session.type = 'playback'
+      setAudioSession('playback')
       this.context = new AudioContext({ latencyHint: 'interactive' })
       this.context.addEventListener('statechange', this.onStateChange)
       document.addEventListener('visibilitychange', this.onVisibility)
@@ -76,7 +94,9 @@ export class AudioEngine {
   }
 
   private onVisibility = () => {
-    if (document.hidden) this.stop()
+    if (!document.hidden) return
+    this.stop()
+    this.closeMic()
   }
 
   play(score: Score, options?: PlayOptions): Playback {
@@ -110,6 +130,70 @@ export class AudioEngine {
     this.adapter?.chime(kind)
   }
 
+  // ---------------------------------------------------------------- Microphone
+
+  getMicStatus = () => this.micStatus
+
+  private setMicStatus(status: MicStatus) {
+    this.micStatus = status
+    this.listeners.forEach((l) => l())
+  }
+
+  /** Asks for the microphone. Only ever called because the player switched it on. */
+  async openMic(): Promise<void> {
+    const { context } = this
+    if (!context || this.micStatus === 'on' || this.micStatus === 'asking') return
+    this.setMicStatus('asking')
+    try {
+      setAudioSession('play-and-record')
+      const { openMicrophone } = await import('./microphone')
+      const mic = await openMicrophone(context, () => this.closeMic())
+      // Switched off, or left the round, while the browser was asking.
+      if (this.getMicStatus() !== 'asking') return mic.close()
+      this.mic = mic
+      this.setMicStatus('on')
+    } catch (error) {
+      setAudioSession('playback')
+      const refused = error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError')
+      if (!refused) console.error('Microphone could not start', error)
+      if (this.getMicStatus() === 'asking') this.setMicStatus(refused ? 'denied' : 'failed')
+    }
+  }
+
+  closeMic() {
+    if (this.micStatus === 'off') return
+    this.mic?.close()
+    this.mic = null
+    setAudioSession('playback')
+    this.setMicStatus('off')
+  }
+
+  /**
+   * Keeps the microphone available until the returned function is called. The check waits for
+   * the current update to finish, so moving on to the next round doesn't ask again.
+   */
+  holdMic(): () => void {
+    this.micHolders++
+    return () => {
+      this.micHolders--
+      queueMicrotask(() => {
+        if (this.micHolders === 0) this.closeMic()
+      })
+    }
+  }
+
+  /** Clap times are moved back by the delays the browser knows, like audioTimeAt() for taps. */
+  listenForClaps(listener: (audioTime: number) => void): () => void {
+    const { mic, context } = this
+    if (!mic || !context) return () => {}
+    mic.onClap = (time) => listener(time - mic.latency - (context.outputLatency || context.baseLatency || 0))
+    return () => void (mic.onClap = null)
+  }
+
+  micPitch(): number | null {
+    return this.mic?.pitch() ?? null
+  }
+
   /**
    * Converts a DOM event's timeStamp to the AudioContext time that was leaving the speaker
    * at that moment, so taps and notes share one clock. Latency the browser can't see
@@ -130,6 +214,7 @@ export class AudioEngine {
   }
 
   async dispose() {
+    this.closeMic()
     this.adapter?.dispose()
     document.removeEventListener('visibilitychange', this.onVisibility)
     this.context?.removeEventListener('statechange', this.onStateChange)

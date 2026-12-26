@@ -60,7 +60,7 @@ export function signatureText(key: MusicalKey): string {
 export function timingAdvice(deltasMs: readonly number[]): string | null {
   if (deltasMs.length < 2) return null
   const mean = deltasMs.reduce((a, b) => a + b, 0) / deltasMs.length
-  if (Math.abs(mean) < 15) return 'Your taps sit right in the pocket.'
+  if (Math.abs(mean) < 15) return 'You sit right in the pocket.'
   const ms = Math.round(Math.abs(mean))
   return mean > 0
     ? `You're about ${ms} ms late on average. Feel the next beat coming.`

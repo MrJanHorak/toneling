@@ -130,9 +130,12 @@ function metronome(
   }).flat()
 }
 
-/** Count-in plus pattern. `withPattern: false` leaves room for the player to tap it. */
+/**
+ * Count-in plus pattern. `withPattern: false` leaves room for the player to tap it. `hushed`
+ * drops the clicks after the count-in, so a microphone hears only the player.
+ */
 export function rhythmScore(
-  { pattern, onsets, bpm }: RhythmPrompt, { withPattern }: { withPattern: boolean },
+  { pattern, onsets, bpm }: RhythmPrompt, { withPattern, hushed = false }: { withPattern: boolean; hushed?: boolean },
 ): Score {
   const beats = COUNT_IN + pattern.cells.length
   return {
@@ -142,7 +145,7 @@ export function rhythmScore(
     events: [
       ...metronome(beats, METER[pattern.feel].beatsPerBar, pattern.feel, (beat) =>
         beat < COUNT_IN ? 0.9 : 0.35,
-      ),
+      ).filter((e) => !hushed || e.beat < COUNT_IN),
       ...(withPattern
         ? onsets.map((beat): ScoreEvent => ({
             beat: COUNT_IN + beat, durationBeats: 0.1, voice: 'drums', midi: [57], velocity: 0.9,
@@ -156,13 +159,14 @@ export function rhythmScore(
 
 export const CALIBRATION = { bpm: 80, listenBeats: 4, tapBeats: 4 }
 
-export function calibrationScore(): Score {
+/** `hushed`: the second half is silent, for clapping into a microphone. */
+export function calibrationScore({ hushed = false } = {}): Score {
   const { bpm, listenBeats, tapBeats } = CALIBRATION
   const beats = listenBeats + tapBeats
   return {
     bpm,
     lengthBeats: beats,
-    events: metronome(beats, 4, 'simple', () => 0.9),
+    events: metronome(hushed ? listenBeats : beats, 4, 'simple', () => 0.9),
     markers: Array.from({ length: beats }, (_, beat) => ({ beat, index: beat - listenBeats })),
   }
 }

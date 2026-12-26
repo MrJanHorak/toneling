@@ -6,6 +6,7 @@ import type { Calibration } from '../game/calibration'
 import { LATENCY_RANGE } from '../state/save'
 import { updateSave, useSave } from '../state/store'
 import { BeatLights } from './BeatLights'
+import { ClapPad } from './ClapPad'
 import { TapPad } from './TapPad'
 import { Guide } from './Toneling'
 import { Button, Tape, accent } from './ui'
@@ -13,15 +14,18 @@ import { Button, Tape, accent } from './ui'
 const { bpm, listenBeats, tapBeats } = CALIBRATION
 const BEAT = 60 / bpm
 
-const setLatency = (latencyMs: number) =>
+const setLatency = (field: 'latencyMs' | 'clapLatencyMs', ms: number) =>
   updateSave((d) => ({
     ...d,
-    latencyMs: Math.min(LATENCY_RANGE.max, Math.max(LATENCY_RANGE.min, latencyMs)),
+    [field]: Math.min(LATENCY_RANGE.max, Math.max(LATENCY_RANGE.min, ms)),
   }))
 
-export function CalibrationModal({ onClose }: { onClose: () => void }) {
+/** Measures the delay of taps, or of claps into a microphone that is already on. */
+export function CalibrationModal({ input = 'tap', onClose }: { input?: 'tap' | 'clap'; onClose: () => void }) {
+  const clap = input === 'clap'
+  const field = clap ? 'clapLatencyMs' : 'latencyMs'
   const dialog = useRef<HTMLDialogElement>(null)
-  const { latencyMs } = useSave()
+  const latencyMs = useSave()[field]
   const { play, playing, marker } = usePlayer<'clicks'>()
   const taps = useRef<number[]>([])
   const tapStart = useRef(0)
@@ -34,12 +38,18 @@ export function CalibrationModal({ onClose }: { onClose: () => void }) {
   async function run() {
     setResult(null)
     taps.current = []
-    const playback = play('clicks', calibrationScore())
+    const playback = play('clicks', calibrationScore({ hushed: clap }))
     tapStart.current = playback.startTime + listenBeats * BEAT
     if (!(await playback.done)) return
     const measured = measureLatency(taps.current, BEAT * 1000)
-    if (measured.ok) setLatency(measured.latencyMs)
+    if (measured.ok) setLatency(field, measured.latencyMs)
     setResult(measured)
+  }
+
+  function catchTap(time: number) {
+    const ms = (time - tapStart.current) * 1000
+    // Skip whatever belongs to the listening half.
+    if (ms > -BEAT * 1000 * 0.2) taps.current.push(ms)
   }
 
   const offset = latencyMs ?? 0
@@ -53,7 +63,7 @@ export function CalibrationModal({ onClose }: { onClose: () => void }) {
     >
       <div className="flex flex-col gap-5">
         <Tape as="h2" className="self-start text-2xl">
-          <span id="calibration-title">Tap calibration</span>
+          <span id="calibration-title">{clap ? 'Clap calibration' : 'Tap calibration'}</span>
         </Tape>
         <Guide
           mood={playing ? 'listening' : result?.ok ? 'happy' : result ? 'encouraging' : 'ready'}
@@ -61,31 +71,29 @@ export function CalibrationModal({ onClose }: { onClose: () => void }) {
         >
           {playing
             ? marker !== null && marker >= 0
-              ? 'Tap with the click.'
+              ? clap ? 'Keep clapping on the beat.' : 'Tap with the click.'
               : 'Listen to four clicks…'
             : result?.ok
-              ? 'I’ll take that off every tap. Calibrate again if you switch headphones.'
+              ? 'I’ll take that off every ' + input + '. Calibrate again if you switch headphones.'
               : result?.reason === 'too-few'
-                ? 'I caught fewer than three taps. Tap once on each of the last four clicks.'
+                ? clap
+                  ? 'I heard fewer than three claps. Clap four times in the same tempo after the clicks, closer to the microphone.'
+                  : 'I caught fewer than three taps. Tap once on each of the last four clicks.'
                 : result
-                  ? 'Those taps were too uneven to measure. Give it another go.'
-                  : 'Headphones and screens add delay. Listen to four clicks, then tap along with four more.'}
+                  ? 'Those ' + input + 's were too uneven to measure. Give it another go.'
+                  : clap
+                    ? 'Microphones add delay. Listen to four clicks, then clap four more yourself in the same tempo.'
+                    : 'Headphones and screens add delay. Listen to four clicks, then tap along with four more.'}
         </Guide>
         <BeatLights countIn={listenBeats} beats={tapBeats} beatsPerBar={4} current={marker} label="Your turn" />
-        <TapPad
-          active={playing !== null}
-          idleLabel="Press Start, then tap here"
-          onTap={(time) => {
-            const ms = (time - tapStart.current) * 1000
-            // Skip taps that belong to the listening half.
-            if (ms > -BEAT * 1000 * 0.2) taps.current.push(ms)
-          }}
-        />
+        {clap
+          ? <ClapPad active={playing !== null} idleLabel="Press Start, then clap" onClap={catchTap} />
+          : <TapPad active={playing !== null} idleLabel="Press Start, then tap here" onTap={catchTap} />}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2" role="group" aria-label="Adjust latency by hand">
-            <Button aria-label="5 ms less" onClick={() => setLatency(offset - 5)}>−</Button>
+            <Button aria-label="5 ms less" onClick={() => setLatency(field, offset - 5)}>−</Button>
             <span className="min-w-16 text-center font-semibold">{offset} ms</span>
-            <Button aria-label="5 ms more" onClick={() => setLatency(offset + 5)}>+</Button>
+            <Button aria-label="5 ms more" onClick={() => setLatency(field, offset + 5)}>+</Button>
           </div>
           <div className="flex gap-2">
             <Button onClick={() => dialog.current?.close()}>Done</Button>

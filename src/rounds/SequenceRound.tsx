@@ -1,12 +1,16 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { engine } from '../audio/engine'
 import { droneScore, sequenceScore } from '../audio/scores'
+import { useMicrophone } from '../audio/useMicrophone'
 import { usePlayer } from '../audio/usePlayer'
 import { NoteSlots } from '../components/NoteSlots'
 import type { Slot } from '../components/NoteSlots'
+import { MicToggle } from '../components/MicToggle'
+import { SingMeter } from '../components/SingMeter'
 import { Guide } from '../components/Toneling'
 import { Button, Toggle } from '../components/ui'
 import type { SequencePrompt } from '../game/prompts'
+import type { SungNote } from '../game/singing'
 import { attemptPoints, roundTotal, scoreContour, scoreSequence } from '../game/scoring'
 import { intervalBetween, keyName, stepLabel } from '../game/theory'
 import type { Direction, Step } from '../game/theory'
@@ -20,6 +24,14 @@ const DIRECTIONS: { value: Direction; arrow: string; name: string; key: string }
   { value: 0, arrow: '→', name: 'Same', key: 'ArrowRight' },
   { value: -1, arrow: '↓', name: 'Down', key: 'ArrowDown' },
 ]
+
+/** A line about intonation for those who sang. */
+function sungAdvice(cents: readonly number[]): string {
+  if (cents.length === 0) return ''
+  const mean = Math.round(cents.reduce((a, b) => a + b, 0) / cents.length)
+  if (Math.abs(mean) <= 10) return ' You sang right in tune.'
+  return ` You sang about ${Math.abs(mean)} cents too ${mean > 0 ? 'high' : 'low'} on average.`
+}
 
 /** Runs shape (tier 0) and scale-degree rounds: both fill slots from a row of choices. */
 export function SequenceRound({ prompt, onScored }: RoundProps<SequencePrompt>) {
@@ -36,12 +48,18 @@ export function SequenceRound({ prompt, onScored }: RoundProps<SequencePrompt>) 
   const [checked, setChecked] = useState<{ answer: number[]; correct: boolean[] }[]>([])
   const [points, setPoints] = useState<number | null>(null)
 
+  const mic = useMicrophone()
+  /** How far off the sung notes were, in cents. */
+  const [sung, setSung] = useState<number[]>([])
+
   const last = checked.at(-1)
   const over = points !== null
   const solved = last?.correct.every(Boolean) ?? false
   const complete = answer.every((a) => a !== null)
   const unchanged = last !== undefined && last.answer.every((a, i) => a === answer[i])
   const locked = (i: number) => last?.correct[i] ?? false
+  // Singing fills open slots and marked mistakes, then rests until the next check.
+  const toSing = truth.some((_, i) => answer[i] === null || (last && !last.correct[i] && last.answer[i] === answer[i]))
   const label = (step: Step) => stepLabel(step, key, pitchLabels)
 
   function fill(value: number) {
@@ -55,6 +73,11 @@ export function SequenceRound({ prompt, onScored }: RoundProps<SequencePrompt>) 
       order.find((i) => i > cursor && !locked(i)) ??
       cursor
     setCursor(target)
+  }
+
+  function sing({ step, cents }: SungNote) {
+    fill(step)
+    setSung([...sung, cents])
   }
 
   function erase() {
@@ -174,7 +197,7 @@ export function SequenceRound({ prompt, onScored }: RoundProps<SequencePrompt>) 
         {over
           ? shapeOnly
             ? 'Next time, trace the line in the air with a finger as it plays.'
-            : `It went ${steps.map(label).join(', ')}.`
+            : `It went ${steps.map(label).join(', ')}.${sungAdvice(sung)}`
           : last
             ? shapeOnly
               ? 'Change the marked moves and check again.'
@@ -220,6 +243,27 @@ export function SequenceRound({ prompt, onScored }: RoundProps<SequencePrompt>) 
         itemName={shapeOnly ? 'Move' : 'Note'}
         onPick={(i) => !locked(i) && setCursor(i)}
       />
+
+      {!over && !shapeOnly && (
+        <div className="flex flex-col gap-3">
+          <MicToggle
+            label="Sing it"
+            status={mic.status}
+            tip="Any octave is fine. Leave a short gap between two equal notes."
+            onToggle={mic.toggle}
+          />
+          {mic.on && (
+            <SingMeter
+              active={heard && playing === null && toSing}
+              idleText={!heard ? 'Play the melody first' : playing ? 'I listen once the sound stops' : 'All set. Check your answer'}
+              keyOf={key}
+              choices={choices}
+              label={label}
+              onNote={sing}
+            />
+          )}
+        </div>
+      )}
 
       {!over && (
         <>

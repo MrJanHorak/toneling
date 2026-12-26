@@ -1,9 +1,13 @@
 import { useRef, useState } from 'react'
 import { engine } from '../audio/engine'
 import { COUNT_IN, pulseScore, rhythmScore } from '../audio/scores'
+import { useMicrophone } from '../audio/useMicrophone'
 import { usePlayer } from '../audio/usePlayer'
 import { BeatLights } from '../components/BeatLights'
+import { CalibrationModal } from '../components/CalibrationModal'
+import { ClapPad } from '../components/ClapPad'
 import { HitTimeline, SyllableLine } from '../components/HitTimeline'
+import { MicToggle } from '../components/MicToggle'
 import { TapPad } from '../components/TapPad'
 import { TempoDial } from '../components/TempoDial'
 import { Guide } from '../components/Toneling'
@@ -26,7 +30,11 @@ function praise(points: number) {
 export function RhythmRound({ prompt, onScored, tempo: fixedTempo }: RoundProps<RhythmPrompt> & {
   tempo?: boolean
 }) {
-  const { settings, latencyMs } = useSave()
+  const { settings, latencyMs, clapLatencyMs } = useSave()
+  const mic = useMicrophone()
+  // How the scored take was played, for the advice that goes with it.
+  const [clapped, setClapped] = useState(false)
+  const [calibrating, setCalibrating] = useState(false)
   const { play, stop, playing, marker } = usePlayer<'listen' | 'tap' | 'pulse'>()
   const taps = useRef<number[]>([])
   const patternStart = useRef(0)
@@ -55,12 +63,13 @@ export function RhythmRound({ prompt, onScored, tempo: fixedTempo }: RoundProps<
   async function tapBack() {
     taps.current = []
     setSilentTake(false)
-    const playback = play('tap', rhythmScore(prompt, { withPattern: false }))
+    const clapping = mic.on
+    const playback = play('tap', rhythmScore(prompt, { withPattern: false, hushed: clapping }))
     patternStart.current = playback.startTime + (COUNT_IN * beatMs) / 1000
     if (!(await playback.done)) return
 
     const targets = onsets.map((beat) => beat * beatMs)
-    const latency = latencyMs ?? 0
+    const latency = (clapping ? clapLatencyMs : latencyMs) ?? 0
     const played = tapsInPattern(taps.current, {
       latencyMs: latency,
       beatMs,
@@ -74,6 +83,7 @@ export function RhythmRound({ prompt, onScored, tempo: fixedTempo }: RoundProps<
     const withTempo = fixedTempo ?? settings.tempoGuess
     engine.chime(scored.points >= 750 ? 'great' : scored.points >= 400 ? 'okay' : 'miss')
     setRhythm(scored)
+    setClapped(clapping)
     setAskTempo(withTempo)
     if (!withTempo) finish(scored, null)
   }
@@ -86,6 +96,9 @@ export function RhythmRound({ prompt, onScored, tempo: fixedTempo }: RoundProps<
     setTempo(scored)
     finish(rhythm, scored)
   }
+
+  const answer = mic.on ? 'Clap it back' : 'Tap it back'
+  const catchTap = (time: number) => void taps.current.push((time - patternStart.current) * 1000)
 
   const listenButton = (
     <Button
@@ -115,9 +128,11 @@ export function RhythmRound({ prompt, onScored, tempo: fixedTempo }: RoundProps<
             <p>Say it: <SyllableLine pattern={pattern} syllables={settings.syllables} /></p>
           )}
           {advice && <p>{advice}</p>}
-          {latencyMs === null && (!reliable || Math.abs(mean) > 40) && (
+          {(clapped ? clapLatencyMs : latencyMs) === null && (!reliable || Math.abs(mean) > 40) && (
             <p>
-              Did your taps feel right? Then your device adds delay: press Calibrate at the top.
+              {clapped
+                ? 'Did your claps feel right? Then the microphone adds delay: press “Calibrate claps” in the next round.'
+                : 'Did your taps feel right? Then your device adds delay: press Calibrate at the top.'}
             </p>
           )}
           {tempo && <p>{tempoFeedback(bpmGuess, bpm, tempo.badge)}</p>}
@@ -151,19 +166,21 @@ export function RhythmRound({ prompt, onScored, tempo: fixedTempo }: RoundProps<
           : playing === 'listen'
             ? 'Listen for the drum. The soft click keeps the beat.'
             : silentTake
-              ? 'I didn’t catch any taps. Use the pad or the spacebar after the four clicks.'
+              ? mic.on
+                ? 'I didn’t hear any claps. Clap closer to the microphone, after the four clicks.'
+                : 'I didn’t catch any taps. Use the pad or the spacebar after the four clicks.'
               : heard
-                ? 'Got it? Tap it back after four clicks, or listen again.'
+                ? `Got it? ${mic.on ? 'Clap' : 'Tap'} it back after four clicks, or listen again.`
                 : pattern.feel === 'simple'
                   ? 'Each beat splits in two. Listen first, then tap it back.'
                   : 'Each beat splits in three. Listen first, then tap it back.'}
       </Guide>
       <BeatLights countIn={COUNT_IN} beats={beats} beatsPerBar={meter.beatsPerBar} current={marker} />
-      <TapPad
-        active={playing === 'tap'}
-        idleLabel={heard ? 'Press “Tap it back” to start' : 'Listen first'}
-        onTap={(time) => taps.current.push((time - patternStart.current) * 1000)}
-      />
+      {mic.on ? (
+        <ClapPad active={playing === 'tap'} idleLabel={heard ? `Press “${answer}” to start` : 'Listen first'} onClap={catchTap} />
+      ) : (
+        <TapPad active={playing === 'tap'} idleLabel={heard ? `Press “${answer}” to start` : 'Listen first'} onTap={catchTap} />
+      )}
       <div className="flex flex-wrap items-center gap-3">
         {listenButton}
         <Button
@@ -171,7 +188,7 @@ export function RhythmRound({ prompt, onScored, tempo: fixedTempo }: RoundProps<
           disabled={!heard || playing === 'listen'}
           onClick={() => (playing === 'tap' ? stop() : void tapBack())}
         >
-          {playing === 'tap' ? 'Cancel' : 'Tap it back'}
+          {playing === 'tap' ? 'Cancel' : answer}
         </Button>
         {fixedTempo === undefined && (
           <Toggle
@@ -181,6 +198,21 @@ export function RhythmRound({ prompt, onScored, tempo: fixedTempo }: RoundProps<
           />
         )}
       </div>
+      <div className="flex flex-wrap items-start gap-3">
+        <MicToggle
+          label="Clap instead"
+          status={mic.status}
+          tip="The clicks go silent after the count-in, so I only hear you."
+          disabled={playing === 'tap'}
+          onToggle={mic.toggle}
+        />
+        {mic.on && (
+          <Button disabled={playing === 'tap'} onClick={() => { stop(); setCalibrating(true) }}>
+            {clapLatencyMs === null ? 'Calibrate claps' : `Clap delay: ${clapLatencyMs} ms`}
+          </Button>
+        )}
+      </div>
+      {calibrating && <CalibrationModal input="clap" onClose={() => setCalibrating(false)} />}
     </div>
   )
 }

@@ -27,6 +27,8 @@ export interface SaveData {
   settings: Settings
   /** Player's tap latency in ms, or null until calibrated. */
   latencyMs: number | null
+  /** The same for claps into the microphone, which take another way in. */
+  clapLatencyMs: number | null
   streak: { current: number; best: number; lastDay: string | null }
   skills: Record<ScoredSkill, { rounds: number; points: number }>
   weakSpots: Record<SpotKind, Record<string, Tally>>
@@ -73,6 +75,7 @@ export const defaultSave = (): SaveData => ({
     oddKind: 'sound',
   },
   latencyMs: null,
+  clapLatencyMs: null,
   streak: { current: 0, best: 0, lastDay: null },
   skills: bySkill(() => ({ rounds: 0, points: 0 })),
   weakSpots: { key: {}, interval: {}, subdivision: {} },
@@ -90,6 +93,9 @@ const num = (v: unknown, fallback: number, min = 0, max = Infinity) =>
 const oneOf = <T,>(v: unknown, options: readonly T[], fallback: T) =>
   options.includes(v as T) ? (v as T) : fallback
 const day = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null)
+
+const latency = (v: unknown) =>
+  typeof v === 'number' ? num(v, 0, LATENCY_RANGE.min, LATENCY_RANGE.max) : null
 
 const dailyScores = (v: unknown): number[] =>
   Array.isArray(v) ? v.slice(0, DAILY_ROUNDS).map((t) => num(t, 0, 0, 5000)) : []
@@ -138,10 +144,8 @@ export function parseSave(text: string | null): SaveData {
       tunerLevel: oneOf(s.tunerLevel, [1, 2, 3], d.settings.tunerLevel),
       oddKind: oneOf(s.oddKind, ['sound', 'chord', 'rhythm', 'tune'], d.settings.oddKind),
     },
-    latencyMs:
-      typeof raw.latencyMs === 'number'
-        ? num(raw.latencyMs, 0, LATENCY_RANGE.min, LATENCY_RANGE.max)
-        : null,
+    latencyMs: latency(raw.latencyMs),
+    clapLatencyMs: latency(raw.clapLatencyMs),
     streak: { current: num(streak.current, 0), best: num(streak.best, 0), lastDay: day(streak.lastDay) },
     skills: bySkill(skill),
     weakSpots: {
