@@ -1,3 +1,4 @@
+import { decodeAssignment, roundCount } from '../game/assignment'
 import { DAILY_ROUNDS, daysBetween } from '../game/daily'
 import type { Levels } from '../game/make'
 import { SCORED_SKILLS, SPOT_KINDS } from '../game/result'
@@ -33,7 +34,16 @@ export interface SaveData {
   daily: { day: string | null; totals: number[] }
   /** Finished dailies, newest first, for the share cards. */
   history: DailyResult[]
+  /** Teacher assignments begun on this device, newest first. */
+  assignments: AssignmentProgress[]
 }
+
+export interface AssignmentProgress {
+  /** The assignment as it stands in its link. */
+  code: string
+  totals: number[]
+}
+const ASSIGNMENTS = 20
 
 export interface DailyResult {
   day: string
@@ -68,6 +78,7 @@ export const defaultSave = (): SaveData => ({
   weakSpots: { key: {}, interval: {}, subdivision: {} },
   daily: { day: null, totals: [] },
   history: [],
+  assignments: [],
 })
 
 // ---------------------------------------------------------------- Loading
@@ -146,6 +157,13 @@ export function parseSave(text: string | null): SaveData {
         ? [{ day: played, totals, streak: num(obj(entry).streak, 1, 1) }]
         : []
     }).slice(0, HISTORY),
+    assignments: (Array.isArray(raw.assignments) ? raw.assignments : []).flatMap((entry): AssignmentProgress[] => {
+      const { code, totals } = obj(entry)
+      const assignment = typeof code === 'string' ? decodeAssignment(code) : null
+      if (!assignment || !Array.isArray(totals)) return []
+      const rounds = totals.slice(0, roundCount(assignment.parts)).map((t) => num(t, 0, 0, 5000))
+      return [{ code: code as string, totals: rounds }]
+    }).slice(0, ASSIGNMENTS),
   }
 }
 
@@ -194,6 +212,14 @@ export function withDailyRound(data: SaveData, today: string, total: number): Sa
     history: [{ day: today, totals, streak: current }, ...data.history].slice(0, HISTORY),
     streak: { current, best: Math.max(current, data.streak.best), lastDay: today },
   }
+}
+
+export const assignmentTotals = (data: SaveData, code: string) =>
+  data.assignments.find((a) => a.code === code)?.totals ?? []
+
+export function withAssignmentRound(data: SaveData, code: string, total: number): SaveData {
+  const entry = { code, totals: [...assignmentTotals(data, code), total] }
+  return { ...data, assignments: [entry, ...data.assignments.filter((a) => a.code !== code)].slice(0, ASSIGNMENTS) }
 }
 
 /** The streak as of today: it survives until a whole day has been missed. */

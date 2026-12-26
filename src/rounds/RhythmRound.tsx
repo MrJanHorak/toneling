@@ -23,8 +23,8 @@ function praise(points: number) {
   return 'A tricky one.'
 }
 
-export function RhythmRound({ prompt, onScored, forceTempo = false }: RoundProps<RhythmPrompt> & {
-  forceTempo?: boolean
+export function RhythmRound({ prompt, onScored, tempo: fixedTempo }: RoundProps<RhythmPrompt> & {
+  tempo?: boolean
 }) {
   const { settings, latencyMs } = useSave()
   const { play, stop, playing, marker } = usePlayer<'listen' | 'tap' | 'pulse'>()
@@ -71,7 +71,7 @@ export function RhythmRound({ prompt, onScored, forceTempo = false }: RoundProps
     if (played.length === 0) return setSilentTake(true)
 
     const scored = scoreRhythmTaps(targets, played, latency, minIoiMs)
-    const withTempo = forceTempo || settings.tempoGuess
+    const withTempo = fixedTempo ?? settings.tempoGuess
     engine.chime(scored.points >= 750 ? 'great' : scored.points >= 400 ? 'okay' : 'miss')
     setRhythm(scored)
     setAskTempo(withTempo)
@@ -173,7 +173,7 @@ export function RhythmRound({ prompt, onScored, forceTempo = false }: RoundProps
         >
           {playing === 'tap' ? 'Cancel' : 'Tap it back'}
         </Button>
-        {!forceTempo && (
+        {fixedTempo === undefined && (
           <Toggle
             label="Guess the tempo too"
             checked={settings.tempoGuess}

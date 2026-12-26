@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ScoreBar } from '../components/ScoreBar'
 import { Button, Segmented, Tape, accent } from '../components/ui'
+import { LEVEL_NAMES } from '../game/levels'
 import { canFocus, levelId, makePrompt, spotKindOf } from '../game/make'
 import type { Skill } from '../game/prompts'
 import type { RoundResult } from '../game/result'
@@ -37,11 +38,7 @@ function Levels({ skill, settings }: { skill: Skill; settings: Settings }) {
         <Segmented
           label="Level"
           value={settings.keyLevel}
-          options={[
-            { value: 1, label: 'Around C' },
-            { value: 2, label: 'Up to 3 ♯/♭' },
-            { value: 3, label: 'All 24 keys' },
-          ]}
+          options={LEVEL_NAMES.keyLevel}
           onChange={(keyLevel) => updateSettings({ keyLevel })}
         />
       )
@@ -51,21 +48,13 @@ function Levels({ skill, settings }: { skill: Skill; settings: Settings }) {
           <Segmented
             label="Level"
             value={settings.rhythmLevel}
-            options={[
-              { value: 1, label: 'Beats & eighths' },
-              { value: 2, label: 'Sixteenths' },
-              { value: 3, label: 'Syncopation' },
-            ]}
+            options={LEVEL_NAMES.rhythmLevel}
             onChange={(rhythmLevel) => updateSettings({ rhythmLevel })}
           />
           <Segmented
             label="Meter"
             value={settings.meter}
-            options={[
-              { value: 'mixed', label: 'Mixed' },
-              { value: 'simple', label: '4/4' },
-              { value: 'compound', label: '6/8' },
-            ]}
+            options={LEVEL_NAMES.meter}
             onChange={(meter) => updateSettings({ meter })}
           />
         </>
@@ -75,12 +64,7 @@ function Levels({ skill, settings }: { skill: Skill; settings: Settings }) {
         <Segmented
           label="Level"
           value={settings.sequenceTier}
-          options={[
-            { value: 0, label: 'Shape' },
-            { value: 1, label: '1-3-5' },
-            { value: 2, label: 'Five notes' },
-            { value: 3, label: 'Full scale' },
-          ]}
+          options={LEVEL_NAMES.sequenceTier}
           onChange={(sequenceTier) => updateSettings({ sequenceTier })}
         />
       )
@@ -89,11 +73,7 @@ function Levels({ skill, settings }: { skill: Skill; settings: Settings }) {
         <Segmented
           label="Level"
           value={settings.tunerLevel}
-          options={[
-            { value: 1, label: 'Match the band' },
-            { value: 2, label: 'Fine tuning' },
-            { value: 3, label: 'From memory' },
-          ]}
+          options={LEVEL_NAMES.tunerLevel}
           onChange={(tunerLevel) => updateSettings({ tunerLevel })}
         />
       )
@@ -102,12 +82,7 @@ function Levels({ skill, settings }: { skill: Skill; settings: Settings }) {
         <Segmented
           label="What differs"
           value={settings.oddKind}
-          options={[
-            { value: 'sound', label: 'Sound' },
-            { value: 'chord', label: 'Chord' },
-            { value: 'rhythm', label: 'Rhythm' },
-            { value: 'tune', label: 'Tune' },
-          ]}
+          options={LEVEL_NAMES.oddKind}
           onChange={(oddKind) => updateSettings({ oddKind })}
         />
       )

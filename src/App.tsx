@@ -4,12 +4,14 @@ import { useEngineStatus } from './audio/usePlayer'
 import { CalibrationModal } from './components/CalibrationModal'
 import { SettingsBar } from './components/SettingsBar'
 import { Button } from './components/ui'
+import { Assigned } from './screens/Assigned'
 import { Comebacks } from './screens/Comebacks'
 import { Credits } from './screens/Credits'
 import { Daily } from './screens/Daily'
 import { Home } from './screens/Home'
 import { PowerOn } from './screens/PowerOn'
 import { Practice } from './screens/Practice'
+import { Teach } from './screens/Teach'
 import { SKILL_IDS } from './screens/skills'
 import { useRoute } from './useRoute'
 
@@ -41,9 +43,18 @@ export function App() {
           <Button variant="primary" onClick={() => void engine.unlock()}>Resume sound</Button>
         </div>
       )}
-      {route === 'daily' ? <Daily /> : route === 'credits' ? <Credits /> : route === 'comebacks' ? <Comebacks /> : skill ? <Practice key={skill} skill={skill} /> : <Home />}
+      {route === 'daily' ? <Daily />
+        : route === 'credits' ? <Credits />
+        : route === 'comebacks' ? <Comebacks />
+        : route === 'teach' ? <Teach />
+        : route.startsWith('a/') ? <Assigned key={route} code={route.slice(2)} />
+        : skill ? <Practice key={skill} skill={skill} />
+        : <Home />}
       {!route && (
-        <footer className="text-sm text-muted">
+        <footer className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
+          <a href="#/teach" className="underline decoration-line underline-offset-4 hover:decoration-cream">
+            For teachers: make an assignment
+          </a>
           <a href="#/credits" className="underline decoration-line underline-offset-4 hover:decoration-cream">
             Music and software credits
           </a>

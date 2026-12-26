@@ -9,17 +9,17 @@ import { TunerRound } from './TunerRound'
 import { UnmaskRound } from './UnmaskRound'
 
 /** Renders the right round. Give it `key={prompt.id}` so each prompt starts clean. */
-export function Round({ prompt, onScored, forceTempo }: {
+export function Round({ prompt, onScored, tempo }: {
   prompt: Prompt
   onScored: (result: RoundResult) => void
-  /** Daily rounds always include the tempo guess. */
-  forceTempo?: boolean
+  /** Whether rhythm rounds ask for the tempo. Left out, the player decides. */
+  tempo?: boolean
 }) {
   switch (prompt.skill) {
     case 'key':
       return <KeyRound prompt={prompt} onScored={onScored} />
     case 'rhythm':
-      return <RhythmRound prompt={prompt} onScored={onScored} forceTempo={forceTempo} />
+      return <RhythmRound prompt={prompt} onScored={onScored} tempo={tempo} />
     case 'sequence':
       return <SequenceRound prompt={prompt} onScored={onScored} />
     case 'unmask':
