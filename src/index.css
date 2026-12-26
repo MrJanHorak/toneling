@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/albert-sans/wght.css';
+@import '@fontsource/caveat-brush/latin-400.css';
+
+@theme {
+  --font-sans: 'Albert Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-tape: 'Caveat Brush', 'Marker Felt', cursive;
+
+  --color-desk: #16191b;
+  --color-panel: #1f2426;
+  --color-raised: #2a3033;
+  --color-line: #414a4e;
+  --color-cream: #efe9db;
+  --color-muted: #a9b0ad;
+  --color-tape: #e9dfc3;
+  --color-ink: #23201a;
+
+  /* One colour per skill, used everywhere that skill appears. */
+  --color-key: #f2b544;
+  --color-rhythm: #ff8061;
+  --color-sequence: #5fcbb2;
+  --color-tempo: #a6b8ff;
+
+  --color-good: #7fd99a;
+  --color-close: #f2b544;
+  --color-off: #ff8061;
+}
+
+@layer base {
+  html {
+    background: var(--color-desk);
+    color: var(--color-cream);
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-tape);
+    outline-offset: 2px;
+  }
+}
