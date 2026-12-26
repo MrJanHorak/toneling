@@ -14,7 +14,7 @@ export function Credits() {
           Stem Unmask melodies come from public domain tune books. The transcriptions reached us through the{' '}
           <a className={link} href="https://www.music21.org/">music21</a> corpus. Only pitches and
           rhythms were used. Tune Atlas melodies are public domain too, and most were written down for this
-          game. Bass and harmony parts are Toneling’s own.
+          game. Some were checked against scores on Wikipedia. Bass and harmony parts are Toneling’s own.
         </p>
         <p>
           Drum loops: <a className={link} href={GROOVE_SOURCE.url}>{GROOVE_SOURCE.name}</a>,{' '}

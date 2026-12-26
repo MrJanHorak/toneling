@@ -42,7 +42,7 @@ interface Entry {
   /** Where the tune comes from within the country. */
   at: readonly [lat: number, lng: number]
   tradition: string
-  meter: '2/4' | '3/4' | '4/4' | '6/8'
+  meter: '2/4' | '3/4' | '4/4' | '6/8' | '9/8'
   /** Felt beats per bar. Fast 4/4 is felt in two. */
   beats: 2 | 3 | 4
   tonic: number
@@ -63,6 +63,8 @@ interface Entry {
   /** Shown once the round is over. */
   story: string
   credit?: string
+  /** English Wikipedia article whose score the notes were compared with, note by note. */
+  checked?: string
 }
 
 const ENTRIES: readonly Entry[] = [
@@ -73,6 +75,7 @@ const ENTRIES: readonly Entry[] = [
     bpm: 96, groove: 'polka', band: ['upright', 'nylon', 'accordion'],
     genre: 'A song for a ring dance, still taught to children.',
     story: 'It is about dancing on the old bridge of Avignon, in the south of France.',
+    checked: "Sur le Pont d'Avignon",
   },
   {
     id: 'haenschen-klein', title: 'Hänschen klein', iso: 'DE', region: 'Saxony', at: [51.05, 13.74],
@@ -81,6 +84,7 @@ const ENTRIES: readonly Entry[] = [
     bpm: 92, groove: 'polka', band: ['upright', 'piano', 'clarinet'],
     genre: 'A nursery song about a child who goes out into the wide world.',
     story: 'The words about little Hans are from 19th-century Germany. In English the tune became “Lightly Row”.',
+    checked: 'Hänschen klein',
   },
   {
     id: 'o-du-lieber-augustin', title: 'O du lieber Augustin', iso: 'AT', region: 'Vienna', at: [48.21, 16.37],
@@ -97,6 +101,7 @@ const ENTRIES: readonly Entry[] = [
     bpm: 132, groove: 'waltz', band: ['upright', 'nylon', 'trumpet'],
     genre: 'A ballad with ever-changing verses, sung by soldiers in a revolution.',
     story: 'Its roots may be Spanish. The Mexican Revolution of the 1910s made it famous.',
+    checked: 'La Cucaracha',
   },
   {
     id: 'korobeiniki', title: 'Korobeiniki', iso: 'RU', region: 'Russia', at: [55.75, 37.62],
@@ -105,6 +110,7 @@ const ENTRIES: readonly Entry[] = [
     bpm: 72, groove: 'polka', band: ['upright', 'nylon', 'accordion'],
     genre: 'A song about a traveling peddler, played as a dance that speeds up.',
     story: 'The words come from a poem of 1861 by Nikolai Nekrasov. A block-stacking video game carried the tune around the world.',
+    checked: 'Korobeiniki',
   },
   {
     id: 'shchedryk', title: 'Shchedryk', iso: 'UA', region: 'Ukraine', at: [48.7, 29.2],
@@ -114,6 +120,7 @@ const ENTRIES: readonly Entry[] = [
     bpm: 160, groove: null, band: ['upright', 'piano', 'choir'],
     genre: 'A New Year song that wishes a household a rich year.',
     story: 'A swallow brings good news in the original words. In English it became “Carol of the Bells”.',
+    checked: 'Shchedryk (song)',
   },
   {
     id: 'sakura-sakura', title: 'Sakura, sakura', iso: 'JP', region: 'Japan', at: [35.68, 139.69],
@@ -124,12 +131,22 @@ const ENTRIES: readonly Entry[] = [
     story: 'Sakura are cherry blossoms. The song has been a beginner’s piece for koto since the 19th century.',
   },
   {
+    id: 'arirang', title: 'Arirang', iso: 'KR', region: 'South Korea', at: [37.57, 126.98],
+    tradition: 'Korean traditional', meter: '9/8', beats: 3, tonic: 5, mode: 'major', fifths: -1, unitsPerBeat: 3,
+    abc: 'C5DC2D|F5GF2G|A3GAGF2D|C5DCDz|F5GF2G|A2GF2DC2D|F5GF3|F6z3|c6c3|c3A3G3|A3G2AF2D|C5DCDz|F5GF2G|A2GF2DC2D|F5GF3|F6z3',
+    bpm: 84, groove: null, band: ['upright', 'nylon', 'koto'], backing: 'drone',
+    genre: 'A song about crossing a mountain pass, swaying in threes, on a scale of five notes.',
+    story: 'North and South Korea both sing it, in many versions. The zither you hear stands in for a gayageum.',
+    checked: 'Arirang',
+  },
+  {
     id: 'mo-li-hua', title: 'Mo li hua', iso: 'CN', region: 'Jiangsu', at: [32.06, 118.8],
     tradition: 'Chinese traditional', meter: '4/4', beats: 4, tonic: 0, mode: 'major', fifths: 0, unitsPerBeat: 2,
     abc: "e2ega c'c'a|g2gag4|e2ega c'c'a|g2gag4|g2g2g2eg|a2a2g4|e2deg2ed|c2cdc4",
     bpm: 84, groove: null, band: ['upright', 'nylon', 'flute'], backing: 'drone',
     genre: 'A love song about picking a flower, on a scale of only five notes.',
     story: 'The flower is jasmine. The song goes back to the 18th century, and Puccini used it in “Turandot”.',
+    checked: 'Mo Li Hua',
   },
   {
     id: 'marcha-soldado', title: 'Marcha soldado', iso: 'BR', region: 'Brazil', at: [-14.2, -51.9],
@@ -146,6 +163,7 @@ const ENTRIES: readonly Entry[] = [
     bpm: 104, groove: 'march', band: ['upright', 'steel', 'fiddle'],
     genre: 'A work song about a bird, which grows by one line each verse.',
     story: 'Fur traders are said to have paddled to it. It was first printed in Montreal in 1879.',
+    checked: 'Alouette (song)',
   },
   {
     id: 'ievan-polkka', title: 'Ievan polkka', iso: 'FI', region: 'Savonia', at: [62.9, 27.68],
@@ -180,6 +198,15 @@ const ENTRIES: readonly Entry[] = [
     story: 'The dog jumps over the oats and a green meadow, and a hunter with a feather in his hat follows.',
   },
   {
+    id: 'pokarekare-ana', title: 'Pōkarekare Ana', iso: 'NZ', region: 'New Zealand', at: [-38.14, 176.25],
+    tradition: 'Māori traditional, known since about 1914', meter: '2/4', beats: 2, tonic: 5, mode: 'major', fifths: -1, unitsPerBeat: 2,
+    abc: 'AAGG|F4|A2C2|FFE2|D4|G2DD|GGFF|E4|G2C2|DDEE|F4|z2C2',
+    bpm: 72, groove: null, band: ['upright', 'steel', 'choir'],
+    genre: 'A love song about rough water that turns calm.',
+    story: 'Māori soldiers sang it in the camps of the First World War. Today the whole country knows it.',
+    checked: 'Pōkarekare Ana',
+  },
+  {
     id: 'waltzing-matilda', title: 'Waltzing Matilda', iso: 'AU', region: 'Queensland', at: [-22.4, 143.0],
     tradition: 'Christina Macpherson (1864–1936) and Marie Cowan (1855–1919), after an older march', meter: '4/4', beats: 2,
     tonic: 5, mode: 'major', fifths: -1, unitsPerBeat: 4,
@@ -187,6 +214,7 @@ const ENTRIES: readonly Entry[] = [
     bpm: 58, groove: 'soft', band: ['upright', 'steel', 'harmonica'],
     genre: 'A ballad about a wandering worker, a waterhole and a stolen sheep.',
     story: 'Banjo Paterson wrote the words on a Queensland sheep station in 1895.',
+    checked: 'Waltzing Matilda',
   },
   {
     id: 'oh-susanna', title: 'Oh! Susanna', iso: 'US', region: 'United States', at: [40.44, -79.99],
@@ -220,6 +248,7 @@ const ENTRIES: readonly Entry[] = [
     bpm: 50, groove: null, band: ['upright', 'organ', 'bagpipe'], backing: 'drone',
     genre: 'A song about old friends, sung at midnight in many countries.',
     story: 'Robert Burns sent the words to a collector in 1788. Much of the world sings it on New Year’s Eve.',
+    checked: 'Auld Lang Syne',
   },
   {
     id: 'the-merry-blacksmith', title: 'The Merry Blacksmith', iso: 'IE', region: 'Ireland', at: [53.35, -6.26],
@@ -289,8 +318,13 @@ function makeTrack(e: Entry): AtlasTrack {
     license: 'PD',
     attribution: source
       ? `Melody: ${source.book} (${source.year}), public domain${source.transcriber && `, transcribed by ${source.transcriber}`}, via the music21 corpus.`
-      : (e.credit ?? 'Public domain melody, written down for Toneling.'),
-    sourceUrl: source || e.credit ? 'https://www.music21.org/' : 'https://github.com/MrJanHorak/toneling',
+      : e.credit ?? (e.checked
+        ? `Public domain melody, written down for Toneling and checked against the score in Wikipedia’s article “${e.checked}”.`
+        : 'Public domain melody, written down for Toneling.'),
+    sourceUrl:
+      source || e.credit ? 'https://www.music21.org/'
+      : e.checked ? `https://en.wikipedia.org/wiki/${encodeURIComponent(e.checked.replaceAll(' ', '_'))}`
+      : 'https://github.com/MrJanHorak/toneling',
     tune,
     groove: e.groove && BEATS[e.groove],
     band: { bass, harmony, melody },

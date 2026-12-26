@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-To try it on a phone in the same network, use `npm run dev -- --host` and open the printed network address. Two modes need `localhost` or `https` for their instruments, so test them on a phone from a deployed build: Stem Unmask won't start without, and Tune Atlas falls back to simple synth sounds.
+To try it on a phone in the same network, use `npm run dev -- --host` and open the printed network address. The sampled instruments and the microphone need `localhost` or `https`, so test those on a phone from a deployed build. Without it, Stem Unmask and the Sound level of Odd-Sound-Out won't start, and Tune Atlas and the Pitch-Shift Tuner fall back to simple synth sounds.
 
 | Command | Does |
 | --- | --- |
@@ -20,10 +20,10 @@ To try it on a phone in the same network, use `npm run dev -- --host` and open t
 ## Structure
 
 - `src/game/`: pure rules with no DOM or audio. Theory, seeded prompt generators, scoring, hints.
-- `src/audio/`: `engine.ts` owns the only `AudioContext`. `types.ts` defines `AudioAdapter`, the only audio surface the rest of the app uses. `toneAdapter.ts` implements it on Tone.js's Transport. `bandPlayer.ts` plays the stems of a track through a SoundFont (spessasynth in an AudioWorklet), driven by that same Transport.
-- `src/content/`: `atlas.ts` holds the 21 tunes of the world map, written in a small subset of ABC notation (`abc.ts`). `world.json` holds the country shapes, keyed by ISO code. The other files are the 60 Stem Unmask tracks. `catalog.ts` is the set list and manifest, `arrange.ts` turns a melody and a drum loop into four stems, `tunes.json` and `grooves.json` are written by `scripts/`.
+- `src/audio/`: `engine.ts` owns the only `AudioContext`. `types.ts` defines `AudioAdapter`, the only audio surface the rest of the app uses. `toneAdapter.ts` implements it on Tone.js's Transport. `bandPlayer.ts` plays the stems of a track through a SoundFont (spessasynth in an AudioWorklet), driven by that same Transport. `microphone.ts`, `clapProcessor.js` and `pitch.ts` listen to claps and singing.
+- `src/content/`: `atlas.ts` holds the 23 tunes of the world map, written in a small subset of ABC notation (`abc.ts`). `world.json` holds the country shapes, keyed by ISO code. The other files are the 60 Stem Unmask tracks. `catalog.ts` is the set list and manifest, `arrange.ts` turns a melody and a drum loop into four stems, `tunes.json` and `grooves.json` are written by `scripts/`.
 - `src/state/`: versioned save data, including the last 14 finished dailies for the share cards.
-- `src/rounds/`: the five playable rounds, shared by practice and the daily.
+- `src/rounds/`: the seven playable rounds, shared by practice, the daily, comebacks and assignments.
 - `src/types/track.ts`: `TrackManifestItem`, the schema every track fills in.
 
 ## Rules worth keeping
@@ -35,6 +35,12 @@ To try it on a phone in the same network, use `npm run dev -- --host` and open t
 - `difficultyScore` can only be made by `computeDifficulty()`.
 - Match countries by ISO-3166 alpha-2 code, never by display name.
 
+## Comebacks, assignments and the microphone
+
+- **Comebacks.** A missed key, interval or subdivision is owed two good rounds (`owed` in `save.ts`). Half of the practice rounds bring one back if the level allows it, but never the one from a moment ago. `#/comebacks` plays the queue. Prompt generators take the weak spot as an optional `focus`. Without one, a seed gives the same round as before.
+- **Assignments.** `#/teach` builds a link that holds the whole assignment: version, seed, rounds and title (`assignment.ts`). Teachers keep these links, so never change a mode letter or a level code, which a test checks. A change to a prompt generator changes the questions behind existing links.
+- **Microphone.** Off until the player switches it on, and closed when they leave the mode or hide the tab. Nothing is recorded, stored or sent. While claps are graded, the clicks stop after the count-in, so the microphone can't hear them. Claps have their own calibration.
+
 ## Music and licenses
 
 | Part | Source | License |
@@ -42,7 +48,7 @@ To try it on a phone in the same network, use `npm run dev -- --host` and open t
 | Melodies | Tune books printed 1782 to 1903, transcriptions from the music21 corpus | Books are public domain. The transcription files carry no license statement of their own, so only pitches and rhythms were taken. |
 | Drum loops | [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) | CC BY 4.0, credited per track |
 | Instruments | FluidR3Mono GM, trimmed to 20 sounds | MIT, notice in `public/licenses/` |
-| Atlas melodies | Traditional tunes and songs whose authors died before 1940, written down for this project. Exceptions: "Aloha ʻOe" (1884 edition, encoding CC0) and two Irish tunes from the books above | Public domain |
+| Atlas melodies | Traditional tunes and songs whose authors died before 1940, or first known before 1915, written down for this project. Eleven were checked note by note against scores on Wikipedia, which their credits name; the others still deserve a check. Exceptions: "Aloha ʻOe" (1884 edition, encoding CC0) and two Irish tunes from the books above | Public domain |
 | Atlas beats | Written in `atlas.ts` | Ours |
 | World map | [Natural Earth](https://www.naturalearthdata.com/) 1:110m through `world-atlas` | Public domain, package ISC, notices in `public/licenses/map.txt` |
 | Bass and harmony | Written by `arrange.ts` | Ours |
@@ -72,6 +78,7 @@ node scripts/trim_soundfont.mjs FluidR3Mono_GM.sf3 src/assets/band.sf3
 ## The world map and the daily
 
 - A pin inside the right country scores 1,000. Otherwise the distance to that country's closest border goes through `scoreGeoDistance()`. Each further pin takes 10% off, and the best one counts.
-- The daily is seeded with the player's local date. `daily.ts` builds its five rounds: sequence, rhythm, key, rhythm, atlas. Changing the order of `ATLAS`, or adding to it, changes which tune a date gets.
+- The map has no tune yet from Africa, South Asia or the Middle East: no source with a clear license and reliable notation was at hand.
+- The daily is seeded with the player's local date. `daily.ts` builds its five rounds: sequence, rhythm, key, rhythm, atlas. Changing the order of `ATLAS`, or adding to it, changes which tune a date gets, and which tunes assignments and the tuner pick.
 - To add an atlas tune, add an entry to `atlas.ts`. The first clue must not name the place, which a test checks. Every bar is checked for length.
 - `node scripts/build_map.mjs` rebuilds `world.json`. At this scale the source leaves out very small countries, such as Malta and Singapore.
