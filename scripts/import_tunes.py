@@ -27,11 +27,11 @@ KP = {  # Krumhansl-Kessler profiles
 }
 # meter: (bar length in whole notes, felt beats per bar)
 METERS = {"C|": ("2/2", F(1), 2), "2/4": ("2/4", F(1, 2), 2), "6/8": ("6/8", F(3, 4), 2),
-          "3/4": ("3/4", F(3, 4), 3), "9/8": ("9/8", F(9, 8), 3)}
+          "3/4": ("3/4", F(3, 4), 3)}
 
 # Spelling and capitals only, where the source file has a slip.
 TITLES = {
-    "The Dublin Boy's": "The Dublin Boys",
+    "Gallway Girls": "The Galway Girls",
     "Rory O'more": "Rory O'More",
     "My Love She's but a Lassie yet": "My Love She's but a Lassie Yet",
     "My Dearie an thou die": "My Dearie an Thou Die",
