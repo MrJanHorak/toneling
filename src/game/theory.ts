@@ -102,6 +102,20 @@ export function stepLabel(step: Step, key: MusicalKey, system: PitchLabelSystem)
   }
 }
 
+// ---------------------------------------------------------------- Intervals
+
+const INTERVALS = [
+  'repeated note', 'minor 2nd', 'major 2nd', 'minor 3rd', 'major 3rd', 'perfect 4th', 'tritone',
+  'perfect 5th', 'minor 6th', 'major 6th', 'minor 7th', 'major 7th', 'octave',
+]
+
+/** Name of a melodic step or leap of up to an octave, e.g. "minor 3rd down". */
+export const intervalName = (semitones: number) =>
+  INTERVALS[Math.abs(semitones)]! + (semitones > 0 ? ' up' : semitones < 0 ? ' down' : '')
+
+export const intervalBetween = (from: Step, to: Step, mode: KeyMode) =>
+  intervalName(stepToSemitones(to, mode) - stepToSemitones(from, mode))
+
 // ---------------------------------------------------------------- Contour
 
 export const contourOf = (steps: readonly Step[]): Direction[] =>

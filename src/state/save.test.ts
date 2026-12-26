@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  accuracy, activeStreak, dailyTotals, defaultSave, parseSave, weakest, withDailyRound, withRound,
+  accuracy, activeStreak, dailyTotals, defaultSave, dueSpots, parseSave, withDailyRound, withRound,
 } from './save'
 import type { SaveData } from './save'
 
@@ -77,6 +77,28 @@ describe('skills and weak spots', () => {
     d = withRound(d, round(600, 'D major', true))
     d = withRound(d, round(900, 'D major', false))
     expect(accuracy(d, 'key')).toBeCloseTo(0.75)
-    expect(weakest(d.weakSpots.key, 3)).toEqual(['A minor', 'D major'])
+    expect(dueSpots(d, 'key')).toEqual(['A minor', 'D major'])
+  })
+
+  it('keeps a miss in the queue until it went right twice', () => {
+    const round = (...missed: boolean[]) => ({
+      total: 0,
+      scores: [],
+      tested: missed.map((m) => ({ kind: 'interval' as const, id: 'tritone up', missed: m })),
+    })
+    let d = withRound(defaultSave(), round(false))
+    expect(dueSpots(d, 'interval')).toEqual([])
+    d = withRound(d, round(false, true)) // one miss in a round is enough
+    expect(d.weakSpots.interval['tritone up']).toEqual({ seen: 3, missed: 1, owed: 2 })
+    d = withRound(d, round(false, false)) // twice in one round is one comeback
+    expect(dueSpots(d, 'interval')).toEqual(['tritone up'])
+    d = withRound(d, round(false))
+    expect(dueSpots(d, 'interval')).toEqual([])
+    expect(parseSave(JSON.stringify(d))).toEqual(d)
+  })
+
+  it('queues what older saves show was missed often', () => {
+    const old = { weakSpots: { key: { 'E major': { seen: 3, missed: 1 }, 'G major': { seen: 9, missed: 1 } } } }
+    expect(dueSpots(parseSave(JSON.stringify(old)), 'key')).toEqual(['E major'])
   })
 })

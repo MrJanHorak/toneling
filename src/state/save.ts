@@ -1,24 +1,25 @@
 import { DAILY_ROUNDS, daysBetween } from '../game/daily'
-import type { KeyLevel, RhythmLevel, SequenceTier } from '../game/prompts'
-import type { RoundResult, ScoredSkill } from '../game/result'
-import type { MeterFeel, SyllableSystem } from '../game/rhythm'
+import type { Levels } from '../game/make'
+import { SPOT_KINDS } from '../game/result'
+import type { RoundResult, ScoredSkill, SpotKind } from '../game/result'
+import type { SyllableSystem } from '../game/rhythm'
 import type { PitchLabelSystem } from '../game/theory'
 
-export interface Settings {
+export interface Settings extends Levels {
   syllables: SyllableSystem
   pitchLabels: PitchLabelSystem
   cadence: boolean
   tempoGuess: boolean
-  meter: MeterFeel | 'mixed'
-  keyLevel: KeyLevel
-  rhythmLevel: RhythmLevel
-  sequenceTier: SequenceTier
 }
 
 export interface Tally {
   seen: number
   missed: number
+  /** Rounds in which this still has to go right before it leaves the comeback queue. */
+  owed: number
 }
+/** A miss has to be made good this many times. */
+export const COMEBACKS = 2
 
 export interface SaveData {
   version: 1
@@ -27,7 +28,7 @@ export interface SaveData {
   latencyMs: number | null
   streak: { current: number; best: number; lastDay: string | null }
   skills: Record<ScoredSkill, { rounds: number; points: number }>
-  weakSpots: { key: Record<string, Tally>; subdivision: Record<string, Tally> }
+  weakSpots: Record<SpotKind, Record<string, Tally>>
   /** Round totals of the daily in progress (or finished) on `day`. */
   daily: { day: string | null; totals: number[] }
   /** Finished dailies, newest first, for the share cards. */
@@ -66,7 +67,7 @@ export const defaultSave = (): SaveData => ({
     meter: { rounds: 0, points: 0 },
     origin: { rounds: 0, points: 0 },
   },
-  weakSpots: { key: {}, subdivision: {} },
+  weakSpots: { key: {}, interval: {}, subdivision: {} },
   daily: { day: null, totals: [] },
   history: [],
 })
@@ -88,7 +89,10 @@ function tallies(v: unknown): Record<string, Tally> {
   return Object.fromEntries(
     Object.entries(obj(v)).map(([id, t]) => {
       const seen = num(obj(t).seen, 0)
-      return [id, { seen, missed: num(obj(t).missed, 0, 0, seen) }]
+      const missed = num(obj(t).missed, 0, 0, seen)
+      // Saves from before the queue existed: bring back what was missed often.
+      const owed = num(obj(t).owed, seen > 0 && missed / seen >= 1 / 3 ? 1 : 0, 0, COMEBACKS)
+      return [id, { seen, missed, owed }]
     }),
   )
 }
@@ -136,7 +140,11 @@ export function parseSave(text: string | null): SaveData {
       meter: skill('meter'),
       origin: skill('origin'),
     },
-    weakSpots: { key: tallies(weak.key), subdivision: tallies(weak.subdivision) },
+    weakSpots: {
+      key: tallies(weak.key),
+      interval: tallies(weak.interval),
+      subdivision: tallies(weak.subdivision),
+    },
     daily: { day: day(daily.day), totals: dailyScores(daily.totals) },
     history: (Array.isArray(raw.history) ? raw.history : []).flatMap((entry): DailyResult[] => {
       const played = day(obj(entry).day)
@@ -155,10 +163,22 @@ export function withRound(data: SaveData, result: RoundResult): SaveData {
   for (const { skill, points } of result.scores) {
     skills[skill] = { rounds: skills[skill].rounds + 1, points: skills[skill].points + points }
   }
-  const weakSpots = { key: { ...data.weakSpots.key }, subdivision: { ...data.weakSpots.subdivision } }
-  for (const { kind, id, missed } of result.tested) {
-    const old = weakSpots[kind][id] ?? { seen: 0, missed: 0 }
-    weakSpots[kind][id] = { seen: old.seen + 1, missed: old.missed + (missed ? 1 : 0) }
+  const weakSpots = { ...data.weakSpots }
+  for (const kind of SPOT_KINDS) {
+    const tested = result.tested.filter((t) => t.kind === kind)
+    if (tested.length === 0) continue
+    weakSpots[kind] = { ...weakSpots[kind] }
+    // The same subdivision can appear twice in one round. That is still one comeback.
+    for (const id of new Set(tested.map((t) => t.id))) {
+      const tries = tested.filter((t) => t.id === id)
+      const missed = tries.filter((t) => t.missed).length
+      const old = weakSpots[kind][id] ?? { seen: 0, missed: 0, owed: 0 }
+      weakSpots[kind][id] = {
+        seen: old.seen + tries.length,
+        missed: old.missed + missed,
+        owed: missed > 0 ? COMEBACKS : Math.max(0, old.owed - 1),
+      }
+    }
   }
   return { ...data, skills, weakSpots }
 }
@@ -194,12 +214,11 @@ export function accuracy(data: SaveData, skill: ScoredSkill): number | null {
   return rounds === 0 ? null : points / (rounds * 1000)
 }
 
-/** Items missed at least a third of the time, worst first. */
-export function weakest(tally: Record<string, Tally>, count: number): string[] {
-  return Object.entries(tally)
-    .map(([id, { seen, missed }]) => ({ id, missed, rate: seen ? missed / seen : 0 }))
-    .filter(({ rate }) => rate >= 1 / 3)
+/** What still has to come back, the most often missed first. */
+export function dueSpots(data: SaveData, kind: SpotKind): string[] {
+  return Object.entries(data.weakSpots[kind])
+    .filter(([, t]) => t.owed > 0)
+    .map(([id, t]) => ({ id, rate: t.seen ? t.missed / t.seen : 0, missed: t.missed }))
     .sort((a, b) => b.rate - a.rate || b.missed - a.missed)
-    .slice(0, count)
     .map(({ id }) => id)
 }

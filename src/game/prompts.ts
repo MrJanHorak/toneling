@@ -1,10 +1,10 @@
 import { computeDifficulty } from './difficulty'
 import type { DifficultyScore } from './difficulty'
-import { generateRhythm, minIoiBeats, onsetBeats } from './rhythm'
+import { cellById, cellId, generateRhythm, minIoiBeats, onsetBeats } from './rhythm'
 import type { MeterFeel, RhythmPattern } from './rhythm'
 import { createRng } from './rng'
 import type { Rng } from './rng'
-import { contourOf, stepToSemitones } from './theory'
+import { contourOf, intervalBetween, keyAtPosition, keyName, stepToSemitones } from './theory'
 import type { Direction, KeyMode, MusicalKey, Step } from './theory'
 import type { AtlasPrompt } from './atlas'
 import type { UnmaskPrompt } from './unmask'
@@ -20,6 +20,8 @@ interface PromptBase {
   id: string
   bpm: number
   difficulty: DifficultyScore
+  /** The weak spot this round was built around, if any. */
+  focus?: string
 }
 
 export interface KeyPrompt extends PromptBase {
@@ -49,6 +51,7 @@ export interface SequencePrompt extends PromptBase {
   choices: Step[]
 }
 
+/** Rounds made from a fixed library can't be built around a weak spot. */
 export type Prompt = KeyPrompt | RhythmPrompt | SequencePrompt | UnmaskPrompt | AtlasPrompt
 export type Skill = Prompt['skill']
 
@@ -96,16 +99,33 @@ function keyMelody(rng: Rng, mode: KeyMode): MelodyNote[] {
   }
 }
 
-export function makeKeyPrompt(seed: string, level: KeyLevel): KeyPrompt {
+/** The key with this name, if the level uses it. */
+export function keyAtLevel(name: string, level: KeyLevel): MusicalKey | null {
+  const reach = KEY_REACH[level]
+  for (let position = -reach; position <= reach; position++) {
+    for (const mode of ['major', 'minor'] as const) {
+      const key = keyAtPosition(position, mode)
+      if (keyName(key) === name) return key
+    }
+  }
+  return null
+}
+
+export function makeKeyPrompt(seed: string, level: KeyLevel, focus?: string): KeyPrompt {
   const rng = createRng(seed)
   const reach = KEY_REACH[level]
   const position = rng.int(-reach, level === 3 ? 5 : reach)
-  const mode: KeyMode = rng.chance(0.5) ? 'minor' : 'major'
-  const major = (((position * 7) % 12) + 12) % 12
-  const key = { mode, tonic: mode === 'major' ? major : (major + 9) % 12 }
+  const drawn = keyAtPosition(position, rng.chance(0.5) ? 'minor' : 'major')
+  const wanted = focus === undefined ? null : keyAtLevel(focus, level)
+  const key = wanted ?? drawn
+  const { mode } = key
   const bpm = rng.int(92, 116)
   const melody = keyMelody(rng, mode)
-  return { skill: 'key', id: seed, key, melody, bpm, difficulty: melodyDifficulty(melody, mode, bpm) }
+  return {
+    skill: 'key', id: seed, key, melody, bpm,
+    difficulty: melodyDifficulty(melody, mode, bpm),
+    ...(wanted && { focus }),
+  }
 }
 
 // ---------------------------------------------------------------- Rhythm
@@ -119,11 +139,19 @@ export function makeRhythmPrompt(
   seed: string,
   level: RhythmLevel,
   feel: MeterFeel | 'mixed' = 'mixed',
+  focus?: string,
 ): RhythmPrompt {
   const rng = createRng(seed)
-  const chosen = feel === 'mixed' ? rng.pick(['simple', 'compound'] as const) : feel
+  const drawn = feel === 'mixed' ? rng.pick(['simple', 'compound'] as const) : feel
+  const found = focus === undefined ? null : cellById(focus, level)
+  const wanted = found && (feel === 'mixed' || feel === found.feel) ? found : null
+  const chosen = wanted?.feel ?? drawn
   const bpm = rng.int(...(RHYTHM_BPM[chosen][level - 1]! as [number, number]))
   const pattern = generateRhythm(rng, chosen, level)
+  if (wanted && !pattern.cells.some((c) => c.length > 0 && cellId(chosen, c) === focus)) {
+    // Never the first beat: the pattern must start with a sound.
+    pattern.cells[rng.int(1, pattern.cells.length - 1)] = wanted.cell
+  }
   const onsets = onsetBeats(pattern)
   return {
     skill: 'rhythm',
@@ -138,6 +166,7 @@ export function makeRhythmPrompt(
       onsetsPerBeat: onsets.length / pattern.cells.length,
       bpm,
     }),
+    ...(wanted && { focus }),
   }
 }
 
@@ -172,10 +201,24 @@ function sequenceRhythm(rng: Rng, length: number): { beat: number; durationBeats
   })
 }
 
-export function makeSequencePrompt(seed: string, tier: SequenceTier): SequencePrompt {
+/** The modes in which a tier can contain this interval. Shape rounds don't test intervals. */
+export function modesWithInterval(interval: string, tier: SequenceTier): KeyMode[] {
+  if (tier === 0) return []
+  const { modes, choices, moves } = TIERS[tier]
+  return modes.filter((mode) =>
+    choices.some((from) =>
+      moves.some((m) => choices.includes(from + m) && intervalBetween(from, from + m, mode) === interval),
+    ),
+  )
+}
+
+export function makeSequencePrompt(seed: string, tier: SequenceTier, focus?: string): SequencePrompt {
   const rng = createRng(seed)
   const rules = TIERS[tier]
-  const mode = rng.pick(rules.modes)
+  const drawn = rng.pick(rules.modes)
+  const wantedModes = focus === undefined ? [] : modesWithInterval(focus, tier)
+  const wanted = wantedModes.length > 0
+  const mode = !wanted || wantedModes.includes(drawn) ? drawn : rng.pick(wantedModes)
   const key = { mode, tonic: rng.int(0, 11) }
   const bpm = rng.int(...(rules.bpm as [number, number]))
   const length = rng.int(...(rules.length as [number, number]))
@@ -187,7 +230,10 @@ export function makeSequencePrompt(seed: string, tier: SequenceTier): SequencePr
       const next = steps.at(-1)! + rng.pick(rules.moves)
       if (rules.choices.includes(next)) steps.push(next)
     }
-  } while (new Set(steps).size < 2)
+  } while (
+    new Set(steps).size < 2 ||
+    (wanted && !steps.some((s, i) => i > 0 && intervalBetween(steps[i - 1]!, s, mode) === focus))
+  )
 
   const rhythm = sequenceRhythm(rng, length)
   const melody = steps.map((step, i) => ({ step, ...rhythm[i]! }))
@@ -203,5 +249,6 @@ export function makeSequencePrompt(seed: string, tier: SequenceTier): SequencePr
     strong: melody.map((n) => n.beat % 2 === 0),
     choices: [...rules.choices],
     difficulty: melodyDifficulty(melody, mode, bpm),
+    ...(wanted && { focus }),
   }
 }

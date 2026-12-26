@@ -1,4 +1,5 @@
 import type { Rng } from './rng'
+import type { RhythmScore } from './scoring'
 
 /** Simple: the beat splits in 2 and 4 (4/4). Compound: it splits in 3 and 6 (6/8). */
 export type MeterFeel = 'simple' | 'compound'
@@ -78,6 +79,15 @@ const VOCABULARY: Record<MeterFeel, readonly (readonly BeatCell[])[]> = {
   ],
 }
 
+/** Finds a subdivision by its id among the cells of a level, or null if it isn't used there. */
+export function cellById(id: string, level: 1 | 2 | 3): { feel: MeterFeel; cell: BeatCell } | null {
+  for (const feel of ['simple', 'compound'] as const) {
+    const cell = VOCABULARY[feel].slice(0, level).flat().find((c) => c.length > 0 && cellId(feel, c) === id)
+    if (cell) return { feel, cell }
+  }
+  return null
+}
+
 export function generateRhythm(rng: Rng, feel: MeterFeel, level: 1 | 2 | 3): RhythmPattern {
   const bars = feel === 'compound' || rng.chance(0.4) ? 2 : 1
   const beats = bars * METER[feel].beatsPerBar
@@ -99,6 +109,28 @@ export function generateRhythm(rng: Rng, feel: MeterFeel, level: 1 | 2 | 3): Rhy
     cells[beats - 1] = rng.pick(familiar.filter((c) => c !== cells[0]))
   }
   return { feel, bars, cells }
+}
+
+/**
+ * Which subdivisions went right, for weak-spot tracking. A tap too many counts against the
+ * beat it fell in, so mashing the pad never clears one.
+ */
+export function testedCells(
+  { feel, cells }: RhythmPattern,
+  { taps, extraTapsMs, windows }: Pick<RhythmScore, 'taps' | 'extraTapsMs' | 'windows'>,
+  beatMs: number,
+) {
+  const crowded = new Set(extraTapsMs.map((ms) => Math.floor((ms + windows.miss) / beatMs)))
+  let note = 0
+  return cells.flatMap((cell, beat) => {
+    const own = taps.slice(note, (note += cell.length))
+    if (cell.length === 0) return []
+    return [{
+      kind: 'subdivision' as const,
+      id: cellId(feel, cell),
+      missed: crowded.has(beat) || own.some((t) => t.grade === 'miss' || t.grade === 'loose'),
+    }]
+  })
 }
 
 /**

@@ -10,7 +10,7 @@ import { Guide } from '../components/Toneling'
 import { Button, Toggle, accent } from '../components/ui'
 import { tempoFeedback, timingAdvice } from '../game/feedback'
 import type { RhythmPrompt } from '../game/prompts'
-import { METER, cellId, tapsInPattern } from '../game/rhythm'
+import { METER, tapsInPattern, testedCells } from '../game/rhythm'
 import { roundTotal, scoreBpm, scoreRhythmTaps, tapWindows } from '../game/scoring'
 import type { RhythmScore, SkillScore } from '../game/scoring'
 import { updateSettings, useSave } from '../state/store'
@@ -21,20 +21,6 @@ function praise(points: number) {
   if (points >= 750) return 'That grooves.'
   if (points >= 450) return 'Getting there.'
   return 'A tricky one.'
-}
-
-/** Which subdivisions went wrong, for weak-spot tracking. */
-function testedCells({ pattern }: RhythmPrompt, score: RhythmScore) {
-  let note = 0
-  return pattern.cells.flatMap((cell) => {
-    const taps = score.taps.slice(note, (note += cell.length))
-    if (cell.length === 0) return []
-    return [{
-      kind: 'subdivision' as const,
-      id: cellId(pattern.feel, cell),
-      missed: taps.some((t) => t.grade === 'miss' || t.grade === 'loose'),
-    }]
-  })
 }
 
 export function RhythmRound({ prompt, onScored, forceTempo = false }: RoundProps<RhythmPrompt> & {
@@ -63,7 +49,7 @@ export function RhythmRound({ prompt, onScored, forceTempo = false }: RoundProps
       { skill: 'rhythm' as const, points: r.points },
       ...(t ? [{ skill: 'tempo' as const, points: t.points }] : []),
     ]
-    onScored({ total: roundTotal(scores.map((s) => s.points)), scores, tested: testedCells(prompt, r) })
+    onScored({ total: roundTotal(scores.map((s) => s.points)), scores, tested: testedCells(pattern, r, beatMs) })
   }
 
   async function tapBack() {

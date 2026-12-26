@@ -4,6 +4,7 @@ import { useEngineStatus } from './audio/usePlayer'
 import { CalibrationModal } from './components/CalibrationModal'
 import { SettingsBar } from './components/SettingsBar'
 import { Button } from './components/ui'
+import { Comebacks } from './screens/Comebacks'
 import { Credits } from './screens/Credits'
 import { Daily } from './screens/Daily'
 import { Home } from './screens/Home'
@@ -40,7 +41,7 @@ export function App() {
           <Button variant="primary" onClick={() => void engine.unlock()}>Resume sound</Button>
         </div>
       )}
-      {route === 'daily' ? <Daily /> : route === 'credits' ? <Credits /> : skill ? <Practice key={skill} skill={skill} /> : <Home />}
+      {route === 'daily' ? <Daily /> : route === 'credits' ? <Credits /> : route === 'comebacks' ? <Comebacks /> : skill ? <Practice key={skill} skill={skill} /> : <Home />}
       {!route && (
         <footer className="text-sm text-muted">
           <a href="#/credits" className="underline decoration-line underline-offset-4 hover:decoration-cream">

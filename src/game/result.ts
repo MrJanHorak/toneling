@@ -6,5 +6,9 @@ export interface RoundResult {
   total: number
   scores: { skill: ScoredSkill; points: number }[]
   /** Material this round tested, for weak-spot tracking. */
-  tested: { kind: 'key' | 'subdivision'; id: string; missed: boolean }[]
+  tested: { kind: SpotKind; id: string; missed: boolean }[]
 }
+
+/** Kinds of material that come back after a miss. Ids are their display names. */
+export type SpotKind = 'key' | 'interval' | 'subdivision'
+export const SPOT_KINDS: readonly SpotKind[] = ['key', 'interval', 'subdivision']

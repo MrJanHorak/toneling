@@ -9,7 +9,13 @@ const NAMES: Record<ScoredSkill, string> = {
 }
 
 /** Appears once a round is scored, with the way onward. */
-export function ScoreBar({ result, children }: { result: RoundResult; children: ReactNode }) {
+export function ScoreBar({ result, comeback, children }: {
+  result: RoundResult
+  /** The weak spot this round brought back. Only told now, since it can be the answer. */
+  comeback?: string
+  children: ReactNode
+}) {
+  const again = result.tested.some((t) => t.id === comeback && t.missed)
   const bar = useRef<HTMLElement>(null)
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -29,6 +35,13 @@ export function ScoreBar({ result, children }: { result: RoundResult; children: 
         {result.scores.length > 1 && (
           <p className="text-sm text-muted">
             {result.scores.map(({ skill, points }) => `${NAMES[skill]} ${points}`).join(', ')} (of 1,000 each)
+          </p>
+        )}
+        {comeback && (
+          <p className="text-sm text-pretty text-cream">
+            {again
+              ? `“${comeback}” got away again, so it will be back.`
+              : `Comeback! You missed “${comeback}” before, and now you’ve got it.`}
           </p>
         )}
       </div>

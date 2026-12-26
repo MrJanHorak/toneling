@@ -1,33 +1,33 @@
 import { useState } from 'react'
 import { ScoreBar } from '../components/ScoreBar'
 import { Button, Segmented, Tape, accent } from '../components/ui'
-import { makeAtlasPrompt } from '../game/atlas'
-import { makeKeyPrompt, makeRhythmPrompt, makeSequencePrompt } from '../game/prompts'
-import type { Prompt, Skill } from '../game/prompts'
+import { canFocus, levelId, makePrompt, spotKindOf } from '../game/make'
+import type { Skill } from '../game/prompts'
 import type { RoundResult } from '../game/result'
-import { makeUnmaskPrompt } from '../game/unmask'
 import { Round } from '../rounds/Round'
-import { withRound } from '../state/save'
+import { dueSpots, withRound } from '../state/save'
 import type { Settings } from '../state/save'
-import { updateSave, updateSettings, useSave } from '../state/store'
+import { getSave, updateSave, updateSettings, useSave } from '../state/store'
 import { SKILLS } from './skills'
 
-function makePrompt(skill: Skill, settings: Settings, seed: string): Prompt {
-  switch (skill) {
-    case 'key':
-      return makeKeyPrompt(seed, settings.keyLevel)
-    case 'rhythm':
-      return makeRhythmPrompt(seed, settings.rhythmLevel, settings.meter)
-    case 'sequence':
-      return makeSequencePrompt(seed, settings.sequenceTier)
-    case 'unmask':
-      return makeUnmaskPrompt(seed, settings.keyLevel)
-    case 'atlas':
-      return makeAtlasPrompt(seed)
-  }
-}
-
 const newSeed = () => `practice:${crypto.getRandomValues(new Uint32Array(2)).join('-')}`
+
+/** Share of rounds built around something the player missed, while there is anything to bring back. */
+const COMEBACK_RATE = 0.5
+
+/**
+ * The next round: its seed, and maybe a weak spot to build it around. What was tested a moment
+ * ago waits a round, because repeating it at once would test memory of the last answer.
+ */
+function nextRound(skill: Skill, justTested: readonly string[] = []) {
+  const save = getSave()
+  const kind = spotKindOf(skill)
+  const due = kind
+    ? dueSpots(save, kind).filter((id) => !justTested.includes(id) && canFocus(kind, id, save.settings))
+    : []
+  const focus = Math.random() < COMEBACK_RATE ? due[Math.floor(Math.random() * due.length)] : undefined
+  return { seed: newSeed(), focus }
+}
 
 function Levels({ skill, settings }: { skill: Skill; settings: Settings }) {
   switch (skill) {
@@ -91,14 +91,12 @@ function Levels({ skill, settings }: { skill: Skill; settings: Settings }) {
 
 export function Practice({ skill }: { skill: Skill }) {
   const { settings } = useSave()
-  const [seed, setSeed] = useState(newSeed)
+  const [{ seed, focus }, setRound] = useState(() => nextRound(skill))
   const [scored, setScored] = useState<{ id: string; result: RoundResult } | null>(null)
 
   // The id covers the level too, so changing level swaps in a fresh round.
-  const { keyLevel, rhythmLevel, sequenceTier, meter } = settings
-  const level = { key: keyLevel, rhythm: `${rhythmLevel}-${meter}`, sequence: sequenceTier, unmask: keyLevel, atlas: '' }[skill]
-  const id = `${seed}:${level}`
-  const prompt = makePrompt(skill, settings, id)
+  const id = `${seed}:${levelId(skill, settings)}`
+  const prompt = makePrompt(skill, settings, id, focus)
   const result = scored?.id === id ? scored.result : null
 
   return (
@@ -118,11 +116,11 @@ export function Practice({ skill }: { skill: Skill }) {
         }}
       />
       {result && (
-        <ScoreBar result={result}>
+        <ScoreBar result={result} comeback={'focus' in prompt ? prompt.focus : undefined}>
           <Button
             variant="primary"
             onClick={() => {
-              setSeed(newSeed())
+              setRound(nextRound(skill, result.tested.map((t) => t.id)))
               window.scrollTo(0, 0)
             }}
           >

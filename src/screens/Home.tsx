@@ -1,10 +1,12 @@
 import { Toneling } from '../components/Toneling'
 import { Meter, Tape, accent, formatPoints } from '../components/ui'
 import { DAILY_ROUNDS, localDay } from '../game/daily'
+import { spotKindOf } from '../game/make'
 import type { Skill } from '../game/prompts'
-import { accuracy, activeStreak, dailyTotals, weakest } from '../state/save'
+import { accuracy, activeStreak, dailyTotals, dueSpots } from '../state/save'
 import type { SaveData } from '../state/save'
 import { useSave } from '../state/store'
+import { comebackCount } from './Comebacks'
 import { SKILLS, SKILL_IDS } from './skills'
 
 const linkButton =
@@ -46,16 +48,28 @@ function DailyCard({ save }: { save: SaveData }) {
   )
 }
 
+/** Shown only while something is waiting to be made good. */
+function ComebackCard({ count }: { count: number }) {
+  return (
+    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-panel p-5">
+      <div className="flex flex-col gap-2">
+        <Tape as="h2" className="self-start text-2xl">Comebacks</Tape>
+        <p className="max-w-prose text-pretty text-cream/90">
+          {count === 1 ? 'One thing you missed is' : `${count} things you missed are`} waiting. Get each
+          one right twice and it leaves the queue.
+        </p>
+      </div>
+      <a href="#/comebacks" className={`${linkButton} bg-raised ring-1 ring-line ring-inset`}>Bring them back</a>
+    </section>
+  )
+}
+
 /** One mode as a channel strip: level meter on top, tape label, faceplate notes. */
 function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
   const acc = accuracy(save, skill === 'unmask' ? 'meter' : skill === 'atlas' ? 'origin' : skill)
   const tempo = skill === 'rhythm' ? accuracy(save, 'tempo') : null
-  const weak =
-    skill === 'key'
-      ? weakest(save.weakSpots.key, 3)
-      : skill === 'rhythm'
-        ? weakest(save.weakSpots.subdivision, 3)
-        : []
+  const kind = spotKindOf(skill)
+  const due = kind ? dueSpots(save, kind).slice(0, 3) : []
   const percent = (n: number) => `${Math.round(n * 100)}%`
   const summary = acc === null ? 'Not played yet' : `${percent(acc)} ${skill === 'unmask' ? 'of beats named' : 'accuracy'}`
   return (
@@ -69,9 +83,9 @@ function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
       </div>
       <Tape as="h2" className="self-start text-2xl">{SKILLS[skill].name}</Tape>
       <p className="text-pretty text-cream/90">{SKILLS[skill].pitch}</p>
-      {weak.length > 0 && (
+      {due.length > 0 && (
         <p className="text-sm text-pretty text-muted">
-          Needs work: <span className="text-cream">{weak.join(', ')}</span>
+          Coming back: <span className="text-cream">{due.join(', ')}</span>
         </p>
       )}
       <a href={`#/${skill}`} className={`${linkButton} mt-auto bg-(--accent) text-ink`}>Practice</a>
@@ -81,9 +95,11 @@ function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
 
 export function Home() {
   const save = useSave()
+  const comebacks = comebackCount(save)
   return (
     <main className="flex flex-col gap-4">
       <DailyCard save={save} />
+      {comebacks > 0 && <ComebackCard count={comebacks} />}
       <div className="grid gap-4 sm:grid-cols-2">
         {SKILL_IDS.map((skill) => <Channel key={skill} skill={skill} save={save} />)}
       </div>

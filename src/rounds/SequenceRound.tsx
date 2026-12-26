@@ -8,7 +8,7 @@ import { Guide } from '../components/Toneling'
 import { Button, Toggle } from '../components/ui'
 import type { SequencePrompt } from '../game/prompts'
 import { attemptPoints, roundTotal, scoreContour, scoreSequence } from '../game/scoring'
-import { keyName, stepLabel } from '../game/theory'
+import { intervalBetween, keyName, stepLabel } from '../game/theory'
 import type { Direction, Step } from '../game/theory'
 import { useSave } from '../state/store'
 import type { RoundProps } from './types'
@@ -88,7 +88,16 @@ export function SequenceRound({ prompt, onScored }: RoundProps<SequencePrompt>) 
     onScored({
       total: roundTotal([best]),
       scores: [{ skill: 'sequence', points: best }],
-      tested: [],
+      // The first answer shows which moves were really heard. Repeated notes aren't intervals.
+      tested: shapeOnly ? [] : steps.slice(1).flatMap((step, i) => {
+        const before = steps[i]!
+        const [a, b] = attempts[0]!.answer.slice(i, i + 2) as [number, number]
+        return step === before ? [] : [{
+          kind: 'interval' as const,
+          id: intervalBetween(before, step, key.mode),
+          missed: b - a !== step - before,
+        }]
+      }),
     })
   }
 
