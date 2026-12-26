@@ -1,0 +1,305 @@
+import { computeDifficulty } from '../game/difficulty'
+import { mod } from '../game/theory'
+import type { KeyMode } from '../game/theory'
+import type { Score } from '../audio/types'
+import type { TrackManifestItem } from '../types/track'
+import { parseAbc } from './abc'
+import { arrange, barCount } from './arrange'
+import type { Backing, Groove, Tune } from './arrange'
+import { STEM_CHANNEL } from './band'
+import type { Band, Bass, Harmony, Melody } from './band'
+import tuneData from './tunes.json'
+
+/**
+ * Tunes for the world map. The starter pack in catalog.ts can't serve here: it files tunes
+ * under the book they were printed in, and plays Irish reels over samba. These are melodies
+ * whose home is well established, on instruments that suit the place.
+ */
+
+/** Plain beats written for the atlas: [beat, GM drum note, velocity]. 36 kick, 37 rim, 38 snare, 42 hi-hat. */
+const beat = (
+  id: string, feel: Groove['feel'], beats: number, hits: readonly (readonly [number, number, number])[],
+): Groove => ({
+  id, style: id, feel, beats, bpm: 100, file: '',
+  hits: hits.map(([at, note, velocity]) => [Math.round(at * 192), note, velocity] as const),
+})
+const BEATS = {
+  polka: beat('polka', 'simple', 2, [[0, 36, 100], [0.5, 38, 55], [1, 36, 85], [1.5, 38, 60]]),
+  march: beat('march', 'simple', 2, [[0, 36, 100], [0, 38, 70], [0.75, 38, 45], [1, 38, 75], [1.5, 38, 50], [1.75, 38, 45]]),
+  soft: beat('soft', 'simple', 2, [[0, 36, 90], [0.5, 42, 45], [1, 37, 70], [1.5, 42, 45]]),
+  reel: beat('reel', 'simple', 2, [[0, 36, 95], [0.25, 42, 35], [0.5, 42, 60], [0.75, 42, 35], [1, 36, 80], [1.25, 42, 35], [1.5, 42, 60], [1.75, 42, 35]]),
+  baiao: beat('baiao', 'simple', 2, [[0, 36, 100], [0.5, 42, 50], [0.75, 36, 85], [1, 42, 60], [1.5, 37, 75], [1.75, 42, 40]]),
+  waltz: beat('waltz', 'triple', 3, [[0, 36, 95], [1, 37, 55], [2, 37, 55]]),
+  jig: beat('jig', 'compound', 2, [[0, 36, 95], [2 / 3, 42, 55], [1, 36, 80], [5 / 3, 42, 55]]),
+} as const
+
+interface Entry {
+  id: string
+  title: string
+  iso: string
+  /** Display text only. */
+  region: string
+  /** Where the tune comes from within the country. */
+  at: readonly [lat: number, lng: number]
+  tradition: string
+  meter: '2/4' | '3/4' | '4/4' | '6/8'
+  /** Felt beats per bar. Fast 4/4 is felt in two. */
+  beats: 2 | 3 | 4
+  tonic: number
+  mode: KeyMode
+  fifths: number
+  /** An `abc` transcription made for Toneling, or the id of a tune in tunes.json. */
+  abc: string
+  unitsPerBeat: number
+  bpm: number
+  groove: keyof typeof BEATS | null
+  band: readonly [Bass, Harmony, Melody]
+  backing?: Backing
+  chords?: readonly number[]
+  /** First clue: what kind of piece it is. Must not name a place or people. */
+  genre: string
+  /** Shown once the round is over. */
+  story: string
+  credit?: string
+}
+
+const ENTRIES: readonly Entry[] = [
+  {
+    id: 'sur-le-pont-davignon', title: 'Sur le pont d’Avignon', iso: 'FR', region: 'Provence', at: [43.95, 4.81],
+    tradition: 'French traditional', meter: '2/4', beats: 2, tonic: 7, mode: 'major', fifths: 1, unitsPerBeat: 2,
+    abc: 'GGG2|AAA2|BcdG|FGAD|GGG2|AAA2|BcdG|AFG2',
+    bpm: 96, groove: 'polka', band: ['upright', 'nylon', 'accordion'],
+    genre: 'A song for a ring dance, still taught to children.',
+    story: 'It is about dancing on the old bridge of Avignon, in the south of France.',
+  },
+  {
+    id: 'haenschen-klein', title: 'Hänschen klein', iso: 'DE', region: 'Saxony', at: [51.05, 13.74],
+    tradition: 'German traditional', meter: '2/4', beats: 2, tonic: 0, mode: 'major', fifths: 0, unitsPerBeat: 2,
+    abc: 'gee2|fdd2|cdef|ggg2|gee2|fdd2|cegg|c4',
+    bpm: 92, groove: 'polka', band: ['upright', 'piano', 'clarinet'],
+    genre: 'A nursery song about a child who goes out into the wide world.',
+    story: 'The words about little Hans are from 19th-century Germany. In English the tune became “Lightly Row”.',
+  },
+  {
+    id: 'o-du-lieber-augustin', title: 'O du lieber Augustin', iso: 'AT', region: 'Vienna', at: [48.21, 16.37],
+    tradition: 'Austrian traditional', meter: '3/4', beats: 3, tonic: 0, mode: 'major', fifths: 0, unitsPerBeat: 2,
+    abc: 'g3agf|e2c2c2|d2G2G2|e2c2c2|g3agf|e2c2c2|d2G2G2|c6',
+    bpm: 132, groove: 'waltz', band: ['upright', 'piano', 'accordion'],
+    genre: 'A tavern song that shrugs off bad luck.',
+    story: 'It is tied to the legend of Augustin, a Viennese street musician who survived the plague of 1679.',
+  },
+  {
+    id: 'la-cucaracha', title: 'La cucaracha', iso: 'MX', region: 'Mexico', at: [23.6, -102.5],
+    tradition: 'Mexican traditional', meter: '4/4', beats: 2, tonic: 5, mode: 'major', fifths: -1, unitsPerBeat: 4,
+    abc: 'F3A2CCC|F3A5|F2F2EEDD|C4zCCC|E3G2CCC|E3G5|c2d2cBAG|F4zCCC',
+    bpm: 62, groove: 'soft', band: ['upright', 'nylon', 'trumpet'],
+    genre: 'A ballad with ever-changing verses, sung by soldiers in a revolution.',
+    story: 'Its roots may be Spanish. The Mexican Revolution of the 1910s made it famous.',
+  },
+  {
+    id: 'korobeiniki', title: 'Korobeiniki', iso: 'RU', region: 'Russia', at: [55.75, 37.62],
+    tradition: 'Russian traditional', meter: '4/4', beats: 2, tonic: 9, mode: 'minor', fifths: 0, unitsPerBeat: 4,
+    abc: 'e2Bcd2cB|A2Ace2dc|B3cd2e2|c2A2A4|zd2fa2gf|e3ce2dc|B2Bcd2e2|c2A2A4',
+    bpm: 72, groove: 'polka', band: ['upright', 'nylon', 'accordion'],
+    genre: 'A song about a traveling peddler, played as a dance that speeds up.',
+    story: 'The words come from a poem of 1861 by Nikolai Nekrasov. A block-stacking video game carried the tune around the world.',
+  },
+  {
+    id: 'shchedryk', title: 'Shchedryk', iso: 'UA', region: 'Ukraine', at: [48.7, 29.2],
+    tradition: 'Ukrainian traditional, set by Mykola Leontovych (1877–1921)', meter: '3/4', beats: 3, tonic: 7, mode: 'minor',
+    fifths: -2, unitsPerBeat: 2,
+    abc: 'b2abg2|b2abg2|b2abg2|b2abg2|b2abg2|b2abg2|b2abg2|b2abg2', chords: [1, 7, 6, 5, 1, 7, 6, 1],
+    bpm: 160, groove: null, band: ['upright', 'piano', 'choir'],
+    genre: 'A New Year song that wishes a household a rich year.',
+    story: 'A swallow brings good news in the original words. In English it became “Carol of the Bells”.',
+  },
+  {
+    id: 'sakura-sakura', title: 'Sakura, sakura', iso: 'JP', region: 'Japan', at: [35.68, 139.69],
+    tradition: 'Japanese traditional', meter: '4/4', beats: 4, tonic: 9, mode: 'minor', fifths: 0, unitsPerBeat: 2,
+    abc: 'A2A2B4|A2A2B4|A2B2c2B2|A2BAF4|E2C2E2F2|E2ECB,4|A2B2c2B2|A2BAF4|E2C2E2F2|E2ECB,4|A2A2B4|A2A2B4|E2F2BAF2|E8',
+    bpm: 88, groove: null, band: ['upright', 'nylon', 'koto'], backing: 'none',
+    genre: 'A quiet song about spring blossoms, on a scale of only five notes.',
+    story: 'Sakura are cherry blossoms. The song has been a beginner’s piece for koto since the 19th century.',
+  },
+  {
+    id: 'mo-li-hua', title: 'Mo li hua', iso: 'CN', region: 'Jiangsu', at: [32.06, 118.8],
+    tradition: 'Chinese traditional', meter: '4/4', beats: 4, tonic: 0, mode: 'major', fifths: 0, unitsPerBeat: 2,
+    abc: "e2ega c'c'a|g2gag4|e2ega c'c'a|g2gag4|g2g2g2eg|a2a2g4|e2deg2ed|c2cdc4",
+    bpm: 84, groove: null, band: ['upright', 'nylon', 'flute'], backing: 'drone',
+    genre: 'A love song about picking a flower, on a scale of only five notes.',
+    story: 'The flower is jasmine. The song goes back to the 18th century, and Puccini used it in “Turandot”.',
+  },
+  {
+    id: 'marcha-soldado', title: 'Marcha soldado', iso: 'BR', region: 'Brazil', at: [-14.2, -51.9],
+    tradition: 'Brazilian traditional', meter: '2/4', beats: 2, tonic: 0, mode: 'major', fifths: 0, unitsPerBeat: 2,
+    abc: 'g2ge|c2ce|ggge|d3e|fffd|g2ga|gfed|c4',
+    bpm: 98, groove: 'baiao', band: ['upright', 'nylon', 'flute'],
+    genre: 'A children’s marching game with paper hats.',
+    story: 'Children in Brazil march to it in folded paper hats: “Marcha soldado, cabeça de papel”.',
+  },
+  {
+    id: 'alouette', title: 'Alouette', iso: 'CA', region: 'Quebec', at: [46.81, -71.21],
+    tradition: 'French-Canadian traditional', meter: '2/4', beats: 2, tonic: 7, mode: 'major', fifths: 1, unitsPerBeat: 2,
+    abc: 'G3A|B2B2|AGAB|G2D2|G3A|B2B2|AGAB|G4',
+    bpm: 104, groove: 'march', band: ['upright', 'steel', 'fiddle'],
+    genre: 'A work song about a bird, which grows by one line each verse.',
+    story: 'Fur traders are said to have paddled to it. It was first printed in Montreal in 1879.',
+  },
+  {
+    id: 'ievan-polkka', title: 'Ievan polkka', iso: 'FI', region: 'Savonia', at: [62.9, 27.68],
+    tradition: 'Finnish traditional', meter: '2/4', beats: 2, tonic: 7, mode: 'minor', fifths: -2, unitsPerBeat: 2,
+    abc: 'GGGA|BGGB|AFFA|BGGD|GGGA|BGGB|dcBA|BGG2',
+    bpm: 112, groove: 'polka', band: ['upright', 'piano', 'accordion'],
+    genre: 'A polka about sneaking off to a dance.',
+    story: 'Eino Kettunen wrote the words to an old polka tune in 1928, in the dialect of Savonia in eastern Finland.',
+  },
+  {
+    id: 'wlazl-kotek', title: 'Wlazł kotek na płotek', iso: 'PL', region: 'Poland', at: [52.23, 21.01],
+    tradition: 'Polish traditional', meter: '3/4', beats: 3, tonic: 0, mode: 'major', fifths: 0, unitsPerBeat: 2,
+    abc: 'g2e2e2|f2d2d2|ceg4|g2e2e2|f2d2d2|cec4',
+    bpm: 116, groove: 'waltz', band: ['upright', 'piano', 'fiddle'],
+    genre: 'A nursery song about a cat on a fence.',
+    story: 'Most children in Poland know the kitten that climbed the fence and winks.',
+  },
+  {
+    id: 'boci-boci-tarka', title: 'Boci, boci tarka', iso: 'HU', region: 'Hungary', at: [47.5, 19.04],
+    tradition: 'Hungarian traditional', meter: '2/4', beats: 2, tonic: 2, mode: 'major', fifths: 2, unitsPerBeat: 2,
+    abc: 'dfdf|a2a2|dfdf|a2a2|d\'c\'ba|g2b2|agfe|d2d2',
+    bpm: 96, groove: null, band: ['upright', 'nylon', 'dulcimer'],
+    genre: 'A nursery song about a spotted calf.',
+    story: 'The lead is close to a cimbalom, the hammered dulcimer heard in many Hungarian bands.',
+  },
+  {
+    id: 'skakal-pes', title: 'Skákal pes přes oves', iso: 'CZ', region: 'Czechia', at: [50.08, 14.44],
+    tradition: 'Czech traditional', meter: '2/4', beats: 2, tonic: 0, mode: 'major', fifths: 0, unitsPerBeat: 2,
+    abc: 'gge2|gge2|ggag|f4|ffd2|ffd2|ffgf|e4',
+    bpm: 100, groove: 'polka', band: ['upright', 'piano', 'clarinet'],
+    genre: 'A children’s song about a dog leaping through the oats.',
+    story: 'The dog jumps over the oats and a green meadow, and a hunter with a feather in his hat follows.',
+  },
+  {
+    id: 'waltzing-matilda', title: 'Waltzing Matilda', iso: 'AU', region: 'Queensland', at: [-22.4, 143.0],
+    tradition: 'Christina Macpherson (1864–1936) and Marie Cowan (1855–1919), after an older march', meter: '4/4', beats: 2,
+    tonic: 5, mode: 'major', fifths: -1, unitsPerBeat: 4,
+    abc: 'AAAAG2G2|F2AFDEF2|C2FAc2BA|G2GGG4|AAAAG2G2|F2AFDEF2|C2FAc2BA|G2GGF4',
+    bpm: 58, groove: 'soft', band: ['upright', 'steel', 'harmonica'],
+    genre: 'A ballad about a wandering worker, a waterhole and a stolen sheep.',
+    story: 'Banjo Paterson wrote the words on a Queensland sheep station in 1895.',
+  },
+  {
+    id: 'oh-susanna', title: 'Oh! Susanna', iso: 'US', region: 'United States', at: [40.44, -79.99],
+    tradition: 'Stephen Foster (1826–1864)', meter: '4/4', beats: 2, tonic: 0, mode: 'major', fifths: 0, unitsPerBeat: 4,
+    abc: 'e2g2g3a|g2e2c3d|e2e2d2c2|d6cd|e2g2g3a|g2e2c3d|e2e2d2d2|c6cd',
+    bpm: 84, groove: 'soft', band: ['upright', 'steel', 'banjo'],
+    genre: 'A popular stage song that gold seekers took on the road.',
+    story: 'Stephen Foster published it in 1848, and it became the anthem of the California gold rush.',
+  },
+  {
+    id: 'aloha-oe', title: 'Aloha ʻOe', iso: 'US', region: 'Hawaii', at: [21.31, -157.86],
+    tradition: 'Queen Liliʻuokalani (1838–1917)', meter: '4/4', beats: 2, tonic: 7, mode: 'major', fifths: 1, unitsPerBeat: 4,
+    abc: 'E2G2cEEE|D2G2B2GG|FFFGA^GAc|B4G2zF|E2G2c3E|DDGGB3G|F3GBA2F|G5GGF',
+    bpm: 40, groove: null, band: ['upright', 'nylon', 'guitar'],
+    genre: 'A song of farewell written by a queen.',
+    story: 'Hawaii was still a kingdom when Liliʻuokalani wrote it. It is part of the United States today, far out in the Pacific.',
+    credit: 'Melody from the 1884 edition, encoded by MSAC (CC0), via the music21 corpus.',
+  },
+  {
+    id: 'greensleeves', title: 'Greensleeves', iso: 'GB', region: 'England', at: [51.51, -0.13],
+    tradition: 'English traditional', meter: '6/8', beats: 2, tonic: 9, mode: 'minor', fifths: 0, unitsPerBeat: 3,
+    abc: 'c2de>fe|d2BG>AB|c2AA>^GA|B2^GE2A|c2de>fe|d2BG>AB|c>BA^G>^F^G|A3A2A', chords: [1, 7, 1, 5, 1, 7, 1, 1],
+    bpm: 52, groove: null, band: ['upright', 'nylon', 'flute'],
+    genre: 'A courtly love song from the 16th century.',
+    story: 'A ballad with this name was registered in London in 1580.',
+  },
+  {
+    id: 'auld-lang-syne', title: 'Auld Lang Syne', iso: 'GB', region: 'Scotland', at: [55.95, -3.19],
+    tradition: 'Scottish traditional', meter: '4/4', beats: 2, tonic: 5, mode: 'major', fifths: -1, unitsPerBeat: 4,
+    abc: 'F3FF2A2|G3FG2A2|F3FA2c2|d6d2|c3AA2F2|G3FG2A2|F3DD2C2|F6C2',
+    bpm: 50, groove: null, band: ['upright', 'organ', 'bagpipe'], backing: 'drone',
+    genre: 'A song about old friends, sung at midnight in many countries.',
+    story: 'Robert Burns sent the words to a collector in 1788. Much of the world sings it on New Year’s Eve.',
+  },
+  {
+    id: 'the-merry-blacksmith', title: 'The Merry Blacksmith', iso: 'IE', region: 'Ireland', at: [53.35, -6.26],
+    tradition: 'Irish traditional', meter: '4/4', beats: 2, tonic: 2, mode: 'major', fifths: 2, unitsPerBeat: 4,
+    abc: '', bpm: 96, groove: 'reel', band: ['upright', 'steel', 'fiddle'],
+    genre: 'A reel, a fast dance in running notes.',
+    story: 'Francis O’Neill, a police chief in Chicago, printed it with 1,849 other tunes in 1903.',
+  },
+  {
+    id: 'the-white-petticoat', title: 'The White Petticoat', iso: 'IE', region: 'Ireland', at: [53.35, -6.26],
+    tradition: 'Irish traditional', meter: '6/8', beats: 2, tonic: 4, mode: 'minor', fifths: 1, unitsPerBeat: 3,
+    abc: '', bpm: 104, groove: 'jig', band: ['upright', 'steel', 'flute'],
+    genre: 'A jig, a lively dance in rolling threes.',
+    story: 'It is printed in O’Neill’s Music of Ireland, the big collection of 1903.',
+  },
+]
+
+export interface AtlasTrack extends TrackManifestItem {
+  tune: Tune
+  groove: Groove | null
+  band: Band
+  backing: Backing
+  chords?: readonly number[]
+  genre: string
+  story: string
+}
+
+const SCALES: Record<KeyMode, readonly number[]> = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10] }
+const printed = new Map((tuneData as unknown as Tune[]).map((t) => [t.id, t]))
+
+function makeTrack(e: Entry): AtlasTrack {
+  const source = e.abc ? undefined : printed.get(e.id)
+  if (!e.abc && !source) throw new Error(`Atlas entry "${e.id}" has no melody`)
+  const tune: Tune = source ?? {
+    id: e.id, title: e.title, book: '', year: 0, originCountryIso: e.iso, regionLabel: e.region, kind: '',
+    transcriber: '', meter: e.meter, beatsPerBar: e.beats, keyTonic: e.tonic, mode: e.mode,
+    notes: parseAbc(e.abc, { fifths: e.fifths, unitsPerBeat: e.unitsPerBeat, beatsPerBar: e.beats }),
+  }
+  const pitches = tune.notes.flatMap(([midi]) => (midi === null ? [] : [midi]))
+  const [bass, harmony, melody] = e.band
+  const backing = e.backing ?? 'comp'
+  return {
+    id: `atlas-${e.id}`,
+    title: e.title,
+    composerOrTradition: e.tradition,
+    originCountryIso: e.iso,
+    regionLabel: e.region,
+    lat: e.at[0],
+    lng: e.at[1],
+    genreTags: ['folk'],
+    keyTonic: tune.keyTonic,
+    mode: tune.mode,
+    bpm: e.bpm,
+    meter: e.meter,
+    difficultyScore: computeDifficulty({
+      noteRangeSemitones: Math.max(...pitches) - Math.min(...pitches),
+      chromaticism: pitches.filter((p) => !SCALES[tune.mode].includes(mod(p - tune.keyTonic, 12))).length / pitches.length,
+      onsetsPerBeat: pitches.length / (barCount(tune) * tune.beatsPerBar),
+      bpm: e.bpm,
+    }),
+    stemChannels: {
+      ...(e.groove && { drums: [STEM_CHANNEL.drums] }),
+      ...(backing !== 'none' && { bass: [STEM_CHANNEL.bass], harmony: [STEM_CHANNEL.harmony] }),
+      melody: [STEM_CHANNEL.melody],
+    },
+    license: 'PD',
+    attribution: source
+      ? `Melody: ${source.book} (${source.year}), public domain${source.transcriber && `, transcribed by ${source.transcriber}`}, via the music21 corpus.`
+      : (e.credit ?? 'Public domain melody, written down for Toneling.'),
+    sourceUrl: source || e.credit ? 'https://www.music21.org/' : 'https://github.com/MrJanHorak/toneling',
+    tune,
+    groove: e.groove && BEATS[e.groove],
+    band: { bass, harmony, melody },
+    backing,
+    chords: e.chords,
+    genre: e.genre,
+    story: e.story,
+  }
+}
+
+/** Every tune the map can ask about. Checked by atlas.test.ts. */
+export const ATLAS: readonly AtlasTrack[] = ENTRIES.map(makeTrack)
+
+export const atlasScore = ({ tune, groove, bpm, band, backing, chords }: AtlasTrack): Score =>
+  arrange(tune, groove, bpm, band, { backing, chords })

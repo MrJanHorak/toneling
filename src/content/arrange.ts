@@ -3,7 +3,7 @@ import { mod } from '../game/theory'
 import type { KeyMode } from '../game/theory'
 import type { Band } from './band'
 
-/** A melody from scripts/import_tunes.py: one 8-bar strain, notes as [midi | null, ticks]. */
+/** A melody, from scripts/import_tunes.py or atlas.ts. Notes are [midi | null, ticks]. */
 export interface Tune {
   id: string
   title: string
@@ -31,8 +31,13 @@ export interface Groove {
   hits: (readonly [number, number, number])[]
 }
 
+/** How the chords are played. `none` leaves the melody alone, `drone` holds the home note and its fifth. */
+export type Backing = 'comp' | 'drone' | 'none'
+
 const TICKS = 192
-const BARS = 8
+
+export const barCount = ({ notes, beatsPerBar }: Pick<Tune, 'notes' | 'beatsPerBar'>) =>
+  Math.round(notes.reduce((sum, [, ticks]) => sum + ticks, 0) / TICKS / beatsPerBar)
 
 /** Diatonic triads by scale degree. Diminished ones are left out. */
 const CHORDS: Record<KeyMode, readonly { degree: number; pitches: readonly number[] }[]> = {
@@ -55,11 +60,11 @@ const CHORDS: Record<KeyMode, readonly { degree: number; pitches: readonly numbe
 type Chord = (typeof CHORDS)[KeyMode][number]
 
 /** Home chords get a head start, and the phrase must leave home before it returns. */
-function placeBonus(mode: KeyMode, degree: number, bar: number): number {
+function placeBonus(mode: KeyMode, degree: number, bar: number, bars: number): number {
   const dominant = degree === 5 || (mode === 'minor' && degree === 7)
-  if (bar === BARS - 1) return degree === 1 ? 100 : 0
+  if (bar === bars - 1) return degree === 1 ? 100 : 0
   if (bar === 0) return degree === 1 ? 2 : 0
-  if (bar === BARS - 2) return dominant ? 1.6 : 0
+  if (bar === bars - 2) return dominant ? 1.6 : 0
   if (bar === 3) return dominant ? 0.7 : 0
   return degree === 1 || degree === 4 || dominant ? 0.25 : 0
 }
@@ -67,7 +72,8 @@ function placeBonus(mode: KeyMode, degree: number, bar: number): number {
 /** Picks one chord per bar: the path that best fits the melody notes (Viterbi). */
 export function harmonize(tune: Tune): number[] {
   const chords = CHORDS[tune.mode]
-  const fit = Array.from({ length: BARS }, () => chords.map(() => 0))
+  const bars = barCount(tune)
+  const fit = Array.from({ length: bars }, () => chords.map(() => 0))
   let tick = 0
   for (const [midi, ticks] of tune.notes) {
     const beat = tick / TICKS
@@ -79,14 +85,14 @@ export function harmonize(tune: Tune): number[] {
     }
     tick += ticks
   }
-  let best = chords.map((c, i) => ({ score: fit[0]![i]! + placeBonus(tune.mode, c.degree, 0), path: [i] }))
-  for (let bar = 1; bar < BARS; bar++) {
+  let best = chords.map((c, i) => ({ score: fit[0]![i]! + placeBonus(tune.mode, c.degree, 0, bars), path: [i] }))
+  for (let bar = 1; bar < bars; bar++) {
     best = chords.map((c, i) => {
       const from = best
         .map((b, j) => ({ ...b, score: b.score - (i === j ? 0.6 : 0) }))
         .reduce((a, b) => (b.score > a.score ? b : a))
       return {
-        score: from.score + fit[bar]![i]! + placeBonus(tune.mode, c.degree, bar),
+        score: from.score + fit[bar]![i]! + placeBonus(tune.mode, c.degree, bar, bars),
         path: [...from.path, i],
       }
     })
@@ -129,35 +135,29 @@ function bassHits(groove: Groove, bar: number, beatsPerBar: number): number[] {
   return hits
 }
 
-/** Turns a tune and a drum loop into a four-stem score that loops seamlessly. */
-export function arrange(tune: Tune, groove: Groove, bpm: number, band: Band): Score {
+/** One chord per bar for the harmony player, and a bass line underneath. */
+function comp(tune: Tune, groove: Groove | null, band: Band, degrees: readonly number[]): ScoreEvent[] {
   const { beatsPerBar, keyTonic } = tune
-  const lengthBeats = BARS * beatsPerBar
   const events: ScoreEvent[] = []
-
-  // Some drummers were recorded far softer than others. Level the loops, keep the accents.
-  const loudest = Math.max(...groove.hits.map(([, , velocity]) => velocity))
-  for (let start = 0; start < lengthBeats; start += groove.beats) {
-    for (const [tick, note, velocity] of groove.hits) {
-      const beat = start + tick / TICKS
-      if (beat < lengthBeats) {
-        events.push({ beat, durationBeats: 0.1, voice: 'drums', midi: [note], velocity: (0.9 * velocity) / loudest })
-      }
-    }
-  }
-
-  const comping = groove.id === 'reggae' ? REGGAE : COMPING[groove.feel]
+  const feel = groove?.feel ?? (tune.meter === '6/8' ? 'compound' : beatsPerBar === 3 ? 'triple' : 'simple')
+  const pattern = groove?.id === 'reggae' ? REGGAE : COMPING[feel]
+  const patternBeats = feel === 'triple' ? 3 : 2
   let voicing: number[] | null = null
-  harmonize(tune).forEach((degree, bar) => {
+  degrees.forEach((degree, bar) => {
     const chord = CHORDS[tune.mode].find((c) => c.degree === degree)!
     const at = bar * beatsPerBar
     voicing = voice(chord, keyTonic, voicing)
-    const strums = SUSTAINED.has(band.harmony) ? ([[0, beatsPerBar, 0.5]] as const) : comping
-    for (const [beat, durationBeats, velocity] of strums) {
-      events.push({ beat: at + beat, durationBeats, voice: 'harmony', midi: voicing, velocity })
+    if (SUSTAINED.has(band.harmony)) {
+      events.push({ beat: at, durationBeats: beatsPerBar, voice: 'harmony', midi: voicing, velocity: 0.5 })
+    } else {
+      for (let start = 0; start < beatsPerBar; start += patternBeats) {
+        for (const [beat, durationBeats, velocity] of pattern) {
+          events.push({ beat: at + start + beat, durationBeats, voice: 'harmony', midi: voicing, velocity })
+        }
+      }
     }
     const root = 33 + mod(keyTonic + chord.pitches[0]! - 33, 12)
-    const hits = bassHits(groove, bar, beatsPerBar)
+    const hits = groove ? bassHits(groove, bar, beatsPerBar) : [0]
     hits.forEach((beat, i) => {
       // Root first, then the fifth: the bass alone already names the chord.
       const midi = i % 2 === 0 ? root : root + 7
@@ -165,6 +165,43 @@ export function arrange(tune: Tune, groove: Groove, bpm: number, band: Band): Sc
       events.push({ beat: at + beat, durationBeats, voice: 'bass', midi: [midi], velocity: i === 0 ? 0.8 : 0.65 })
     })
   })
+  return events
+}
+
+/** Turns a tune and a drum loop into a score that loops seamlessly. */
+export function arrange(
+  tune: Tune,
+  groove: Groove | null,
+  bpm: number,
+  band: Band,
+  /** `chords` are scale degrees, one per bar, for tunes whose harmony is known. */
+  { backing = 'comp', chords }: { backing?: Backing; chords?: readonly number[] } = {},
+): Score {
+  const { beatsPerBar, keyTonic } = tune
+  const lengthBeats = barCount(tune) * beatsPerBar
+  const events: ScoreEvent[] = []
+
+  if (groove) {
+    // Some drummers were recorded far softer than others. Level the loops, keep the accents.
+    const loudest = Math.max(...groove.hits.map(([, , velocity]) => velocity))
+    for (let start = 0; start < lengthBeats; start += groove.beats) {
+      for (const [tick, note, velocity] of groove.hits) {
+        const beat = start + tick / TICKS
+        if (beat < lengthBeats) {
+          events.push({ beat, durationBeats: 0.1, voice: 'drums', midi: [note], velocity: (0.9 * velocity) / loudest })
+        }
+      }
+    }
+  }
+
+  if (backing === 'comp') events.push(...comp(tune, groove, band, chords ?? harmonize(tune)))
+  if (backing === 'drone') {
+    const root = 33 + mod(keyTonic - 33, 12)
+    for (let beat = 0; beat < lengthBeats; beat += beatsPerBar) {
+      events.push({ beat, durationBeats: beatsPerBar, voice: 'bass', midi: [root], velocity: 0.6 })
+      events.push({ beat, durationBeats: beatsPerBar, voice: 'harmony', midi: [root + 12, root + 19], velocity: 0.45 })
+    }
+  }
 
   let tick = 0
   for (const [midi, ticks] of tune.notes) {

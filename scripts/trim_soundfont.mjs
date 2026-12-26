@@ -8,9 +8,10 @@ import { BasicSoundBank, SoundBankLoader } from 'spessasynth_core'
 const [input, output] = process.argv.slice(2)
 /** GM program → lowest and highest key played. Keep in step with src/content/band.ts. */
 const PROGRAMS = {
-  0: [43, 79], 4: [43, 79], 20: [43, 79], 24: [43, 79], 25: [43, 79], // harmony
+  0: [43, 79], 4: [43, 79], 20: [43, 79], 24: [43, 79], 25: [43, 90], // harmony (25 also leads)
   32: [26, 57], 33: [26, 57], 35: [26, 57], // bass
   21: [50, 90], 22: [50, 90], 71: [50, 90], 73: [50, 90], 105: [50, 90], 110: [50, 90], // melody
+  15: [50, 90], 52: [50, 90], 56: [50, 90], 107: [50, 90], 109: [50, 90], // melody, atlas only
 }
 const grooves = JSON.parse(readFileSync(new URL('../src/content/grooves.json', import.meta.url), 'utf8'))
 const drumKeys = new Set(grooves.flatMap((g) => g.hits.map(([, midi]) => midi)))

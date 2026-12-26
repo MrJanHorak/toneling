@@ -22,6 +22,13 @@ export const INSTRUMENTS = {
   flute: { stem: 'melody', program: 73, name: 'Flute' },
   banjo: { stem: 'melody', program: 105, name: 'Banjo' },
   fiddle: { stem: 'melody', program: 110, name: 'Fiddle' },
+  // The atlas only
+  dulcimer: { stem: 'melody', program: 15, name: 'Hammered dulcimer' },
+  guitar: { stem: 'melody', program: 25, name: 'Steel-string guitar' },
+  choir: { stem: 'melody', program: 52, name: 'Choir' },
+  trumpet: { stem: 'melody', program: 56, name: 'Trumpet' },
+  koto: { stem: 'melody', program: 107, name: 'Koto' },
+  bagpipe: { stem: 'melody', program: 109, name: 'Bagpipes' },
 } as const
 
 /** Kick, rim, snare, hi-hats, ride and ride bell: every note the drum loops use. */
@@ -29,7 +36,9 @@ export const DRUM_NOTES = [36, 37, 38, 42, 44, 46, 51, 53] as const
 
 export type Harmony = 'piano' | 'rhodes' | 'organ' | 'nylon' | 'steel'
 export type Bass = 'upright' | 'electric' | 'fretless'
-export type Melody = 'accordion' | 'harmonica' | 'clarinet' | 'flute' | 'banjo' | 'fiddle'
+export type Melody =
+  | 'accordion' | 'harmonica' | 'clarinet' | 'flute' | 'banjo' | 'fiddle'
+  | 'dulcimer' | 'guitar' | 'choir' | 'trumpet' | 'koto' | 'bagpipe'
 
 /** Who plays each pitched stem. Drums always use the standard kit. */
 export interface Band {
