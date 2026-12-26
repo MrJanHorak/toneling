@@ -1,6 +1,6 @@
 # Toneling
 
-A browser game that trains your ear for keys, rhythm, tempo and melody. No account, no backend: progress lives in `localStorage`. Toneling, a small notehead, guides you through.
+A browser game that trains your ear for keys, rhythm, tempo and melody, and for where a tune comes from. No account, no backend: progress lives in `localStorage`. Toneling, a small notehead, guides you through.
 
 ## Run it
 
@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-To try it on a phone in the same network, use `npm run dev -- --host` and open the printed network address. Stem Unmask is the exception: browsers only allow its audio engine on `localhost` or `https`, so test that one on a phone from a deployed build.
+To try it on a phone in the same network, use `npm run dev -- --host` and open the printed network address. Two modes need `localhost` or `https` for their instruments, so test them on a phone from a deployed build: Stem Unmask won't start without, and Tune Atlas falls back to simple synth sounds.
 
 | Command | Does |
 | --- | --- |
@@ -21,9 +21,9 @@ To try it on a phone in the same network, use `npm run dev -- --host` and open t
 
 - `src/game/`: pure rules with no DOM or audio. Theory, seeded prompt generators, scoring, hints.
 - `src/audio/`: `engine.ts` owns the only `AudioContext`. `types.ts` defines `AudioAdapter`, the only audio surface the rest of the app uses. `toneAdapter.ts` implements it on Tone.js's Transport. `bandPlayer.ts` plays the stems of a track through a SoundFont (spessasynth in an AudioWorklet), driven by that same Transport.
-- `src/content/`: the 60 tracks. `catalog.ts` is the set list and manifest, `arrange.ts` turns a melody and a drum loop into four stems, `tunes.json` and `grooves.json` are written by `scripts/`.
-- `src/state/`: versioned save data.
-- `src/rounds/`: the four playable rounds, shared by practice and the daily.
+- `src/content/`: `atlas.ts` holds the 21 tunes of the world map, written in a small subset of ABC notation (`abc.ts`). `world.json` holds the country shapes, keyed by ISO code. The other files are the 60 Stem Unmask tracks. `catalog.ts` is the set list and manifest, `arrange.ts` turns a melody and a drum loop into four stems, `tunes.json` and `grooves.json` are written by `scripts/`.
+- `src/state/`: versioned save data, including the last 14 finished dailies for the share cards.
+- `src/rounds/`: the five playable rounds, shared by practice and the daily.
 - `src/types/track.ts`: `TrackManifestItem`, the schema every track fills in.
 
 ## Rules worth keeping
@@ -41,10 +41,13 @@ To try it on a phone in the same network, use `npm run dev -- --host` and open t
 | --- | --- | --- |
 | Melodies | Tune books printed 1782 to 1903, transcriptions from the music21 corpus | Books are public domain. The transcription files carry no license statement of their own, so only pitches and rhythms were taken. |
 | Drum loops | [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) | CC BY 4.0, credited per track |
-| Instruments | FluidR3Mono GM, trimmed to 15 sounds | MIT, notice in `public/licenses/` |
+| Instruments | FluidR3Mono GM, trimmed to 20 sounds | MIT, notice in `public/licenses/` |
+| Atlas melodies | Traditional tunes and songs whose authors died before 1940, written down for this project. Exceptions: "Aloha ʻOe" (1884 edition, encoding CC0) and two Irish tunes from the books above | Public domain |
+| Atlas beats | Written in `atlas.ts` | Ours |
+| World map | [Natural Earth](https://www.naturalearthdata.com/) 1:110m through `world-atlas` | Public domain, package ISC, notices in `public/licenses/map.txt` |
 | Bass and harmony | Written by `arrange.ts` | Ours |
 
-`originCountryIso` and `regionLabel` say where the source book places a tune, which isn't always where it was born. Check them before scoring geography.
+`originCountryIso` and `regionLabel` say where the source book places a tune, which isn't always where it was born. That's why the world map never uses those 60 tracks and has its own list in `atlas.ts`, limited to tunes with a well-established home.
 
 Players see all of this on the credits page (`#/credits`).
 
@@ -65,3 +68,10 @@ node scripts/trim_soundfont.mjs FluidR3Mono_GM.sf3 src/assets/band.sf3
 ```
 
 `CORPUS_DIR` is `music21/corpus` from the music21 10.5.3 wheel. `import_tunes.py` keeps a tune only if its first strain is exactly eight full bars, stays in its key, ends on the tonic, and a key-finding algorithm agrees with the printed key. After changing instruments or drum loops, update `band.ts` and trim the SoundFont again.
+
+## The world map and the daily
+
+- A pin inside the right country scores 1,000. Otherwise the distance to that country's closest border goes through `scoreGeoDistance()`. Each further pin takes 10% off, and the best one counts.
+- The daily is seeded with the player's local date. `daily.ts` builds its five rounds: sequence, rhythm, key, rhythm, atlas. Changing the order of `ATLAS`, or adding to it, changes which tune a date gets.
+- To add an atlas tune, add an entry to `atlas.ts`. The first clue must not name the place, which a test checks. Every bar is checked for length.
+- `node scripts/build_map.mjs` rebuilds `world.json`. At this scale the source leaves out very small countries, such as Malta and Singapore.

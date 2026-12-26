@@ -59,7 +59,7 @@ function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
   const percent = (n: number) => `${Math.round(n * 100)}%`
   const summary = acc === null ? 'Not played yet' : `${percent(acc)} ${skill === 'unmask' ? 'of beats named' : 'accuracy'}`
   return (
-    <section style={accent(skill)} className="flex flex-col gap-4 rounded-2xl bg-panel p-5">
+    <section style={accent(skill)} className="flex flex-col gap-4 rounded-2xl bg-panel p-5 sm:last:odd:col-span-2">
       <div className="flex flex-col gap-2">
         <Meter value={acc} label={summary} />
         <p className="text-sm text-muted">
