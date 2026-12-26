@@ -54,3 +54,12 @@
     transform: translateY(-4px) rotate(2deg);
   }
 }
+
+@keyframes tap {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+  }
+}

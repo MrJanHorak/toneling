@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { engine } from './audio/engine'
 import { useEngineStatus } from './audio/usePlayer'
+import { CalibrationModal } from './components/CalibrationModal'
 import { SettingsBar } from './components/SettingsBar'
 import { Button } from './components/ui'
 import { Home } from './screens/Home'
@@ -9,6 +11,7 @@ import { useRoute } from './useRoute'
 export function App() {
   const status = useEngineStatus()
   const route = useRoute()
+  const [calibrating, setCalibrating] = useState(false)
 
   if (status !== 'ready' && status !== 'interrupted') return <PowerOn status={status} />
 
@@ -18,7 +21,7 @@ export function App() {
         <a href="#/" className="self-start font-tape text-3xl leading-none sm:pb-2">
           {route ? '← Toneling' : 'Toneling'}
         </a>
-        <SettingsBar onCalibrate={() => {}} />
+        <SettingsBar onCalibrate={() => setCalibrating(true)} />
       </header>
       {status === 'interrupted' && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-raised p-3 pl-4">
@@ -27,6 +30,7 @@ export function App() {
         </div>
       )}
       <Home />
+      {calibrating && <CalibrationModal onClose={() => setCalibrating(false)} />}
     </div>
   )
 }
