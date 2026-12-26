@@ -21,7 +21,7 @@ To try it on a phone in the same network, use `npm run dev -- --host` and open t
 
 - `src/game/`: pure rules with no DOM or audio. Theory, seeded prompt generators, scoring, hints.
 - `src/audio/`: `engine.ts` owns the only `AudioContext`. `types.ts` defines `AudioAdapter`, the only audio surface the rest of the app uses. `toneAdapter.ts` implements it on Tone.js's Transport. `bandPlayer.ts` plays the stems of a track through a SoundFont (spessasynth in an AudioWorklet), driven by that same Transport. `microphone.ts`, `clapProcessor.js` and `pitch.ts` listen to claps and singing.
-- `src/content/`: `atlas.ts` holds the 23 tunes of the world map, written in a small subset of ABC notation (`abc.ts`). `world.json` holds the country shapes, keyed by ISO code. The other files are the 60 Stem Unmask tracks. `catalog.ts` is the set list and manifest, `arrange.ts` turns a melody and a drum loop into four stems, `tunes.json` and `grooves.json` are written by `scripts/`.
+- `src/content/`: `atlas.ts` holds the 24 tunes of the world map, written in a small subset of ABC notation (`abc.ts`). `world.json` holds the country shapes, keyed by ISO code. The other files are the 60 Stem Unmask tracks. `catalog.ts` is the set list and manifest, `arrange.ts` turns a melody and a drum loop into four stems, `tunes.json` and `grooves.json` are written by `scripts/`.
 - `src/state/`: versioned save data, including the last 14 finished dailies for the share cards.
 - `src/rounds/`: the seven playable rounds, shared by practice, the daily, comebacks and assignments.
 - `src/types/track.ts`: `TrackManifestItem`, the schema every track fills in.
@@ -48,7 +48,7 @@ To try it on a phone in the same network, use `npm run dev -- --host` and open t
 | Melodies | Tune books printed 1782 to 1903, transcriptions from the music21 corpus | Books are public domain. The transcription files carry no license statement of their own, so only pitches and rhythms were taken. |
 | Drum loops | [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) | CC BY 4.0, credited per track |
 | Instruments | FluidR3Mono GM, trimmed to 20 sounds | MIT, notice in `public/licenses/` |
-| Atlas melodies | Traditional tunes and songs whose authors died before 1940, or first known before 1915, written down for this project. Eleven were checked note by note against scores on Wikipedia, which their credits name; the others still deserve a check. Exceptions: "Aloha ʻOe" (1884 edition, encoding CC0) and two Irish tunes from the books above | Public domain |
+| Atlas melodies | Traditional tunes and songs whose authors died before 1943, written down for this project. Twelve were checked note by note against scores on Wikipedia, which their credits name; the others still deserve a check. Exceptions: "Aloha ʻOe" (1884 edition, encoding CC0) and two Irish tunes from the books above | Public domain |
 | Atlas beats | Written in `atlas.ts` | Ours |
 | World map | [Natural Earth](https://www.naturalearthdata.com/) 1:110m through `world-atlas` | Public domain, package ISC, notices in `public/licenses/map.txt` |
 | Bass and harmony | Written by `arrange.ts` | Ours |

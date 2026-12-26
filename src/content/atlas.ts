@@ -63,7 +63,7 @@ interface Entry {
   /** Shown once the round is over. */
   story: string
   credit?: string
-  /** English Wikipedia article whose score the notes were compared with, note by note. */
+  /** Wikipedia article whose score the notes were compared with, note by note. English unless it starts with a language. */
   checked?: string
 }
 
@@ -147,6 +147,15 @@ const ENTRIES: readonly Entry[] = [
     genre: 'A love song about picking a flower, on a scale of only five notes.',
     story: 'The flower is jasmine. The song goes back to the 18th century, and Puccini used it in “Turandot”.',
     checked: 'Mo Li Hua',
+  },
+  {
+    id: 'el-condor-pasa', title: 'El cóndor pasa', iso: 'PE', region: 'Peru', at: [-13.52, -71.97],
+    tradition: 'Daniel Alomía Robles (1871–1942)', meter: '4/4', beats: 4, tonic: 9, mode: 'minor', fifths: 0, unitsPerBeat: 2,
+    abc: "A^GABcBcd|e6gg|e6ag|e4zedc|A6c2|A6e2|a3^ga^ga^g|a6c'a|g4zgag|e6c2|a3^ga^ga^g|a6c'a|g4zgag|e4zedc|A6c2|A6E2",
+    bpm: 84, groove: null, band: ['upright', 'nylon', 'flute'],
+    genre: 'A slow theme from a stage play about miners, written for the theatre in 1913.',
+    story: 'The condor is the giant vulture of the Andes. The composer collected folk music in those mountains, and you can hear it here.',
+    checked: 'fr:El cóndor pasa',
   },
   {
     id: 'marcha-soldado', title: 'Marcha soldado', iso: 'BR', region: 'Brazil', at: [-14.2, -51.9],
@@ -280,6 +289,12 @@ export interface AtlasTrack extends TrackManifestItem {
 const SCALES: Record<KeyMode, readonly number[]> = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10] }
 const printed = new Map((tuneData as unknown as Tune[]).map((t) => [t.id, t]))
 
+/** Article title and address from an entry's `checked` field. */
+function article(checked: string) {
+  const [, lang = 'en', title = checked] = /^([a-z]{2}):(.+)$/.exec(checked) ?? []
+  return { title, url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replaceAll(' ', '_'))}` }
+}
+
 function makeTrack(e: Entry): AtlasTrack {
   const source = e.abc ? undefined : printed.get(e.id)
   if (!e.abc && !source) throw new Error(`Atlas entry "${e.id}" has no melody`)
@@ -319,11 +334,11 @@ function makeTrack(e: Entry): AtlasTrack {
     attribution: source
       ? `Melody: ${source.book} (${source.year}), public domain${source.transcriber && `, transcribed by ${source.transcriber}`}, via the music21 corpus.`
       : e.credit ?? (e.checked
-        ? `Public domain melody, written down for Toneling and checked against the score in Wikipedia’s article “${e.checked}”.`
+        ? `Public domain melody, written down for Toneling and checked against the score in Wikipedia’s article “${article(e.checked).title}”.`
         : 'Public domain melody, written down for Toneling.'),
     sourceUrl:
       source || e.credit ? 'https://www.music21.org/'
-      : e.checked ? `https://en.wikipedia.org/wiki/${encodeURIComponent(e.checked.replaceAll(' ', '_'))}`
+      : e.checked ? article(e.checked).url
       : 'https://github.com/MrJanHorak/toneling',
     tune,
     groove: e.groove && BEATS[e.groove],
