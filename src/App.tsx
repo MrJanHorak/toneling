@@ -6,12 +6,16 @@ import { SettingsBar } from './components/SettingsBar'
 import { Button } from './components/ui'
 import { Home } from './screens/Home'
 import { PowerOn } from './screens/PowerOn'
+import { Practice } from './screens/Practice'
+import { SKILL_IDS } from './screens/skills'
 import { useRoute } from './useRoute'
 
 export function App() {
   const status = useEngineStatus()
   const route = useRoute()
   const [calibrating, setCalibrating] = useState(false)
+
+  const skill = SKILL_IDS.find((id) => id === route)
 
   if (status !== 'ready' && status !== 'interrupted') return <PowerOn status={status} />
 
@@ -29,7 +33,7 @@ export function App() {
           <Button variant="primary" onClick={() => void engine.unlock()}>Resume sound</Button>
         </div>
       )}
-      <Home />
+      {skill ? <Practice key={skill} skill={skill} /> : <Home />}
       {calibrating && <CalibrationModal onClose={() => setCalibrating(false)} />}
     </div>
   )
