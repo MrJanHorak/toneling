@@ -26,7 +26,12 @@ export function App() {
         <a href="#/" className="self-start font-tape text-3xl leading-none sm:pb-2">
           {route ? '← Toneling' : 'Toneling'}
         </a>
-        <SettingsBar onCalibrate={() => setCalibrating(true)} />
+        <SettingsBar
+          onCalibrate={() => {
+            engine.stop()
+            setCalibrating(true)
+          }}
+        />
       </header>
       {status === 'interrupted' && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-raised p-3 pl-4">
