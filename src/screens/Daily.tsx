@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ScoreBar } from '../components/ScoreBar'
+import { PastResults, ShareCard } from '../components/ShareCard'
 import { Toneling } from '../components/Toneling'
 import { Button, Tape, accent, formatPoints } from '../components/ui'
 import { DAILY_ROUNDS, dailyPrompts, localDay } from '../game/daily'
@@ -8,6 +9,7 @@ import type { RoundResult } from '../game/result'
 import { MAX_ROUND } from '../game/scoring'
 import { Round } from '../rounds/Round'
 import { activeStreak, dailyTotals, withDailyRound, withRound } from '../state/save'
+import type { DailyResult } from '../state/save'
 import { updateSave, useSave } from '../state/store'
 import { SKILLS } from './skills'
 
@@ -39,39 +41,18 @@ function Progress({ prompts, totals, current }: {
   )
 }
 
-function Summary({ prompts, totals, streak }: {
-  prompts: readonly Prompt[]
-  totals: readonly number[]
-  streak: number
-}) {
-  const sum = totals.reduce((a, b) => a + b, 0)
+function Summary({ result, earlier }: { result: DailyResult; earlier: readonly DailyResult[] }) {
   return (
-    <section className="flex flex-col items-center gap-6 rounded-2xl bg-panel p-6 sm:p-10">
-      <Toneling mood="happy" className="w-36" />
-      <div className="text-center">
-        <p className="text-5xl font-bold">{formatPoints(sum)}</p>
-        <p className="text-muted">of {formatPoints(DAILY_ROUNDS * MAX_ROUND)} points</p>
-        <p className="mt-3 text-lg font-semibold">
-          {streak === 1 ? 'Day one of a new streak.' : `${streak} days in a row!`}
-        </p>
-      </div>
-      <ol className="flex w-full max-w-md flex-col gap-3">
-        {prompts.map((p, i) => (
-          <li key={p.id} style={accent(p.skill)} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
-            <span className="font-medium">{SKILLS[p.skill].name}</span>
-            <span className="font-semibold">{formatPoints(totals[i] ?? 0)}</span>
-            <span className="col-span-2 h-2 overflow-hidden rounded-[3px] bg-raised">
-              <span className="block h-full bg-(--accent)" style={{ width: `${((totals[i] ?? 0) / MAX_ROUND) * 100}%` }} />
-            </span>
-          </li>
-        ))}
-      </ol>
+    <section className="flex flex-col items-center gap-6 rounded-2xl bg-panel p-5 sm:p-10">
+      <Toneling mood="happy" className="w-28" />
+      <ShareCard result={result} />
       <p className="text-center text-pretty text-cream/90">
         New rounds arrive tomorrow. Until then, practice any mode as much as you like.
       </p>
-      <a href="#/" className="inline-flex min-h-11 items-center rounded-lg bg-key px-6 font-semibold text-ink hover:brightness-110">
+      <a href="#/" className="inline-flex min-h-11 items-center rounded-lg bg-raised px-6 font-semibold ring-1 ring-line ring-inset hover:bg-line">
         Choose a mode
       </a>
+      <PastResults results={earlier.slice(0, 7)} />
     </section>
   )
 }
@@ -109,7 +90,11 @@ export function Daily() {
           }}
         />
       ) : (
-        <Summary prompts={prompts} totals={totals} streak={activeStreak(save, day)} />
+        <Summary
+          // Days finished before results were kept have no card yet, so build it.
+          result={save.history.find((r) => r.day === day) ?? { day, totals: [...totals], streak: Math.max(1, activeStreak(save, day)) }}
+          earlier={save.history.filter((r) => r.day !== day)}
+        />
       )}
       {prompt && result && (
         <ScoreBar result={result}>
