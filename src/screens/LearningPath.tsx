@@ -21,6 +21,7 @@ function LessonRound({ lesson }: { lesson: Lesson }) {
   const prompt = makePrompt(lesson.skill, { ...save.settings, ...lesson.levels }, seed)
   const points = result?.scores.find((score) => score.skill === SKILLS[lesson.skill].score)?.points ?? 0
   const count = save.path[lesson.id] ?? 0
+  const next = recommendedLesson(save.path)
 
   return (
     <main style={accent(lesson.skill)} className="flex flex-col gap-5">
@@ -33,7 +34,8 @@ function LessonRound({ lesson }: { lesson: Lesson }) {
       </div>
       <section className="rounded-2xl bg-panel p-5 text-pretty">
         <p>{lesson.aim}</p>
-        <p className="mt-2 text-sm text-muted">{lesson.tip} Score at least {LESSON_PASS} out of 1,000 twice to complete this lesson.</p>
+        <p className="mt-2 text-sm text-cream/90">{lesson.learn}</p>
+        <p className="mt-2 text-sm text-muted">{lesson.tip} Score at least {LESSON_PASS} out of 1,000 twice to complete this lesson. The two rounds do not need to be consecutive.</p>
       </section>
       <Round key={seed} prompt={prompt} tempo={false} onScored={(r) => {
         if (credited.current) return
@@ -43,8 +45,9 @@ function LessonRound({ lesson }: { lesson: Lesson }) {
         setResult(r)
       }} />
       {result && (
-        <ScoreBar result={result}>
-          <p className="text-sm">{points >= LESSON_PASS ? 'That round counts toward your lesson.' : 'Try another round when you are ready.'}</p>
+        <ScoreBar result={result} skillScore={SKILLS[lesson.skill].score}>
+          <p className="w-full text-sm" role="status">{count >= LESSON_GOAL ? 'Lesson complete!' : points >= LESSON_PASS ? `That round counts. ${LESSON_GOAL - count} more to complete the lesson.` : 'Try another round when you are ready.'}</p>
+          {count >= LESSON_GOAL && next && <a href={`#/path/${next.id}`} className={linkStyle}>Next: {next.title}</a>}
           <Button variant="primary" onClick={() => {
             credited.current = false
             setResult(null)

@@ -10,13 +10,16 @@ const NAMES: Record<ScoredSkill, string> = {
 }
 
 /** Appears once a round is scored, with the way onward. */
-export function ScoreBar({ result, comeback, children }: {
+export function ScoreBar({ result, comeback, skillScore, children }: {
   result: RoundResult
   /** The weak spot this round brought back. Only told now, since it can be the answer. */
   comeback?: string
+  /** Display a single skill on its own 1,000-point scale, such as in a lesson. */
+  skillScore?: ScoredSkill
   children: ReactNode
 }) {
   const again = result.tested.some((t) => t.id === comeback && t.missed)
+  const points = skillScore ? result.scores.find((score) => score.skill === skillScore)?.points : undefined
   const bar = useRef<HTMLElement>(null)
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -30,10 +33,10 @@ export function ScoreBar({ result, comeback, children }: {
     >
       <div>
         <p className="text-2xl font-bold">
-          {formatPoints(result.total)}
-          <span className="text-base font-medium text-muted"> / {formatPoints(MAX_ROUND)}</span>
+          {formatPoints(points ?? result.total)}
+          <span className="text-base font-medium text-muted"> / {formatPoints(points === undefined ? MAX_ROUND : 1000)}</span>
         </p>
-        {result.scores.length > 1 && (
+        {result.scores.length > 1 && points === undefined && (
           <p className="text-sm text-muted">
             {result.scores.map(({ skill, points }) => `${NAMES[skill]} ${points}`).join(', ')} (of 1,000 each)
           </p>
