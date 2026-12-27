@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/private/progress {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && validProgress() && request.resource.data.revision == 1;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && validProgress() && request.resource.data.revision == resource.data.revision + 1;
+      function validProgress() {
+        return request.resource.data.keys().hasOnly(['revision', 'save'])
+          && request.resource.data.keys().hasAll(['revision', 'save'])
+          && request.resource.data.revision is int
+          && request.resource.data.save is string
+          && request.resource.data.save.size() < 500000;
+      }
+    }
+  }
+}

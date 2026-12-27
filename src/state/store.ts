@@ -13,19 +13,55 @@ function read(): string | null {
 }
 
 let data: SaveData = parseSave(read())
+let accountActive = false
+const accountChanges = new Set<(save: SaveData) => void>()
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((l) => l())
 
 export const getSave = () => data
 
 export function updateSave(change: (data: SaveData) => SaveData) {
+  const before = data
   data = change(data)
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-  } catch {
-    // Still playable: progress just lasts for this visit.
+  if (accountActive) {
+    // Calibration is specific to this browser's audio hardware, not a cloud account.
+    if (data.latencyMs !== before.latencyMs || data.clapLatencyMs !== before.clapLatencyMs) {
+      try {
+        const guest = parseSave(read())
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...guest, latencyMs: data.latencyMs, clapLatencyMs: data.clapLatencyMs }))
+      } catch {
+        // Calibration remains available until this tab closes.
+      }
+    }
+    accountChanges.forEach((listener) => listener(data))
+  } else {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    } catch {
+      // Still playable: progress just lasts for this visit.
+    }
   }
   notify()
+}
+
+/** Account data stays in memory, separate from the browser's guest save. */
+export function useAccountData(save: SaveData) {
+  accountActive = true
+  data = save
+  notify()
+}
+
+export function useGuestData() {
+  accountActive = false
+  data = parseSave(read())
+  notify()
+}
+
+export const readGuestData = () => accountActive ? parseSave(read()) : data
+
+export function onAccountChange(listener: (save: SaveData) => void) {
+  accountChanges.add(listener)
+  return () => { accountChanges.delete(listener) }
 }
 
 export const updateSettings = (patch: Partial<Settings>) =>
@@ -34,7 +70,7 @@ export const updateSettings = (patch: Partial<Settings>) =>
 // Keep a second open tab from overwriting this one's progress with stale data.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
-    if (e.key !== STORAGE_KEY) return
+    if (e.key !== STORAGE_KEY || accountActive) return
     data = parseSave(e.newValue)
     notify()
   })

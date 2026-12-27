@@ -5,6 +5,7 @@ import { CalibrationModal } from './components/CalibrationModal'
 import { SettingsBar } from './components/SettingsBar'
 import { Button } from './components/ui'
 import { Assigned } from './screens/Assigned'
+import { Account, AccountBarrier, AccountStatus } from './screens/Account'
 import { Comebacks } from './screens/Comebacks'
 import { Credits } from './screens/Credits'
 import { Daily } from './screens/Daily'
@@ -17,6 +18,10 @@ import { SKILL_IDS } from './screens/skills'
 import { useRoute } from './useRoute'
 
 export function App() {
+  return <AccountBarrier><Game /></AccountBarrier>
+}
+
+function Game() {
   const status = useEngineStatus()
   const route = useRoute()
   const [calibrating, setCalibrating] = useState(false)
@@ -31,6 +36,7 @@ export function App() {
         <a href="#/" className="self-start font-tape text-3xl leading-none sm:pb-2">
           {route ? '← Toneling' : 'Toneling'}
         </a>
+        <AccountStatus />
         <SettingsBar
           onCalibrate={() => {
             engine.stop()
@@ -45,6 +51,7 @@ export function App() {
         </div>
       )}
       {route === 'daily' ? <Daily />
+        : route === 'account' ? <Account />
         : route === 'path' || route.startsWith('path/') ? <LearningPath lessonId={route.startsWith('path/') ? route.slice(5) : undefined} />
         : route === 'credits' ? <Credits />
         : route === 'comebacks' ? <Comebacks />
