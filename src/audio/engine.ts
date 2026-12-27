@@ -37,6 +37,7 @@ export class AudioEngine {
   private mic: Microphone | null = null
   private micStatus: MicStatus = 'off'
   private micHolders = 0
+  private micRequest = 0
 
   constructor(private readonly createAdapter: AdapterFactory) {}
 
@@ -143,16 +144,20 @@ export class AudioEngine {
   async openMic(): Promise<void> {
     const { context } = this
     if (!context || this.micStatus === 'on' || this.micStatus === 'asking') return
+    const request = ++this.micRequest
     this.setMicStatus('asking')
     try {
       setAudioSession('play-and-record')
       const { openMicrophone } = await import('./microphone')
-      const mic = await openMicrophone(context, () => this.closeMic())
+      const mic = await openMicrophone(context, () => {
+        if (request === this.micRequest) this.closeMic()
+      })
       // Switched off, or left the round, while the browser was asking.
-      if (this.getMicStatus() !== 'asking') return mic.close()
+      if (request !== this.micRequest || this.getMicStatus() !== 'asking') return mic.close()
       this.mic = mic
       this.setMicStatus('on')
     } catch (error) {
+      if (request !== this.micRequest) return
       setAudioSession('playback')
       const refused = error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError')
       if (!refused) console.error('Microphone could not start', error)
@@ -161,6 +166,7 @@ export class AudioEngine {
   }
 
   closeMic() {
+    this.micRequest++
     if (this.micStatus === 'off') return
     this.mic?.close()
     this.mic = null
