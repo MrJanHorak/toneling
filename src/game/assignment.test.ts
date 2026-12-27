@@ -67,8 +67,8 @@ describe('assignment links', () => {
     expect(parseSave('{"assignments":[{"code":"nope","totals":[1]},{"code":7},null]}').assignments).toEqual([])
   })
 
-  it('writes a result a teacher can read', () => {
+  it('formats a shared challenge result', () => {
     const text = assignmentText({ title: 'Week 3', name: ' Ada ', totals: [5000, 2500], skills: ['key', 'rhythm'] })
-    expect(text).toBe('Toneling assignment: Week 3\nAda\n7,500 / 10,000\n🎹 🟩🟩🟩🟩🟩 5,000\n🥁 🟩🟩🟩⬛⬛ 2,500')
+    expect(text).toBe('Toneling challenge: Week 3\nAda\n7,500 / 10,000\n🎹 🟩🟩🟩🟩🟩 5,000\n🥁 🟩🟩🟩⬛⬛ 2,500')
   })
 })

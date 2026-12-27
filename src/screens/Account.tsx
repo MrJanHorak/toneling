@@ -34,12 +34,13 @@ export function AccountBarrier({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-export function AccountStatus() {
+export function AccountStatus({ current }: { current: boolean }) {
   const account = useAccount()
   if (account.phase === 'disabled') return null
   return (
-    <a href="#/account" className="inline-flex min-h-11 items-center self-start rounded-lg bg-panel px-4 text-sm font-semibold ring-1 ring-line ring-inset hover:bg-raised">
-      {account.user ? `Account · ${account.sync === 'saved' ? 'Saved' : account.sync === 'saving' ? 'Saving…' : 'Action needed'}` : 'Sign in'}
+    <a href="#/account" aria-current={current ? 'page' : undefined} className="inline-flex min-h-11 items-center gap-2 hover:brightness-110">
+      <Tape className="text-xl">{account.user ? 'Account' : 'Sign in'}</Tape>
+      {account.user && <span className="text-xs text-muted">{account.sync === 'saved' ? 'Saved' : account.sync === 'saving' ? 'Saving…' : 'Action needed'}</span>}
     </a>
   )
 }
@@ -98,7 +99,7 @@ export function Account() {
         if (window.confirm('Discard the unsaved progress in this tab and sign out? Download a copy first if you want to keep it.')) void act(discardUnsyncedAndSignOut)
       }}>Discard unsaved progress and sign out</Button>}
       <AccountProgress />
-      <a href="#/teach" className="inline-flex min-h-11 items-center self-start font-semibold underline decoration-line underline-offset-4 hover:decoration-cream">Create or open a teacher challenge</a>
+      <a href="#/challenge" className="inline-flex min-h-11 items-center self-start font-semibold underline decoration-line underline-offset-4 hover:decoration-cream">Create or open a challenge</a>
       <Button className="self-start" disabled={account.sync !== 'saved' || busy} onClick={() => void act(leaveAccount)}>Sign out</Button>
       <p className="text-sm text-muted">On a shared computer, sign out when you finish playing.</p>
       {message && <p role="alert">{message}</p>}

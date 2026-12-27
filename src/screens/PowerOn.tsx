@@ -6,7 +6,7 @@ import { Button, Tape } from '../components/ui'
 /** Browsers only allow sound after a tap, so the game starts with one. */
 export function PowerOn({ status }: { status: EngineStatus }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-6 px-6 text-center">
+    <main className="mx-auto flex w-full max-w-md grow flex-col items-center justify-center gap-6 px-4 py-8 text-center sm:px-6">
       <Toneling mood={status === 'loading' ? 'ready' : 'asleep'} className="w-44" />
       <Tape as="h1" className="text-5xl">Toneling</Tape>
       <p className="text-lg text-pretty text-cream/90">

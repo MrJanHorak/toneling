@@ -45,15 +45,15 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
 
   return (
     <main className="flex flex-col gap-5">
-      <Tape as="h1" className="self-start text-3xl">Make an assignment</Tape>
+      <Tape as="h1" className="self-start text-3xl">Create a challenge</Tape>
       <p className="max-w-prose text-pretty">
-        Choose the rounds and send the link to your class. Everyone gets the same questions and students can play as guests.
+        Pick the rounds and share the link with friends or a class. Everyone gets the same questions and can play as a guest.
       </p>
 
       <label className="flex max-w-xl flex-col gap-1 text-sm text-muted">
         Title
         <input
-          ref={titleInput} className={field} value={title} maxLength={MAX_TITLE} placeholder="Week 3: thirds and eighth notes"
+          ref={titleInput} className={field} value={title} maxLength={MAX_TITLE} placeholder="Melody and rhythm mix"
           onChange={(e) => setTitle(e.target.value)}
         />
       </label>
@@ -126,8 +126,7 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
           </p>
         )}
         <p className="max-w-prose text-sm text-pretty text-muted">
-          At the end, students send you their result as a short text. Scores are counted on their own device and
-          could be edited, so read them as practice notes, not as an exam.
+          Players can share their score as a short message when they finish. Scores are calculated on each player’s device.
         </p>
       </section>
       {uid ? <ChallengeLibrary uid={uid} code={code} linkFor={linkFor} onLoad={loadCopy} />

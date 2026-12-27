@@ -15,13 +15,13 @@ const squareLines = (totals: readonly number[], skills: readonly Skill[]) =>
     return `${ICONS[skills[i]!]} ${'🟩'.repeat(lit)}${'⬛'.repeat(STEPS - lit)}`
   })
 
-/** What a student hands in: who, what and how it went, round by round. */
+/** A shared challenge result with the score for each round. */
 export function assignmentText(
   { title, name, totals, skills }: { title: string; name: string; totals: readonly number[]; skills: readonly Skill[] },
 ): string {
   const points = (n: number) => n.toLocaleString('en-US')
   return [
-    `Toneling assignment${title && `: ${title}`}`,
+    `Toneling challenge${title && `: ${title}`}`,
     ...(name.trim() ? [name.trim()] : []),
     `${points(totals.reduce((a, b) => a + b, 0))} / ${points(totals.length * MAX_ROUND)}`,
     ...squareLines(totals, skills).map((line, i) => `${line} ${points(totals[i]!)}`),

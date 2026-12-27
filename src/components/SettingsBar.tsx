@@ -39,7 +39,7 @@ function Select<T extends string>({ label, value, options, onChange }: {
 export function SettingsBar({ onCalibrate }: { onCalibrate: () => void }) {
   const { settings, latencyMs } = useSave()
   return (
-    <div className="grid grid-cols-3 gap-2 sm:flex sm:gap-3">
+    <div role="group" aria-label="Practice settings" className="grid grid-cols-2 gap-2.5 rounded-xl bg-panel px-3 py-2 min-[480px]:grid-cols-[1fr_1.15fr_auto] lg:shrink-0">
       <Select
         label="Rhythm syllables"
         value={settings.syllables}

@@ -3,7 +3,7 @@ import { engine } from './audio/engine'
 import { useEngineStatus } from './audio/usePlayer'
 import { CalibrationModal } from './components/CalibrationModal'
 import { SettingsBar } from './components/SettingsBar'
-import { Button } from './components/ui'
+import { Button, Tape } from './components/ui'
 import { Assigned } from './screens/Assigned'
 import { Account, AccountBarrier, AccountStatus } from './screens/Account'
 import { Comebacks } from './screens/Comebacks'
@@ -27,22 +27,23 @@ function Game() {
   const [calibrating, setCalibrating] = useState(false)
 
   const skill = SKILL_IDS.find((id) => id === route)
-
-  if (status !== 'ready' && status !== 'interrupted' && route !== 'account' && route !== 'teach') return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 pt-4 sm:px-6">
-      <AccountStatus />
-      <PowerOn status={status} />
-    </div>
-  )
+  const challengeBuilder = route === 'challenge' || route === 'teach'
+  const soundReady = status === 'ready' || status === 'interrupted'
+  const showPowerOn = !soundReady && route !== 'account' && !challengeBuilder
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-5 px-4 pt-4 pb-10 sm:px-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <a href="#/" className="self-start font-tape text-3xl leading-none sm:pb-2">
-          {route ? '← Toneling' : 'Toneling'}
-        </a>
-        <AccountStatus />
-        {(status === 'ready' || status === 'interrupted') && <SettingsBar
+    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-5 px-4 pt-4 pb-10 sm:px-6">
+      <header className="flex flex-col gap-3 border-b border-line pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <a href="#/" aria-current={!route ? 'page' : undefined} className="inline-flex min-h-11 items-center hover:brightness-110">
+            <Tape className="text-3xl">Toneling</Tape>
+          </a>
+          <a href="#/challenge" aria-current={challengeBuilder ? 'page' : undefined} className="inline-flex min-h-11 items-center hover:brightness-110">
+            <Tape className="text-xl">Create a challenge</Tape>
+          </a>
+          <AccountStatus current={route === 'account'} />
+        </nav>
+        {soundReady && <SettingsBar
           onCalibrate={() => {
             engine.stop()
             setCalibrating(true)
@@ -55,20 +56,18 @@ function Game() {
           <Button variant="primary" onClick={() => void engine.unlock()}>Resume sound</Button>
         </div>
       )}
-      {route === 'daily' ? <Daily />
+      {showPowerOn ? <PowerOn status={status} />
+        : route === 'daily' ? <Daily />
         : route === 'account' ? <Account />
         : route === 'path' || route.startsWith('path/') ? <LearningPath lessonId={route.startsWith('path/') ? route.slice(5) : undefined} />
         : route === 'credits' ? <Credits />
         : route === 'comebacks' ? <Comebacks />
-        : route === 'teach' ? <Teach />
+        : challengeBuilder ? <Teach />
         : route.startsWith('a/') ? <Assigned key={route} code={route.slice(2)} />
         : skill ? <Practice key={skill} skill={skill} />
         : <Home />}
-      {!route && (
+      {!route && !showPowerOn && (
         <footer className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
-          <a href="#/teach" className="underline decoration-line underline-offset-4 hover:decoration-cream">
-            For teachers: make an assignment
-          </a>
           <a href="#/credits" className="underline decoration-line underline-offset-4 hover:decoration-cream">
             Music and software credits
           </a>
