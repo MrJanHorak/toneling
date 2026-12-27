@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { createUserWithEmailAndPassword, GoogleAuthProvider, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth'
 import { chooseStartingProgress, discardUnsyncedAndReload, discardUnsyncedAndSignOut, downloadUnsynced, leaveAccount, retryLoad, retrySync, useAccount } from '../account/account'
 import { auth, sessionReady } from '../account/firebase'
-import { Button, Tape } from '../components/ui'
+import { Toneling } from '../components/Toneling'
+import { Button, Segmented, Tape } from '../components/ui'
 import { field } from './Assigned'
 
 export function AccountBarrier({ children }: { children: React.ReactNode }) {
@@ -36,14 +37,27 @@ export function AccountStatus() {
   const account = useAccount()
   if (account.phase === 'disabled') return null
   return (
-    <a href="#/account" className="self-start text-sm underline underline-offset-4">
+    <a href="#/account" className="inline-flex min-h-11 items-center self-start rounded-lg bg-panel px-4 text-sm font-semibold ring-1 ring-line ring-inset hover:bg-raised">
       {account.user ? `Account · ${account.sync === 'saved' ? 'Saved' : account.sync === 'saving' ? 'Saving…' : 'Action needed'}` : 'Sign in'}
     </a>
   )
 }
 
+function AccountPanel({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <main className="mx-auto flex w-full max-w-lg flex-col gap-5 rounded-2xl bg-panel p-5 ring-1 ring-line ring-inset sm:p-8">
+      <div className="flex items-center gap-4">
+        <Toneling mood="ready" className="w-16 shrink-0 sm:w-20" />
+        <Tape as="h1" className="text-3xl sm:text-4xl">{title}</Tape>
+      </div>
+      {children}
+    </main>
+  )
+}
+
 export function Account() {
   const account = useAccount()
+  const [mode, setMode] = useState<'sign-in' | 'create'>('sign-in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -67,12 +81,13 @@ export function Account() {
   if (!auth || account.phase === 'disabled') return <main className="p-5">Accounts are not configured yet. Guest practice is available.</main>
   const authClient = auth
   if (account.user) return (
-    <main className="flex max-w-lg flex-col gap-4">
-      <Tape as="h1" className="self-start text-3xl">Your account</Tape>
-      <p>Signed in as {account.user.email ?? 'your Google account'}.</p>
-      <p role="status">{account.sync === 'saved' ? 'Progress saved to your account.' : account.sync === 'saving' ? 'Saving progress…'
+    <AccountPanel title="Your account">
+      <div className="flex flex-col gap-2 rounded-xl bg-desk p-4">
+        <p className="wrap-break-word">Signed in as <strong>{account.user.email ?? 'your Google account'}</strong>.</p>
+        <p role="status" className="text-sm text-muted">{account.sync === 'saved' ? 'Progress saved to your account.' : account.sync === 'saving' ? 'Saving progress…'
         : account.sync === 'conflict' ? 'Progress changed on another device. Your recent changes are still in this tab; do not close it. Contact the app owner before continuing.'
         : 'Progress has not synced. Keep this tab open, check your connection, and retry.'}</p>
+      </div>
       {account.sync === 'error' && <Button onClick={retrySync}>Retry sync</Button>}
       {(account.sync === 'error' || account.sync === 'conflict') && <Button onClick={downloadUnsynced}>Download unsaved progress</Button>}
       {account.sync === 'conflict' && <Button onClick={() => {
@@ -81,26 +96,44 @@ export function Account() {
       {(account.sync === 'error' || account.sync === 'conflict') && <Button onClick={() => {
         if (window.confirm('Discard the unsaved progress in this tab and sign out? Download a copy first if you want to keep it.')) void act(discardUnsyncedAndSignOut)
       }}>Discard unsaved progress and sign out</Button>}
-      <Button disabled={account.sync !== 'saved' || busy} onClick={() => void act(leaveAccount)}>Sign out</Button>
-      <p className="text-sm text-muted">For shared computers, sign out when finished. Closing this tab also ends your sign-in session.</p>
-      <a href="#/" className="underline underline-offset-4">Back to Toneling</a>
+      <a href="#/teach" className="inline-flex min-h-11 items-center self-start font-semibold underline decoration-line underline-offset-4 hover:decoration-cream">Create or open a teacher challenge</a>
+      <Button className="self-start" disabled={account.sync !== 'saved' || busy} onClick={() => void act(leaveAccount)}>Sign out</Button>
+      <p className="text-sm text-muted">On a shared computer, sign out when you finish playing.</p>
       {message && <p role="alert">{message}</p>}
-    </main>
+    </AccountPanel>
   )
+  const creating = mode === 'create'
+  const cleanEmail = email.trim()
   return (
-    <main className="flex max-w-lg flex-col gap-4">
-      <Tape as="h1" className="self-start text-3xl">Your account</Tape>
-      <p>Sign in to save progress across devices, or keep playing as a guest. Sign-in lasts for this tab session.</p>
-      <label className="flex flex-col gap-1">Email<input className={field} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-      <label className="flex flex-col gap-1">Password<input className={field} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-      <div className="flex flex-wrap gap-3">
-        <Button variant="primary" disabled={busy || !email || !password} onClick={() => void act(() => signInWithEmailAndPassword(authClient, email, password))}>Sign in</Button>
-        <Button disabled={busy || !email || !password} onClick={() => void act(() => createUserWithEmailAndPassword(authClient, email, password))}>Create account</Button>
+    <AccountPanel title="Your account">
+      <p className="text-pretty text-cream/90">Save your progress and challenges across devices.</p>
+      <fieldset disabled={busy}>
+        <Segmented label="Account action" value={mode} options={[
+          { value: 'sign-in', label: 'Sign in' }, { value: 'create', label: 'Create account' },
+        ]} onChange={(next) => { setMode(next); setPassword(''); setMessage('') }} />
+      </fieldset>
+      <form className="flex flex-col gap-4" onSubmit={(event) => {
+        event.preventDefault()
+        if (busy || !cleanEmail || !password) return
+        void act(() => creating ? createUserWithEmailAndPassword(authClient, cleanEmail, password)
+          : signInWithEmailAndPassword(authClient, cleanEmail, password))
+      }}>
+        <label className="flex flex-col gap-1.5 text-sm text-muted">
+          Email
+          <input className={field} name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm text-muted">
+          Password
+          <input className={field} name="password" type="password" autoComplete={creating ? 'new-password' : 'current-password'} required value={password} onChange={(e) => setPassword(e.target.value)} />
+        </label>
+        <Button variant="primary" type="submit" disabled={busy || !cleanEmail || !password}>{creating ? 'Create account' : 'Sign in'}</Button>
+        {!creating && <Button variant="quiet" className="self-start" disabled={busy || !cleanEmail} onClick={() => void act(() => sendPasswordResetEmail(authClient, cleanEmail), 'If an account exists for that email, check your inbox for a reset link.')}>Forgot password?</Button>}
+      </form>
+      <div className="flex flex-col gap-4 border-t border-line pt-4">
         <Button disabled={busy} onClick={() => void act(() => signInWithPopup(authClient, new GoogleAuthProvider()))}>Continue with Google</Button>
+        <a href="#/" className="inline-flex min-h-11 items-center self-center text-sm underline decoration-line underline-offset-4 hover:decoration-cream">Continue as guest</a>
       </div>
-      <Button variant="quiet" className="self-start" disabled={busy || !email} onClick={() => void act(() => sendPasswordResetEmail(authClient, email), 'If an account exists for that email, check your inbox for a reset link.')}>Forgot password?</Button>
-      {message && <p role="status">{message}</p>}
-      <a href="#/" className="self-start underline underline-offset-4">Continue as guest</a>
-    </main>
+      {message && <p role="status" className="rounded-xl bg-desk p-3 text-sm">{message}</p>}
+    </AccountPanel>
   )
 }
