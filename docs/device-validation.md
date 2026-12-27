@@ -13,7 +13,7 @@ Record the app commit, date, browser version, device, input and output for each 
 | Windows desktop, Chrome 159.0.8154.113, device emulation; 2026-12-26 | Rhythm screen at 393 × 852 CSS pixels | The visible rhythm controls and tap pad fit the emulated viewport. This uses desktop Chromium, not iOS Safari or a physical touch screen. | Scroll through the full flow and test on actual devices, including audio timing and touch. |
 | Desktop Firefox | Not tested | Pending | Full checklist below. |
 | iPhone Safari | Not tested | Pending | Full checklist below, on a secure origin. |
-| Android Chrome | Not tested | Pending | Full checklist below, on a secure origin. |
+| Android phone, user-reported playtest | Playback and clap-back | The player reported that the game sounded alright, though possibly a little quiet, and was able to clap back. | Measure loudness against other apps on multiple devices; test singing, calibration, backgrounding, touch timing and SoundFonts. The exact playback settings and outputs were not recorded. |
 
 ## Device checks
 
@@ -25,6 +25,8 @@ Record the app commit, date, browser version, device, input and output for each 
 6. Exercise keyboard navigation and the country-list map alternative; check touch target size, scrolling and readability at narrow widths. Test the SoundFont modes on HTTPS.
 
 ## Beginner playtest
+
+Initial feedback: one child played the game and appeared to enjoy it. This is encouraging but does not yet validate the instructions, progression or completion threshold.
 
 Ask a few players with different musical backgrounds to attempt the first three lessons without coaching. Observe whether they can identify the next action, understand the beat and tonal-home explanations, use replay, interpret feedback, and find the next lesson. Record how many attempts and minutes each lesson takes and whether players understand that successful rounds need not be consecutive. Ask what felt confusing before explaining the interface.
 

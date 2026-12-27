@@ -82,9 +82,10 @@ These are proposed work items, not completed features:
 1. **Finish device validation:** work through the checklist above, especially mobile Safari audio unlock, touch timing, Bluetooth latency and microphone interruption.
 2. **Strengthen the learning path:** playtest the 700-point threshold with beginners, improve explanations where players get stuck, and consider dedicated interval and chord-quality lessons.
 3. **Make teacher links durable:** version prompt generation and catalog selection so older links keep their questions when content changes.
-4. **Audit and broaden the atlas:** check remaining melodies and sources, document disputed or shared origins, and add carefully sourced material from underrepresented regions.
-5. **Protect local progress:** consider an optional export/import so players can move or restore their saves without creating an account.
-6. **Polish accessibility and loading:** test keyboard and screen-reader flows, mobile layout and slow connections, then address measured issues.
+4. **Support shared classrooms:** decide how students keep separate progress on a shared device and whether they need to resume on different devices. Today one browser profile shares one save, including assignment progress.
+5. **Audit and broaden the atlas:** check remaining melodies and sources, document disputed or shared origins, and add carefully sourced material from underrepresented regions.
+6. **Protect local progress:** consider an optional export/import so players can move or restore their saves without creating an account.
+7. **Polish accessibility and loading:** test keyboard and screen-reader flows, mobile layout and slow connections, then address measured issues.
 
 ## Music and licenses
 
