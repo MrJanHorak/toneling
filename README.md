@@ -65,7 +65,7 @@ To try it on a phone in the same network, use `npm run dev -- --host` and open t
 
 ## Phase 4 validation checklist
 
-Automated tests cover save migration, lesson progress, weak-spot queues, assignment links, tuning, odd-one-out and pitch/clap detection. A passing suite does not replace testing with audio hardware. Record device, browser version, input/output device and results for each run.
+Automated tests cover save migration, lesson progress, weak-spot queues, assignment links, tuning, odd-one-out and pitch/clap detection. A passing suite does not replace testing with audio hardware. Record device, browser version, input/output device and results for each run. See the [device and beginner playtest record](docs/device-validation.md) for current results and a repeatable protocol.
 
 - On desktop Chrome and Firefox, and on iPhone Safari and an Android browser, unlock audio with a gesture; play, stop, replay, change rounds, hide and resume the tab, and check for stuck or overlapping sound.
 - Complete two qualifying path rounds, reload, check the next recommendation, revisit a completed lesson and confirm free-practice levels are unchanged. Try with storage unavailable as well.
