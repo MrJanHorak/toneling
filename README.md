@@ -1,6 +1,27 @@
 # Toneling
 
-A browser game that trains your ear for keys, rhythm, tempo and melody, and for where a tune comes from. No account, no backend: progress lives in `localStorage`. Toneling, a small notehead, guides you through.
+![Toneling, the golden musical-note guide, with the words Listen, play, discover](docs/toneling-banner.svg)
+
+Toneling is a browser game for training your ear and discovering where tunes come from. Practice melody, rhythm, tempo and keys in short rounds, guided by a little musical note named Toneling. No account or backend is required; progress stays in your browser's `localStorage`.
+
+## Play
+
+- **Learning path:** ten lessons progress from melodic shape and basic rhythm to full-scale melodies and syncopation. Complete two rounds at 700/1,000 or better to finish a lesson, or choose any lesson in any order.
+- **Daily Practice:** five date-seeded rounds in melody, rhythm, key and geography, with a spoiler-free share card. A run is worth up to 25,000 points.
+- **Comebacks:** missed keys, intervals and subdivisions return for practice; two successful rounds clear a weak spot from the queue.
+- **Teacher assignments:** choose modes and levels, then share a link with up to 20 rounds. Students can share their results as text; there is no teacher dashboard or server-side grading.
+
+| Mode | What you do |
+| --- | --- |
+| Key Wheel | Find a tune's tonal home on the circle of fifths. |
+| Rhythm Tap-Back | Listen and tap a pattern back, with timing feedback and rhythm syllables. |
+| Sequence & Contour | Follow a melody's direction or identify its scale degrees. |
+| Stem Unmask | Start with drums, identify the pulse and key, and bring the band in. |
+| Tune Atlas | Listen for clues and find a tune's associated country on a map. |
+| Pitch-Shift Tuner | Move an out-of-tune melody back into tune by ear. |
+| Odd-Sound-Out | Find the different sound, chord, rhythm or tune. |
+
+Rhythm syllables and pitch labels are configurable. Optional microphone input supports clapping and singing; it is off until enabled. Clearing browser data or switching devices can remove local progress.
 
 ## Run it
 
@@ -53,6 +74,17 @@ Automated tests cover save migration, lesson progress, weak-spot queues, assignm
 - With permission denied, disconnected, or revoked, check that microphone controls recover. With permission granted, test clap calibration and singing in a quiet room and verify the microphone closes on tab hide or leaving the mode. Try wired and Bluetooth audio separately.
 - Create an assignment covering several modes, open it on another device, check matching prompts, resume after reload and share a completed result. Existing assignment links encode a seed, not frozen questions: changes to generators or the atlas can change old links.
 - Run the SoundFont modes over HTTPS on a phone; listen for glitches when stems join, and check the map and country-list alternative with touch and keyboard.
+
+## Next steps
+
+These are proposed work items, not completed features:
+
+1. **Finish device validation:** work through the checklist above, especially mobile Safari audio unlock, touch timing, Bluetooth latency and microphone interruption.
+2. **Strengthen the learning path:** playtest the 700-point threshold with beginners, improve explanations where players get stuck, and consider dedicated interval and chord-quality lessons.
+3. **Make teacher links durable:** version prompt generation and catalog selection so older links keep their questions when content changes.
+4. **Audit and broaden the atlas:** check remaining melodies and sources, document disputed or shared origins, and add carefully sourced material from underrepresented regions.
+5. **Protect local progress:** consider an optional export/import so players can move or restore their saves without creating an account.
+6. **Polish accessibility and loading:** test keyboard and screen-reader flows, mobile layout and slow connections, then address measured issues.
 
 ## Music and licenses
 
