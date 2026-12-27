@@ -2,7 +2,7 @@
 
 ![Toneling, the golden musical-note guide, with the words Listen, play, discover](docs/toneling-banner.svg)
 
-Toneling is a browser game for training your ear and discovering where tunes come from. Practice melody, rhythm, tempo and keys in short rounds, guided by a little musical note named Toneling. No account or backend is required; progress stays in your browser's `localStorage`.
+Toneling is a browser game for training your ear and discovering where tunes come from. Practice melody, rhythm, tempo and keys in short rounds, guided by a little musical note named Toneling. Play as a guest with progress in the browser, or optionally sign in to save progress to a configured Firebase project.
 
 ## Play
 
@@ -25,6 +25,8 @@ Rhythm syllables and pitch labels are configurable. Optional microphone input su
 
 ## Run it
 
+npm requires Node.js 24.12 or later for the Firebase SDK's supported runtime.
+
 ```bash
 npm install
 npm run dev
@@ -37,6 +39,18 @@ To try it on a phone in the same network, use `npm run dev -- --host` and open t
 | `npm test` | Unit tests |
 | `npm run typecheck` | TypeScript check |
 | `npm run build` | Type check and production build into `dist/` |
+
+## Optional accounts
+
+Accounts use Firebase Authentication and Cloud Firestore. Guest play works without Firebase configuration. For a new deployment:
+
+1. Create a Firebase web app and enable email/password and Google sign-in. In Authentication settings, add the website domain and, for local development, `localhost` to authorized domains.
+2. Create the default Cloud Firestore database in production mode. Choose its location carefully. Review `firestore.rules` and publish those rules to the project; deploying them replaces the project's existing Firestore rules. For example, after signing in with the Firebase CLI, run `firebase deploy --project YOUR_PROJECT_ID --only firestore:rules`.
+3. Copy `.env.example` to `.env.local` and fill in the web app configuration from Firebase project settings. Set the same variables in the deployment environment before building. These values identify the web app; do not put a service-account key or other private credentials in frontend variables.
+
+When an account first signs in, the player chooses whether to copy the browser's guest progress or start fresh. Existing account progress is loaded separately. Microphone timing calibration stays on the device. Sign-in lasts for the browser session to suit shared computers; players should also sign out when finished. Wait for the saved indicator before signing out or closing the page. If a save fails or another session changes the same account, the app offers a download of unsaved progress and requires a choice before discarding it; importing that download is not yet supported.
+
+The account and rules flow still needs live-project and real-device testing. Firebase rules can be checked locally with the Firestore emulator and `scripts/test-firestore-rules.mjs`; never point the emulator test at a real project.
 
 ## Structure
 
@@ -82,9 +96,9 @@ These are proposed work items, not completed features:
 1. **Finish device validation:** work through the checklist above, especially mobile Safari audio unlock, touch timing, Bluetooth latency and microphone interruption.
 2. **Strengthen the learning path:** playtest the 700-point threshold with beginners, improve explanations where players get stuck, and consider dedicated interval and chord-quality lessons.
 3. **Make teacher links durable:** version prompt generation and catalog selection so older links keep their questions when content changes.
-4. **Support shared classrooms:** decide how students keep separate progress on a shared device and whether they need to resume on different devices. Today one browser profile shares one save, including assignment progress.
+4. **Validate accounts in classrooms:** test sign-in, synchronization, conflicts and sign-out on shared devices and across browsers. Add account deletion and assess age-appropriate consent and school requirements before deployment to children.
 5. **Audit and broaden the atlas:** check remaining melodies and sources, document disputed or shared origins, and add carefully sourced material from underrepresented regions.
-6. **Protect local progress:** consider an optional export/import so players can move or restore their saves without creating an account.
+6. **Protect and share work:** add full save export/import and a way for teachers to save and manage assignments in their accounts. Assignment links currently need to be kept by the teacher.
 7. **Polish accessibility and loading:** test keyboard and screen-reader flows, mobile layout and slow connections, then address measured issues.
 
 ## Music and licenses
