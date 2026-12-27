@@ -4,6 +4,7 @@ import { chooseStartingProgress, discardUnsyncedAndReload, discardUnsyncedAndSig
 import { auth, sessionReady } from '../account/firebase'
 import { Toneling } from '../components/Toneling'
 import { Button, Segmented, Tape } from '../components/ui'
+import { AccountProgress } from './AccountProgress'
 import { field } from './Assigned'
 
 export function AccountBarrier({ children }: { children: React.ReactNode }) {
@@ -43,9 +44,9 @@ export function AccountStatus() {
   )
 }
 
-function AccountPanel({ title, children }: { title: string; children: ReactNode }) {
+function AccountPanel({ title, children, wide = false }: { title: string; children: ReactNode; wide?: boolean }) {
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-col gap-5 rounded-2xl bg-panel p-5 ring-1 ring-line ring-inset sm:p-8">
+    <main className={`mx-auto flex w-full flex-col gap-5 rounded-2xl bg-panel p-5 ring-1 ring-line ring-inset sm:p-8 ${wide ? 'max-w-2xl' : 'max-w-lg'}`}>
       <div className="flex items-center gap-4">
         <Toneling mood="ready" className="w-16 shrink-0 sm:w-20" />
         <Tape as="h1" className="text-3xl sm:text-4xl">{title}</Tape>
@@ -81,7 +82,7 @@ export function Account() {
   if (!auth || account.phase === 'disabled') return <main className="p-5">Accounts are not configured yet. Guest practice is available.</main>
   const authClient = auth
   if (account.user) return (
-    <AccountPanel title="Your account">
+    <AccountPanel title="Your account" wide>
       <div className="flex flex-col gap-2 rounded-xl bg-desk p-4">
         <p className="wrap-break-word">Signed in as <strong>{account.user.email ?? 'your Google account'}</strong>.</p>
         <p role="status" className="text-sm text-muted">{account.sync === 'saved' ? 'Progress saved to your account.' : account.sync === 'saving' ? 'Saving progress…'
@@ -96,6 +97,7 @@ export function Account() {
       {(account.sync === 'error' || account.sync === 'conflict') && <Button onClick={() => {
         if (window.confirm('Discard the unsaved progress in this tab and sign out? Download a copy first if you want to keep it.')) void act(discardUnsyncedAndSignOut)
       }}>Discard unsaved progress and sign out</Button>}
+      <AccountProgress />
       <a href="#/teach" className="inline-flex min-h-11 items-center self-start font-semibold underline decoration-line underline-offset-4 hover:decoration-cream">Create or open a teacher challenge</a>
       <Button className="self-start" disabled={account.sync !== 'saved' || busy} onClick={() => void act(leaveAccount)}>Sign out</Button>
       <p className="text-sm text-muted">On a shared computer, sign out when you finish playing.</p>
