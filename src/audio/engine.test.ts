@@ -39,6 +39,20 @@ async function setup() {
 afterEach(() => { vi.unstubAllGlobals(); mocks.open.mockReset() })
 
 describe('microphone request lifecycle', () => {
+  it('recovers after permission is denied and the player retries', async () => {
+    const engine = await setup()
+    mocks.open.mockRejectedValueOnce(new DOMException('Denied', 'NotAllowedError'))
+    await engine.openMic()
+    expect(engine.getMicStatus()).toBe('denied')
+    expect((navigator as unknown as { audioSession: { type: string } }).audioSession.type).toBe('playback')
+    const active = microphone()
+    mocks.open.mockResolvedValueOnce(active)
+    await engine.openMic()
+    expect(engine.getMicStatus()).toBe('on')
+    engine.closeMic()
+    expect(active.close).toHaveBeenCalledOnce()
+  })
+
   it('closes a stale request without replacing a newer microphone', async () => {
     const engine = await setup()
     const old = deferred<Microphone>()
