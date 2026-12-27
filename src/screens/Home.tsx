@@ -32,7 +32,7 @@ function DailyCard({ save }: { save: SaveData }) {
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4">
           <a href="#/daily" className={`${linkButton} bg-key px-6 text-ink`}>
-            {done ? 'See results' : totals.length > 0 ? 'Continue' : 'Start today’s rounds'}
+            {done ? 'See today’s results' : totals.length > 0 ? 'Continue today’s rounds' : 'Start today’s five rounds'}
           </a>
           {streak > 0 && (
             <p className="font-semibold">

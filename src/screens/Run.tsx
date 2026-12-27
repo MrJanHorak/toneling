@@ -39,7 +39,7 @@ function Progress({ prompts, totals, current }: {
 }
 
 /** Plays a fixed set of rounds once, in order, then shows `summary`. */
-export function Run({ title, prompts, totals, tempo, onScored, summary }: {
+export function Run({ title, prompts, totals, tempo, onScored, summary, finishOnLastScore = false }: {
   title: string
   prompts: readonly Prompt[]
   /** Finished rounds. Playing resumes after them. */
@@ -47,18 +47,22 @@ export function Run({ title, prompts, totals, tempo, onScored, summary }: {
   /** Whether rhythm rounds ask for the tempo, so everyone is scored on the same things. */
   tempo: boolean
   /** Save the round here: reloading then resumes at the next one and can't replay this one. */
-  onScored: (result: RoundResult) => void
+  onScored: (result: RoundResult, roundIndex: number) => boolean
   summary: ReactNode
+  finishOnLastScore?: boolean
 }) {
-  const [index, setIndex] = useState(totals.length)
-  const [result, setResult] = useState<RoundResult | null>(null)
+  const [review, setReview] = useState<{ index: number; result: RoundResult } | null>(null)
+  // Saved totals are the source of truth, including updates from another guest tab.
+  const reviewing = review && totals.length === review.index + 1
+    && (!finishOnLastScore || totals.length < prompts.length) ? review : null
+  const index = reviewing?.index ?? totals.length
   const prompt = prompts[index]
   return (
     <main style={prompt ? accent(prompt.skill) : undefined} className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tape as="h1" className="max-w-full text-3xl break-words">{prompt ? SKILLS[prompt.skill].name : title}</Tape>
         <div className="flex flex-wrap items-center gap-3">
-          {prompt && <span className="text-sm text-muted">Round {index + 1} of {prompts.length}</span>}
+          <span className="text-sm text-muted">{prompt ? `Round ${index + 1} of ${prompts.length}` : `${prompts.length} of ${prompts.length} rounds complete`}</span>
           <Progress prompts={prompts} totals={totals} current={index} />
         </div>
       </div>
@@ -68,18 +72,16 @@ export function Run({ title, prompts, totals, tempo, onScored, summary }: {
           prompt={prompt}
           tempo={tempo}
           onScored={(r) => {
-            onScored(r)
-            setResult(r)
+            if (onScored(r, index)) setReview({ index, result: r })
           }}
         />
       ) : summary}
-      {prompt && result && (
-        <ScoreBar result={result}>
+      {prompt && reviewing && (
+        <ScoreBar result={reviewing.result}>
           <Button
             variant="primary"
             onClick={() => {
-              setResult(null)
-              setIndex(index + 1)
+              setReview(null)
               window.scrollTo(0, 0)
             }}
           >

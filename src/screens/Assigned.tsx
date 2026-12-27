@@ -9,7 +9,7 @@ import type { Prompt } from '../game/prompts'
 import { MAX_ROUND } from '../game/scoring'
 import { assignmentText } from '../game/share'
 import { assignmentTotals, withAssignmentRound, withRound } from '../state/save'
-import { updateSave, useSave } from '../state/store'
+import { getSave, updateSave, useSave } from '../state/store'
 import { Run } from './Run'
 import { SKILLS } from './skills'
 
@@ -27,11 +27,11 @@ function Summary({ title, prompts, totals }: { title: string; prompts: readonly 
         </p>
         <ScoreRows prompts={prompts} totals={totals} />
         <label className="flex flex-col gap-1 text-sm text-muted">
-          Your name, if your teacher wants it. It only goes into the text you send.
+          Name (optional, included in the result you share)
           <input className={field} value={name} maxLength={60} autoComplete="off" onChange={(e) => setName(e.target.value)} />
         </label>
         <ShareText
-          label="Send my result"
+          label="Share my result"
           text={assignmentText({ title, name, totals, skills: prompts.map((p) => p.skill) })}
         />
       </div>
@@ -47,7 +47,7 @@ function Play({ code, assignment }: { code: string; assignment: Assignment }) {
   const prompts = useMemo(() => assignmentPrompts(assignment), [assignment])
   const totals = assignmentTotals(save, code)
   const [started, setStarted] = useState(totals.length >= prompts.length)
-  const title = assignment.title || 'Your assignment'
+  const title = assignment.title || 'Your challenge'
 
   if (!started) {
     return (
@@ -57,8 +57,7 @@ function Play({ code, assignment }: { code: string; assignment: Assignment }) {
           <Toneling mood="ready" className="w-28 shrink-0 sm:w-36" />
           <div className="flex w-full flex-col gap-4">
             <p className="text-pretty">
-              Your teacher picked {prompts.length} {prompts.length === 1 ? 'round' : 'rounds'} for you. Each one counts
-              once, and you can stop and come back on this device.
+              This challenge has {prompts.length} {prompts.length === 1 ? 'round' : 'rounds'}. Each round counts once, and you can come back to finish later.
             </p>
             <ul className="flex flex-col gap-1">
               {assignment.parts.map((p, i) => (
@@ -82,13 +81,17 @@ function Play({ code, assignment }: { code: string; assignment: Assignment }) {
       prompts={prompts}
       totals={totals}
       tempo={false}
-      onScored={(r) => updateSave((d) => withAssignmentRound(withRound(d, r), code, r.total))}
+      onScored={(result, index) => {
+        if (assignmentTotals(getSave(), code).length !== index) return false
+        updateSave((data) => withAssignmentRound(withRound(data, result), code, result.total))
+        return true
+      }}
       summary={<Summary title={assignment.title} prompts={prompts} totals={totals} />}
     />
   )
 }
 
-/** A teacher's assignment. Everything about it is in the link. */
+/** A shared challenge. Everything about it is in the link. */
 export function Assigned({ code }: { code: string }) {
   const assignment = useMemo(() => decodeAssignment(code), [code])
   if (assignment) return <Play code={code} assignment={assignment} />
@@ -96,8 +99,7 @@ export function Assigned({ code }: { code: string }) {
     <main className="flex flex-col gap-5">
       <Tape as="h1" className="self-start text-3xl">That link is broken</Tape>
       <p className="max-w-prose text-pretty">
-        Part of the assignment’s address is missing or changed. Ask your teacher to send the link again, and copy
-        all of it.
+        Part of the challenge link is missing or changed. Ask the sender to share it again.
       </p>
       <a href="#/" className="self-start underline decoration-line underline-offset-4 hover:decoration-cream">Go to Toneling</a>
     </main>

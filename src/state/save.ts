@@ -209,9 +209,11 @@ export function withRound(data: SaveData, result: RoundResult): SaveData {
   return { ...data, skills, weakSpots }
 }
 
-/** Today's finished rounds. A different day starts empty. */
-export const dailyTotals = (data: SaveData, today: string) =>
-  data.daily.day === today ? data.daily.totals : []
+/** Finished days stay complete even after another day's rounds replace the active run. */
+export function dailyTotals(data: SaveData, day: string): readonly number[] {
+  return data.history.find((result) => result.day === day)?.totals
+    ?? (data.daily.day === day ? data.daily.totals : [])
+}
 
 /** Adds a daily round. The fifth one extends the streak, at most once per day. */
 export function withDailyRound(data: SaveData, today: string, total: number): SaveData {

@@ -61,6 +61,15 @@ describe('streak', () => {
     expect(dailyTotals(d, '2026-12-01')).toEqual([1000])
     expect(dailyTotals(d, '2026-12-02')).toEqual([])
   })
+
+  it('keeps a finished daily closed after a different date becomes active', () => {
+    const finished = finishDaily(defaultSave(), '2026-12-01')
+    const nextDay = withDailyRound(finished, '2026-12-02', 1000)
+    const reloaded = parseSave(JSON.stringify(nextDay))
+    expect(dailyTotals(reloaded, '2026-12-01')).toEqual([4000, 4000, 4000, 4000, 4000])
+    expect(withDailyRound(reloaded, '2026-12-01', 5000)).toBe(reloaded)
+    expect(dailyTotals(reloaded, '2026-12-02')).toEqual([1000])
+  })
 })
 
 describe('skills and weak spots', () => {
