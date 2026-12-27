@@ -28,7 +28,12 @@ function Game() {
 
   const skill = SKILL_IDS.find((id) => id === route)
 
-  if (status !== 'ready' && status !== 'interrupted') return <PowerOn status={status} />
+  if (status !== 'ready' && status !== 'interrupted' && route !== 'account') return (
+    <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 pt-4 sm:px-6">
+      <AccountStatus />
+      <PowerOn status={status} />
+    </div>
+  )
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-5 px-4 pt-4 pb-10 sm:px-6">
@@ -37,12 +42,12 @@ function Game() {
           {route ? '← Toneling' : 'Toneling'}
         </a>
         <AccountStatus />
-        <SettingsBar
+        {(status === 'ready' || status === 'interrupted') && <SettingsBar
           onCalibrate={() => {
             engine.stop()
             setCalibrating(true)
           }}
-        />
+        />}
       </header>
       {status === 'interrupted' && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-raised p-3 pl-4">
