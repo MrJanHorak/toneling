@@ -28,7 +28,7 @@ function Game() {
 
   const skill = SKILL_IDS.find((id) => id === route)
 
-  if (status !== 'ready' && status !== 'interrupted' && route !== 'account') return (
+  if (status !== 'ready' && status !== 'interrupted' && route !== 'account' && route !== 'teach') return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 pt-4 sm:px-6">
       <AccountStatus />
       <PowerOn status={status} />

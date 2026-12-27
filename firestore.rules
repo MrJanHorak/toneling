@@ -1,11 +1,25 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid}/challenges/{challengeId} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['code', 'createdAt'])
+        && request.resource.data.code is string
+        && request.resource.data.code.size() >= 8
+        && request.resource.data.code.size() <= 1100
+        && request.resource.data.createdAt == request.time;
+    }
+
     match /users/{uid}/private/progress {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow create: if request.auth != null && request.auth.uid == uid
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
         && validProgress() && request.resource.data.revision == 1;
-      allow update: if request.auth != null && request.auth.uid == uid
+      allow update: if isOwner(uid)
         && validProgress() && request.resource.data.revision == resource.data.revision + 1;
       function validProgress() {
         return request.resource.data.keys().hasOnly(['revision', 'save'])

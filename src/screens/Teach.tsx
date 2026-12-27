@@ -1,19 +1,28 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useAccount } from '../account/account'
 import { ShareText } from '../components/ShareText'
 import { appLink, isPublic } from '../components/ShareCard'
 import { Button, Tape, accent } from '../components/ui'
 import { MAX_ASSIGNED, MAX_TITLE, encodeAssignment, roundCount } from '../game/assignment'
-import type { AssignmentPart } from '../game/assignment'
+import type { Assignment, AssignmentPart } from '../game/assignment'
 import { LEVEL_CHOICES } from '../game/levels'
 import type { Skill } from '../game/prompts'
 import { field } from './Assigned'
+import { ChallengeLibrary } from './ChallengeLibrary'
 import { SKILLS, SKILL_IDS } from './skills'
 
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]!.toString(36)
+const linkFor = (code: string) => `${appLink()}#/a/${code}`
 /** A rule of thumb: about a minute per round. */
 const MINUTES = 1
 
 export function Teach() {
+  const account = useAccount()
+  return <AssignmentBuilder key={account.user?.uid} uid={account.user?.uid} accountsEnabled={account.phase !== 'disabled'} />
+}
+
+function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEnabled: boolean }) {
+  const titleInput = useRef<HTMLInputElement>(null)
   const [title, setTitle] = useState('')
   const [seed, setSeed] = useState(newSeed)
   const [parts, setParts] = useState<(AssignmentPart & { id: number })[]>([
@@ -21,23 +30,30 @@ export function Teach() {
     { id: 1, skill: 'rhythm', level: '1simple', count: 2 },
   ])
   const total = roundCount(parts)
-  const link = `${appLink()}#/a/${encodeAssignment({ seed, title, parts })}`
+  const code = encodeAssignment({ seed, title, parts })
+  const link = linkFor(code)
 
   const change = (id: number, patch: Partial<AssignmentPart>) =>
     setParts(parts.map((p) => (p.id === id ? { ...p, ...patch } : p)))
+
+  function loadCopy(assignment: Assignment) {
+    setTitle(assignment.title)
+    setSeed(assignment.seed)
+    setParts(assignment.parts.map((part, id) => ({ ...part, id })))
+    titleInput.current?.focus()
+  }
 
   return (
     <main className="flex flex-col gap-5">
       <Tape as="h1" className="self-start text-3xl">Make an assignment</Tape>
       <p className="max-w-prose text-pretty">
-        Choose the rounds and send the link to your class. Everyone gets the same questions, nobody needs an
-        account, and nothing is stored on a server: the link is the assignment.
+        Choose the rounds and send the link to your class. Everyone gets the same questions and students can play as guests.
       </p>
 
       <label className="flex max-w-xl flex-col gap-1 text-sm text-muted">
         Title
         <input
-          className={field} value={title} maxLength={MAX_TITLE} placeholder="Week 3: thirds and eighth notes"
+          ref={titleInput} className={field} value={title} maxLength={MAX_TITLE} placeholder="Week 3: thirds and eighth notes"
           onChange={(e) => setTitle(e.target.value)}
         />
       </label>
@@ -114,6 +130,10 @@ export function Teach() {
           could be edited, so read them as practice notes, not as an exam.
         </p>
       </section>
+      {uid ? <ChallengeLibrary uid={uid} code={code} linkFor={linkFor} onLoad={loadCopy} />
+        : accountsEnabled && <p className="text-sm text-muted">
+          <a href="#/account" className="text-cream underline underline-offset-4">Sign in</a> before building a challenge you want to keep in your account.
+        </p>}
     </main>
   )
 }

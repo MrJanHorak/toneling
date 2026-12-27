@@ -9,7 +9,7 @@ Toneling is a browser game for training your ear and discovering where tunes com
 - **Learning path:** ten lessons progress from melodic shape and basic rhythm to full-scale melodies and syncopation. Complete two rounds at 700/1,000 or better to finish a lesson, or choose any lesson in any order.
 - **Daily Practice:** five date-seeded rounds in melody, rhythm, key and geography, with a spoiler-free share card. A run is worth up to 25,000 points.
 - **Comebacks:** missed keys, intervals and subdivisions return for practice; two successful rounds clear a weak spot from the queue.
-- **Teacher assignments:** choose modes and levels, then share a link with up to 20 rounds. Students can share their results as text; there is no teacher dashboard or server-side grading.
+- **Teacher assignments:** choose modes and levels, then share a link with up to 20 rounds. Sign in to keep a private library of challenges, share a saved link again, or load a copy to adapt for another class. Students can share their results as text.
 
 | Mode | What you do |
 | --- | --- |
@@ -98,7 +98,7 @@ These are proposed work items, not completed features:
 3. **Make teacher links durable:** version prompt generation and catalog selection so older links keep their questions when content changes.
 4. **Validate accounts in classrooms:** test sign-in, synchronization, conflicts and sign-out on shared devices and across browsers. Add account deletion and assess age-appropriate consent and school requirements before deployment to children.
 5. **Audit and broaden the atlas:** check remaining melodies and sources, document disputed or shared origins, and add carefully sourced material from underrepresented regions.
-6. **Protect and share work:** add full save export/import and a way for teachers to save and manage assignments in their accounts. Assignment links currently need to be kept by the teacher.
+6. **Protect progress:** add full save export/import so players can move or recover their progress.
 7. **Polish accessibility and loading:** test keyboard and screen-reader flows, mobile layout and slow connections, then address measured issues.
 
 ## Music and licenses

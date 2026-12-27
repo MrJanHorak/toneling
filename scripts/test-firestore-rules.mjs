@@ -1,7 +1,7 @@
 // Run only against the local Firestore emulator; mock tokens are rejected by production.
 import assert from 'node:assert/strict'
 import { initializeApp, deleteApp } from 'firebase/app'
-import { connectFirestoreEmulator, doc, getDoc, getFirestore, setDoc, terminate } from 'firebase/firestore'
+import { collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, orderBy, query, runTransaction, serverTimestamp, setDoc, terminate } from 'firebase/firestore'
 
 const host = process.env.FIRESTORE_EMULATOR_HOST
 if (!host) throw new Error('Start the Firestore emulator before running this test')
@@ -32,7 +32,27 @@ try {
   await denied(setDoc(own, { revision: 1, save: '{}' }))
   await denied(setDoc(own, { revision: 2, save: '{}', extra: true }))
   await setDoc(own, { revision: 2, save: '{"version":1}' })
-  console.log('Firestore rules: owner access, cross-user denial, guest denial, schema and revisions passed')
+
+  const library = ['users', 'alice', 'challenges']
+  const challenge = doc(collection(alice, ...library))
+  const code = '1.x7f3q2.k2x3-r1simplex2.Week%203'
+  const challengeData = { code, createdAt: serverTimestamp() }
+  await denied(setDoc(doc(guest, ...library, 'guest-write'), challengeData))
+  await denied(setDoc(doc(bob, ...library, 'other-write'), challengeData))
+  await denied(setDoc(doc(alice, ...library, 'invalid-size'), { ...challengeData, code: 'x'.repeat(1101) }))
+  await denied(setDoc(doc(alice, ...library, 'invalid-extra'), { ...challengeData, students: [] }))
+  await denied(setDoc(doc(alice, ...library, 'invalid-time'), { ...challengeData, createdAt: new Date(0) }))
+  await runTransaction(alice, async (tx) => { tx.set(challenge, challengeData) })
+  const saved = await getDocs(query(collection(alice, ...library), orderBy('createdAt', 'desc')))
+  assert.equal(saved.size, 1)
+  assert.equal(saved.docs[0].data().code, code)
+  await denied(getDocs(collection(bob, ...library)))
+  await denied(getDoc(doc(guest, ...library, challenge.id)))
+  await denied(deleteDoc(doc(bob, ...library, challenge.id)))
+  await denied(setDoc(challenge, { ...challengeData, code: `${code}2` }))
+  await runTransaction(alice, async (tx) => { tx.delete(challenge) })
+  assert.equal((await getDoc(challenge)).exists(), false)
+  console.log('Firestore rules: progress and challenge ownership, schema, revisions, and library lifecycle passed')
 } finally {
   await Promise.all(apps.map(async ({ app, db }) => { await terminate(db); await deleteApp(app) }))
 }
