@@ -1,0 +1,6 @@
+# Public Firebase web app configuration, embedded in the frontend by Vite.
+[context.production.environment]
+  VITE_FIREBASE_API_KEY = "AIzaSyDWV873uD8jo2vRYD__POLgmVdsJmJmrD0"
+  VITE_FIREBASE_AUTH_DOMAIN = "toneling-486e2.firebaseapp.com"
+  VITE_FIREBASE_PROJECT_ID = "toneling-486e2"
+  VITE_FIREBASE_APP_ID = "1:307502972446:web:9d6bfe2c194d392f09b80f"
