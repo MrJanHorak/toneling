@@ -1,9 +1,16 @@
 import { useRef } from 'react'
 import { Tape } from '../components/ui'
-import type { Prompt } from '../game/prompts'
+import type { ChallengePrompt } from '../game/customMusic'
 import { SKILLS } from '../screens/skills'
 
-function instructions(prompt: Prompt): string[] {
+function instructions(prompt: ChallengePrompt): string[] {
+  if ('custom' in prompt) {
+    switch (prompt.custom) {
+      case 'tempo': return ['Play the creator’s rhythm and listen for its steady beat.', 'Set the tempo dial and use Hear my tempo to compare.', 'Lock in your guess to reveal the creator’s BPM.']
+      case 'tuner': return ['Hear the creator’s melody at its original pitch.', 'Play the shifted melody and move the pitch slider until it matches.', 'Check the tuning. You have up to three tries.']
+      case 'sing': return ['Play the creator’s melody and remember the notes in order.', 'Turn on your microphone, press Start singing, and sing each note long enough to register. Leave a short gap between repeated notes.', 'Check your singing after every note is captured. This round scores the note sequence, not timing.']
+    }
+  }
   switch (prompt.skill) {
     case 'key':
       return [
@@ -59,7 +66,7 @@ function instructions(prompt: Prompt): string[] {
 }
 
 /** Native dialog keeps keyboard focus inside the explanation and supports Escape to close. */
-export function RoundHelp({ prompt }: { prompt: Prompt }) {
+export function RoundHelp({ prompt }: { prompt: ChallengePrompt }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const title = `How to play ${SKILLS[prompt.skill].name}`
   return (

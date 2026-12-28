@@ -5,7 +5,7 @@ import { Toneling } from '../components/Toneling'
 import { Button, Tape, formatPoints } from '../components/ui'
 import { assignmentPrompts, choiceOf, decodeAssignment } from '../game/assignment'
 import type { Assignment } from '../game/assignment'
-import type { Prompt } from '../game/prompts'
+import type { ChallengePrompt } from '../game/customMusic'
 import { MAX_ROUND } from '../game/scoring'
 import { assignmentText } from '../game/share'
 import { assignmentTotals, withAssignmentRound, withRound } from '../state/save'
@@ -15,7 +15,7 @@ import { SKILLS } from './skills'
 
 export const field = 'min-h-11 w-full min-w-0 rounded-lg bg-raised px-3 text-base text-cream ring-1 ring-line ring-inset'
 
-function Summary({ title, prompts, totals }: { title: string; prompts: readonly Prompt[]; totals: readonly number[] }) {
+function Summary({ title, prompts, totals }: { title: string; prompts: readonly ChallengePrompt[]; totals: readonly number[] }) {
   const [name, setName] = useState('')
   return (
     <section className="flex flex-col items-center gap-6 rounded-2xl bg-panel p-5 sm:p-10">

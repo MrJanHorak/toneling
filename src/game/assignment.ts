@@ -2,8 +2,8 @@ import { LEVEL_CHOICES } from './levels'
 import type { LevelChoice } from './levels'
 import { makePrompt } from './make'
 import type { Levels } from './make'
-import type { Prompt, Skill } from './prompts'
-import { customPrompt, validCustom, type CustomMusic } from './customMusic'
+import type { Skill } from './prompts'
+import { customPrompt, validCustom, type ChallengePrompt, type CustomMusic } from './customMusic'
 
 export interface AssignmentPart {
   skill: Skill
@@ -61,7 +61,7 @@ export function decodeAssignment(code: string): Assignment | null {
       for (const part of parts as AssignmentPart[]) {
         if (!part || typeof part !== 'object' || !Number.isInteger(part.count) || part.count < 1 || part.count > MAX_ASSIGNED) return null
         if (part.custom) {
-          if (part.count !== 1 || part.level !== 'custom' || !validCustom(part.custom) || part.skill !== (part.custom.kind === 'rhythm' ? 'rhythm' : part.custom.kind === 'melody' ? 'sequence' : 'odd')) return null
+        if (part.count !== 1 || part.level !== 'custom' || !validCustom(part.custom) || part.skill !== ({ rhythm: 'rhythm', melody: 'sequence', 'odd-rhythm': 'odd', 'odd-melody': 'odd', tempo: 'rhythm', tuner: 'tuner', sing: 'sequence' }[part.custom.kind])) return null
         } else if (!Object.hasOwn(LEVEL_CHOICES, part.skill) || !LEVEL_CHOICES[part.skill].some((choice) => choice.code === part.level)) return null
       }
       if (roundCount(parts) > MAX_ASSIGNED) return null
@@ -97,7 +97,7 @@ const BASE: Levels = {
   keyLevel: 1, rhythmLevel: 1, meter: 'mixed', sequenceTier: 0, tunerLevel: 1, oddKind: 'sound',
 }
 
-export function assignmentPrompts({ seed, parts }: Assignment): Prompt[] {
+export function assignmentPrompts({ seed, parts }: Assignment): ChallengePrompt[] {
   return parts
     .flatMap((part) => Array.from({ length: part.count }, () => part))
     .map((part, i) => part.custom

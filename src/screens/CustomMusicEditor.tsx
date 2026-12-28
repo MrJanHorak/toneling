@@ -9,6 +9,9 @@ export const starterMusic: Record<CustomMusic['kind'], CustomMusic> = {
   melody: { kind: 'melody', bpm: 100, notes: [1, 2, 3, 1], lengths: [1, 1, 1, 2] },
   'odd-rhythm': { kind: 'odd-rhythm', bpm: 96, beats: [1, 5, 3, 5], changedBeat: 1, changedMask: 7 },
   'odd-melody': { kind: 'odd-melody', bpm: 100, notes: [1, 2, 3, 1], lengths: [1, 1, 1, 2], changedNote: 2, changedStep: 4 },
+  tempo: { kind: 'tempo', bpm: 96, beats: [1, 5, 3, 5] },
+  tuner: { kind: 'tuner', bpm: 100, notes: [1, 2, 3, 1], lengths: [1, 1, 1, 2], offset: 200 },
+  sing: { kind: 'sing', bpm: 100, notes: [1, 2, 3, 1], lengths: [1, 1, 1, 2] },
 }
 
 const inputStyle = 'min-h-11 rounded-lg bg-raised px-2 text-cream ring-1 ring-line ring-inset'
@@ -23,7 +26,10 @@ export function CustomMusicEditor({ value, onChange }: { value: CustomMusic; onC
     if (engine.getStatus() !== 'ready') return setError('Sound could not start. Try turning sound on first.')
     const prompt = customPrompt(value, 'preview')
     engine.stop()
-    if (prompt.skill === 'rhythm') engine.play(rhythmScore(prompt, { withPattern: true }))
+    if ('custom' in prompt) {
+      if (prompt.custom === 'tempo') engine.play(rhythmScore(prompt.rhythm, { withPattern: true }))
+      else engine.play(sequenceScore(prompt.melody), prompt.custom === 'tuner' ? { detune: prompt.offset } : undefined)
+    } else if (prompt.skill === 'rhythm') engine.play(rhythmScore(prompt, { withPattern: true }))
     else if (prompt.skill === 'sequence') engine.play(sequenceScore(prompt))
     else engine.play(oddScore(prompt, variant ? prompt.odd : (prompt.odd + 1) % 5))
   }
@@ -86,9 +92,14 @@ export function CustomMusicEditor({ value, onChange }: { value: CustomMusic; onC
             {[1, 2, 3, 4, 5, 6, 7, 8].map((step) => <option key={step} value={step} disabled={step === value.notes[value.changedNote]}>{step}</option>)}
           </select></label>
         </div>}
+        {value.kind === 'tuner' && <label className="flex flex-wrap items-center gap-2 text-sm">Starting pitch shift
+          <select className={inputStyle} value={value.offset} onChange={(event) => onChange({ ...value, offset: Number(event.target.value) })}>
+            {[-400, -300, -200, -100, 100, 200, 300, 400].map((cents) => <option key={cents} value={cents}>{Math.abs(cents / 100)} {Math.abs(cents) === 100 ? 'semitone' : 'semitones'} {cents > 0 ? 'high' : 'low'}</option>)}
+          </select>
+        </label>}
       </>}
       <div className="flex flex-wrap gap-2">
-        <Button disabled={!validCustom(value)} onClick={() => void preview()}>Play {value.kind.startsWith('odd') ? 'matching version' : 'your music'}</Button>
+        <Button disabled={!validCustom(value)} onClick={() => void preview()}>Play {value.kind.startsWith('odd') ? 'matching version' : value.kind === 'tuner' ? 'shifted melody' : 'your music'}</Button>
         {value.kind.startsWith('odd') && <Button disabled={!validCustom(value)} onClick={() => void preview(true)}>Play different version</Button>}
       </div>
       {error && <p role="alert" className="text-sm text-off">{error}</p>}

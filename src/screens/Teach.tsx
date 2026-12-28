@@ -88,7 +88,7 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
                   const kind = e.target.value.replace(/^custom-/, '')
                   if (e.target.value.startsWith('custom-')) {
                     const custom = structuredClone(starterMusic[kind as CustomMusic['kind']])
-                    change(p.id, { custom, skill: kind === 'rhythm' ? 'rhythm' : kind === 'melody' ? 'sequence' : 'odd', level: 'custom', count: 1 })
+                    change(p.id, { custom, skill: kind === 'rhythm' || kind === 'tempo' ? 'rhythm' : kind === 'melody' || kind === 'sing' ? 'sequence' : kind === 'tuner' ? 'tuner' : 'odd', level: 'custom', count: 1 })
                   } else {
                     const skill = kind as Skill
                     change(p.id, { custom: undefined, skill, level: LEVEL_CHOICES[skill][0]!.code })
@@ -100,6 +100,9 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
                 <option value="custom-rhythm">Write a rhythm</option>
                 <option value="custom-odd-melody">Melody odd-one-out</option>
                 <option value="custom-odd-rhythm">Rhythm odd-one-out</option>
+                <option value="custom-tempo">Guess my rhythm’s tempo</option>
+                <option value="custom-tuner">Tune my shifted melody</option>
+                <option value="custom-sing">Sing my melody back</option>
               </select>
             </label>
             {!p.custom && <label className="col-span-2 flex flex-col gap-1 text-sm text-muted sm:col-span-1">

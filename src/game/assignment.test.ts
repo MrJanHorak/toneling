@@ -89,7 +89,9 @@ describe('assignment links', () => {
     expect(decodeAssignment(code)).toEqual(authored)
     const prompts = assignmentPrompts(decodeAssignment(code)!)
     expect(prompts.map((prompt) => prompt.skill)).toEqual(['rhythm', 'sequence', 'odd', 'odd'])
-    if (prompts[0]?.skill !== 'rhythm' || prompts[1]?.skill !== 'sequence' || prompts[2]?.skill !== 'odd' || prompts[3]?.skill !== 'odd') throw new Error('Wrong authored prompt type')
+    if (prompts[0]?.skill !== 'rhythm' || 'custom' in prompts[0]
+      || prompts[1]?.skill !== 'sequence' || 'custom' in prompts[1]
+      || prompts[2]?.skill !== 'odd' || prompts[3]?.skill !== 'odd') throw new Error('Wrong authored prompt type')
     expect(prompts[0].onsets).toEqual([0, 1, 1.5, 2, 2.25, 3, 3.5])
     expect(rhythmScore(prompts[0], { withPattern: true }).events.length).toBeGreaterThan(0)
     expect(prompts[1].melody.map((note) => note.beat)).toEqual([0, 1, 1.5, 2])
@@ -109,5 +111,31 @@ describe('assignment links', () => {
     const invalid: Assignment = { seed: 'abc', title: '', parts: [{ skill: 'rhythm', level: 'custom', count: 1, custom: { kind: 'rhythm', bpm: 96, beats: [0, 5, 3, 5] } }] }
     expect(decodeAssignment(encodeAssignment(invalid))).toBeNull()
     expect(decodeAssignment('2.' + 'A'.repeat(1100))).toBeNull()
+  })
+
+  it('shares authored tempo, tuning, and sing-back rounds', () => {
+    const authored: Assignment = {
+      seed: 'new13', title: 'Try my music', parts: [
+        { skill: 'rhythm', level: 'custom', count: 1, custom: { kind: 'tempo', bpm: 92, beats: [1, 5, 3, 5] } },
+        { skill: 'tuner', level: 'custom', count: 1, custom: { kind: 'tuner', bpm: 96, notes: [1, 3, 5, 1], lengths: [1, 1, 1, 2], offset: -200 } },
+        { skill: 'sequence', level: 'custom', count: 1, custom: { kind: 'sing', bpm: 100, notes: [1, 2, 3, 1], lengths: [1, 1, 1, 2] } },
+      ],
+    }
+    const code = encodeAssignment(authored)
+    expect(code.length).toBeLessThan(1100)
+    expect(decodeAssignment(code)).toEqual(authored)
+    const prompts = assignmentPrompts(decodeAssignment(code)!)
+    expect(prompts.map((prompt) => prompt.skill)).toEqual(['rhythm', 'tuner', 'sequence'])
+    if (!prompts[0] || !('custom' in prompts[0]) || prompts[0].custom !== 'tempo'
+      || !prompts[1] || !('custom' in prompts[1]) || prompts[1].custom !== 'tuner'
+      || !prompts[2] || !('custom' in prompts[2]) || prompts[2].custom !== 'sing') throw new Error('Wrong creator mode')
+    expect(prompts[0].rhythm.onsets).toEqual([0, 1, 1.5, 2, 2.25, 3, 3.5])
+    expect(rhythmScore(prompts[0].rhythm, { withPattern: true }).events.length).toBeGreaterThan(0)
+    expect(prompts[1].offset).toBe(-200)
+    expect(sequenceScore(prompts[1].melody).events.length).toBeGreaterThan(0)
+    expect(prompts[2].melody.steps).toEqual([1, 2, 3, 1])
+    expect(assignmentPrompts(decodeAssignment(code)!)).toEqual(prompts)
+    expect(validCustom({ kind: 'tuner', bpm: 100, notes: [1, 2, 3, 1], lengths: [1, 1, 1, 2], offset: 0 })).toBe(false)
+    expect(decodeAssignment(encodeAssignment({ ...authored, parts: [{ ...authored.parts[0]!, skill: 'odd' }] }))).toBeNull()
   })
 })

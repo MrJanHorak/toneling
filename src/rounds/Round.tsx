@@ -1,4 +1,4 @@
-import type { Prompt } from '../game/prompts'
+import type { ChallengePrompt } from '../game/customMusic'
 import type { RoundResult } from '../game/result'
 import { AtlasRound } from './AtlasRound'
 import { KeyRound } from './KeyRound'
@@ -8,15 +8,23 @@ import { SequenceRound } from './SequenceRound'
 import { TunerRound } from './TunerRound'
 import { UnmaskRound } from './UnmaskRound'
 import { RoundHelp } from './RoundHelp'
+import { CreatedSingRound, CreatedTempoRound, CreatedTunerRound } from './CreatedRound'
 
 interface Props {
-  prompt: Prompt
+  prompt: ChallengePrompt
   onScored: (result: RoundResult) => void
   /** Whether rhythm rounds ask for the tempo. Left out, the player decides. */
   tempo?: boolean
 }
 
 function RoundContent({ prompt, onScored, tempo }: Props) {
+  if ('custom' in prompt) {
+    switch (prompt.custom) {
+      case 'tempo': return <CreatedTempoRound prompt={prompt} onScored={onScored} />
+      case 'tuner': return <CreatedTunerRound prompt={prompt} onScored={onScored} />
+      case 'sing': return <CreatedSingRound prompt={prompt} onScored={onScored} />
+    }
+  }
   switch (prompt.skill) {
     case 'key':
       return <KeyRound prompt={prompt} onScored={onScored} />

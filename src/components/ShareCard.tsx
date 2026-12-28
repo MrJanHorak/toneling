@@ -21,7 +21,7 @@ function ShareButton({ result, compact }: { result: DailyResult; compact?: boole
 }
 
 /** Rounds as rows of lit squares. */
-export function ScoreRows({ prompts, totals }: { prompts: readonly Prompt[]; totals: readonly number[] }) {
+export function ScoreRows({ prompts, totals }: { prompts: readonly Pick<Prompt, 'id' | 'skill'>[]; totals: readonly number[] }) {
   return (
     <ol className="flex flex-col gap-2.5">
       {prompts.map(({ id, skill }, i) => {

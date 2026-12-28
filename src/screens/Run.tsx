@@ -2,14 +2,14 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { ScoreBar } from '../components/ScoreBar'
 import { Button, Tape, accent, formatPoints } from '../components/ui'
-import type { Prompt } from '../game/prompts'
+import type { ChallengePrompt } from '../game/customMusic'
 import type { RoundResult } from '../game/result'
 import { MAX_ROUND } from '../game/scoring'
 import { Round } from '../rounds/Round'
 import { SKILLS } from './skills'
 
 function Progress({ prompts, totals, current }: {
-  prompts: readonly Prompt[]
+  prompts: readonly ChallengePrompt[]
   totals: readonly number[]
   current: number
 }) {
@@ -41,7 +41,7 @@ function Progress({ prompts, totals, current }: {
 /** Plays a fixed set of rounds once, in order, then shows `summary`. */
 export function Run({ title, prompts, totals, tempo, onScored, summary, finishOnLastScore = false }: {
   title: string
-  prompts: readonly Prompt[]
+  prompts: readonly ChallengePrompt[]
   /** Finished rounds. Playing resumes after them. */
   totals: readonly number[]
   /** Whether rhythm rounds ask for the tempo, so everyone is scored on the same things. */
