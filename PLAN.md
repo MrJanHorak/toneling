@@ -4,6 +4,8 @@ The next release should let a player discover a challenge, improve a score and s
 
 ## Implemented locally
 
+- The creator supports two measures of 4/4, tap input, 4–16 notes, all 24 major and natural minor keys, dotted durations and rests between notes.
+
 - Daily Practice delays key and map warmth hints. Melody retries mark errors without giving pitch direction. Free practice keeps the teaching aids.
 - Shared challenges retain a first result, a separate replay and a personal best while in Recent. Players can favorite links.
 - Community offers studio sets, paginated approved listings, filters, weekly prompts, skill recommendations and a daily bonus outside streak scoring. New approvals enter a future bonus pool.
@@ -20,6 +22,5 @@ The next release should let a player discover a challenge, improve a score and s
 
 ## Later milestones
 
-- Expand the editor with measures, rests, keys and tap input.
 - Add creator-controlled attribution, remix permissions, collections and following. Keep current submissions anonymous unless creators opt in.
 - Pilot private classrooms, assignments and reports after defining student permissions, retention and account deletion. Keep public rankings off until scores can be verified.

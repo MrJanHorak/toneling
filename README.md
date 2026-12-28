@@ -10,7 +10,7 @@ Toneling is a browser game for training your ear and discovering where tunes com
 - **Daily Practice:** five date-seeded rounds in melody, rhythm, key and geography, with a spoiler-free share card. A run is worth up to 25,000 points.
 - **Comebacks:** missed keys, intervals and subdivisions return for practice; two successful rounds clear a weak spot from the queue.
 - **Community** offers ten studio sets, reviewed player creations and an optional daily bonus. Browse and play as a guest. Sign in to submit your own work for review.
-- **Shared challenges:** choose modes and levels, write a four-beat rhythm or a four-to-eight-note melody, or make an odd-one-out version. Creators can also ask players to guess a written rhythm’s tempo, tune a shifted melody, or sing a melody back. Share a link with friends or a class. Sign in to keep a private library, share a saved link again, or load a copy to adapt it. Players can share their results as text.
+- **Shared challenges:** choose modes and levels, write a four- or eight-beat rhythm or a melody of 4–16 notes, or make an odd-one-out version. Creators can also ask players to guess a written rhythm’s tempo, tune a shifted melody, or sing a melody back. Share a link with friends or a class. Sign in to keep a private library, share a saved link again, or load a copy to adapt it. Players can share their results as text.
 
 | Mode | What you do |
 | --- | --- |
@@ -28,7 +28,14 @@ Every round has a **How to play** button with its rules. The dialog follows the 
 
 In a creator's **Sing my melody back** round, players need a microphone. The game checks the captured pitches in order; note timing is not graded. **Guess my rhythm’s tempo** asks for one BPM estimate. **Tune my shifted melody** offers up to three checks against the original. Creators can preview each before sharing. These rounds use the same per-device microphone privacy rules as the other singing rounds.
 
-The melody creator uses a treble staff in C major. Tap a note position to write its pitch, select its length as an eighth, quarter or half note, or use the letter-name controls with a keyboard. Existing shared melodies still open with the same notes.
+### Write your own music
+
+Under **Create → Mode**, choose **Write a rhythm** or **Write a melody**. Start at 60–160 BPM. Use **Play your music** to listen, **Stop preview** to interrupt playback and **Try it yourself** to play the challenge as a guest. A challenge code can hold up to 1,100 characters. Split long scores into separate links if needed.
+
+- **Rhythm.** Each group has four sixteenth-note slots. A blank beat is a rest. The first hit stays on. **Add second measure** extends the grid to eight beats in 4/4. You can also use two measures for tempo guesses and rhythm odd-one-out.
+- **Tap input.** Choose **Tap a pattern** and tap the pad or focus it and press Space. The first tap starts the pattern at the chosen tempo. Hits snap to the nearest sixteenth. **Use pattern** replaces the grid, **Start over** clears the take and **Cancel** keeps the old grid. Tap input uses no microphone.
+- **Melody.** Choose any major or natural minor key. Tap a staff position or select a numbered note and change its pitch or length. Add up to 16 notes. Choose eighth, quarter, dotted quarter, half or dotted half notes. **Rest after note** inserts half a beat, one beat or two beats before the next note. A plus sign between notes shows the rest length in beats.
+- **Playback.** Changing key keeps the scale degrees. Sing-back and pitch answers use only the notes. Rests affect playback timing. Old links without key or rest data still play in C major without added rests.
 
 ## Community and repeat play
 

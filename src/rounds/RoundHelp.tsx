@@ -35,7 +35,7 @@ function instructions(prompt: ChallengePrompt): string[] {
         'Check your arrows. You can change marked mistakes for a second try.',
       ] : [
         'Play the melody and use the opening chord as your home note.',
-        'Choose a scale note for each slot in order. Replay the melody or tonic drone whenever you need it. Singing is optional.',
+        'Choose one scale note per slot. Skip pauses between notes. Replay the melody or tonic drone as needed. Singing is optional.',
         'Check your notes. You can adjust marked mistakes for a second try.',
       ]
     case 'unmask':

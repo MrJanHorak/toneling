@@ -25,6 +25,7 @@ export interface OddPrompt {
   bpm: number
   /** Lengths for a creator's tune; generated odd-one-out rounds use equal notes. */
   lengths?: readonly number[]
+  rests?: readonly number[]
   clips: readonly OddClip[]
   /** Index of the one that doesn't match. */
   odd: number

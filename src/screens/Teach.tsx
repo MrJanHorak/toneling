@@ -147,7 +147,7 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
       </div>
 
       <section aria-label="Link" className="flex flex-col gap-4 rounded-2xl bg-panel p-5">
-        {!valid && <p role="alert" className="text-off">Check the music and tempo. Shared links can hold up to 1,100 characters.</p>}
+        {!valid && <p role="alert" className="text-off">{code.length > 1100 ? 'This challenge is too long for one link. Remove a part or split it into two challenges.' : 'Check the notes, beats and tempo (60–160 BPM).'}</p>}
         {valid && <output className="rounded-lg bg-desk p-3 text-sm break-all">{link}</output>}
         <div className="flex flex-wrap items-start gap-3">
           {valid && <><div><ShareText label="Copy the link" text={link} /></div>

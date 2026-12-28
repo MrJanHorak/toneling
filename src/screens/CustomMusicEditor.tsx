@@ -1,9 +1,12 @@
+import { usePlayer } from '../audio/usePlayer'
+import { TapPattern } from './TapPattern'
 import { useState } from 'react'
 import { engine } from '../audio/engine'
 import { oddScore, rhythmScore, sequenceScore } from '../audio/scores'
 import { Button } from '../components/ui'
-import { customPrompt, validCustom, type CustomMusic } from '../game/customMusic'
-import { MelodyStaffEditor } from './MelodyStaffEditor'
+import { keyName } from '../game/theory'
+import { MAX_NOTES, melodyKeys, customPrompt, validCustom, type CustomMusic } from '../game/customMusic'
+import { MelodyStaffEditor, staffNames } from './MelodyStaffEditor'
 
 export const starterMusic: Record<CustomMusic['kind'], CustomMusic> = {
   rhythm: { kind: 'rhythm', bpm: 96, beats: [1, 5, 3, 5] },
@@ -18,6 +21,9 @@ export const starterMusic: Record<CustomMusic['kind'], CustomMusic> = {
 const inputStyle = 'min-h-11 rounded-lg bg-raised px-2 text-cream ring-1 ring-line ring-inset'
 
 export function CustomMusicEditor({ value, onChange }: { value: CustomMusic; onChange: (value: CustomMusic) => void }) {
+  const { play, playing, stop } = usePlayer<'preview'>()
+  const scale = 'notes' in value ? value.scale ?? 0 : 0
+  const names = staffNames(scale)
   const [error, setError] = useState('')
 
   async function preview(variant = false) {
@@ -28,11 +34,11 @@ export function CustomMusicEditor({ value, onChange }: { value: CustomMusic; onC
     const prompt = customPrompt(value, 'preview')
     engine.stop()
     if ('custom' in prompt) {
-      if (prompt.custom === 'tempo') engine.play(rhythmScore(prompt.rhythm, { withPattern: true }))
-      else engine.play(sequenceScore(prompt.melody), prompt.custom === 'tuner' ? { detune: prompt.offset } : undefined)
-    } else if (prompt.skill === 'rhythm') engine.play(rhythmScore(prompt, { withPattern: true }))
-    else if (prompt.skill === 'sequence') engine.play(sequenceScore(prompt))
-    else engine.play(oddScore(prompt, variant ? prompt.odd : (prompt.odd + 1) % 5))
+      if (prompt.custom === 'tempo') play('preview', rhythmScore(prompt.rhythm, { withPattern: true }))
+      else play('preview', sequenceScore(prompt.melody), prompt.custom === 'tuner' ? { detune: prompt.offset } : undefined)
+    } else if (prompt.skill === 'rhythm') play('preview', rhythmScore(prompt, { withPattern: true }))
+    else if (prompt.skill === 'sequence') play('preview', sequenceScore(prompt))
+    else play('preview', oddScore(prompt, variant ? prompt.odd : (prompt.odd + 1) % 5))
   }
 
   const setBeat = (beat: number, slot: number) => {
@@ -43,24 +49,35 @@ export function CustomMusicEditor({ value, onChange }: { value: CustomMusic; onC
   }
 
   return (
-    <div className="col-span-2 flex flex-col gap-3 rounded-xl bg-desk p-3 sm:col-span-4">
+    <div className="col-span-2 flex min-w-0 flex-col gap-3 rounded-xl bg-desk p-3 sm:col-span-4">
       <label className="flex items-center gap-3 text-sm">Tempo
         <input className={`${inputStyle} w-24`} type="number" min="60" max="160" value={value.bpm}
           onChange={(event) => onChange({ ...value, bpm: Number(event.target.value) } as CustomMusic)} />
         BPM
       </label>
       {'beats' in value ? <>
-        <p className="text-sm text-muted">Tap the squares to place hits on four beats. The first hit anchors the pattern.</p>
-        <div className="grid grid-cols-4 gap-2">
+        <p className="text-sm text-muted">Each group is one beat in 4/4. Toggle sixteenth notes or clear an entire beat for a rest. Beat one starts with a hit.</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={() => {
+            if (value.beats.length === 4) onChange({ ...value, beats: [...value.beats, 0, 0, 0, 0] })
+            else if (window.confirm('Remove beats 5–8 and their hits?')) {
+              const beats = value.beats.slice(0, 4)
+              onChange(value.kind === 'odd-rhythm' ? { ...value, beats, changedBeat: Math.min(value.changedBeat, 3) } : { ...value, beats })
+            }
+          }}>{value.beats.length === 4 ? 'Add second measure' : 'Remove second measure'}</Button>
+        </div>
+        <TapPattern key={value.kind + value.bpm + '-' + value.beats.length} bpm={value.bpm} count={value.beats.length}
+          apply={beats => onChange({ ...value, beats })} />
+        <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 lg:grid-cols-4">
           {value.beats.map((mask, beat) => <div key={beat} role="group" aria-label={`Beat ${beat + 1}`} className="grid grid-cols-4 gap-1">
             {[0, 1, 2, 3].map((slot) => <button key={slot} type="button" aria-label={`Beat ${beat + 1}, slot ${slot + 1}`}
-              aria-pressed={Boolean(mask & (1 << slot))} onClick={() => setBeat(beat, slot)}
+              disabled={beat === 0 && slot === 0} aria-pressed={Boolean(mask & (1 << slot))} onClick={() => setBeat(beat, slot)}
               className="min-h-11 rounded-md bg-raised aria-pressed:bg-rhythm aria-pressed:text-ink">{slot === 0 ? beat + 1 : '·'}</button>)}
           </div>)}
         </div>
         {value.kind === 'odd-rhythm' && <div className="flex flex-wrap items-center gap-3 text-sm">
           <label>Change beat <select className={inputStyle} value={value.changedBeat} onChange={(event) => onChange({ ...value, changedBeat: Number(event.target.value) })}>
-            {[0, 1, 2, 3].map((beat) => <option key={beat} value={beat}>{beat + 1}</option>)}
+            {value.beats.map((_, beat) => <option key={beat} value={beat}>{beat + 1}</option>)}
           </select></label>
           <div role="group" aria-label={`Different hits for beat ${value.changedBeat + 1}`} className="grid grid-cols-4 gap-1">
             {[0, 1, 2, 3].map((slot) => <button key={slot} type="button" aria-label={`Different beat, slot ${slot + 1}`}
@@ -70,18 +87,24 @@ export function CustomMusicEditor({ value, onChange }: { value: CustomMusic; onC
           </div>
         </div>}
       </> : <>
-        <MelodyStaffEditor notes={value.notes} lengths={value.lengths}
+        <label className="flex flex-wrap items-center gap-2 text-sm">Key
+          <select className={inputStyle} value={scale} onChange={event => onChange({ ...value, scale: Number(event.target.value) })}>
+            {melodyKeys.map((key, i) => <option key={i} value={i}>{keyName(key)}</option>)}
+          </select>
+        </label>
+        <p className="text-sm text-muted">Changing key moves the whole melody. Add a rest after any note except the last. When playing or singing back, enter only the notes.</p>
+        <MelodyStaffEditor scale={scale} rests={value.rests} onRest={rests => onChange({ ...value, rests })} notes={value.notes} lengths={value.lengths}
           onChange={(notes, lengths) => onChange({ ...value, notes, lengths })} />
         <div className="flex flex-wrap gap-2">
-          <Button disabled={value.notes.length >= 8} onClick={() => onChange({ ...value, notes: [...value.notes, 1], lengths: [...value.lengths, 1] })}>Add note</Button>
-          <Button disabled={value.notes.length <= 4} onClick={() => onChange({ ...value, notes: value.notes.slice(0, -1), lengths: value.lengths.slice(0, -1) })}>Remove last note</Button>
+          <Button disabled={value.notes.length >= MAX_NOTES} onClick={() => onChange({ ...value, notes: [...value.notes, 1], lengths: [...value.lengths, 1], rests: value.rests && [...value.rests, 0] })}>Add note</Button>
+          <Button disabled={value.notes.length <= 4} onClick={() => onChange({ ...value, notes: value.notes.slice(0, -1), lengths: value.lengths.slice(0, -1), rests: value.rests?.slice(0, -1) })}>Remove last note</Button>
         </div>
         {value.kind === 'odd-melody' && <div className="flex flex-wrap items-center gap-3 text-sm">
           <label>Change note <select className={inputStyle} value={value.changedNote} onChange={(event) => onChange({ ...value, changedNote: Number(event.target.value) })}>
-            {value.notes.map((note, index) => <option key={index} value={index}>{index + 1} ({['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'][note - 1]})</option>)}
+            {value.notes.map((note, index) => <option key={index} value={index}>{index + 1} ({names[note - 1]})</option>)}
           </select></label>
           <label>Different pitch <select className={inputStyle} value={value.changedStep} onChange={(event) => onChange({ ...value, changedStep: Number(event.target.value) })}>
-            {['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'].map((name, index) => <option key={name} value={index + 1} disabled={index + 1 === value.notes[value.changedNote]}>{name}</option>)}
+            {names.map((name, index) => <option key={name} value={index + 1} disabled={index + 1 === value.notes[value.changedNote]}>{name}</option>)}
           </select></label>
         </div>}
         {value.kind === 'tuner' && <label className="flex flex-wrap items-center gap-2 text-sm">Starting pitch shift
@@ -91,6 +114,7 @@ export function CustomMusicEditor({ value, onChange }: { value: CustomMusic; onC
         </label>}
       </>}
       <div className="flex flex-wrap gap-2">
+        {playing && <Button variant="primary" onClick={stop}>Stop preview</Button>}
         <Button disabled={!validCustom(value)} onClick={() => void preview()}>Play {value.kind.startsWith('odd') ? 'matching version' : value.kind === 'tuner' ? 'shifted melody' : 'your music'}</Button>
         {value.kind.startsWith('odd') && <Button disabled={!validCustom(value)} onClick={() => void preview(true)}>Play different version</Button>}
       </div>

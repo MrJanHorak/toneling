@@ -18,9 +18,9 @@ export function NoteSlots({ slots, cursor, playing, itemName, onPick }: {
   onPick: (index: number) => void
 }) {
   return (
-    <ol className="flex justify-center gap-1.5 rounded-2xl bg-panel p-3 sm:gap-3 sm:p-5">
+    <ol className="flex flex-wrap justify-center gap-1.5 rounded-2xl bg-panel p-3 sm:gap-3 sm:p-5">
       {slots.map((slot, i) => (
-        <li key={i} className="flex min-w-0 flex-1 basis-0 flex-col items-center gap-2 sm:max-w-24">
+        <li key={i} className="flex min-w-11 max-w-24 flex-1 basis-0 flex-col items-center gap-2">
           <button
             type="button"
             disabled={cursor === null}
