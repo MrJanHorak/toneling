@@ -6,9 +6,11 @@ import { Button, Tape, accent } from '../components/ui'
 import { MAX_ASSIGNED, MAX_TITLE, encodeAssignment, roundCount } from '../game/assignment'
 import type { Assignment, AssignmentPart } from '../game/assignment'
 import { LEVEL_CHOICES } from '../game/levels'
+import { validCustom, type CustomMusic } from '../game/customMusic'
 import type { Skill } from '../game/prompts'
 import { field } from './Assigned'
 import { ChallengeLibrary } from './ChallengeLibrary'
+import { CustomMusicEditor, starterMusic } from './CustomMusicEditor'
 import { SKILLS, SKILL_IDS } from './skills'
 
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]!.toString(36)
@@ -31,10 +33,22 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
   ])
   const total = roundCount(parts)
   const code = encodeAssignment({ seed, title, parts })
+  const valid = parts.every((part) => !part.custom || validCustom(part.custom)) && code.length <= 1100
   const link = linkFor(code)
 
   const change = (id: number, patch: Partial<AssignmentPart>) =>
     setParts(parts.map((p) => (p.id === id ? { ...p, ...patch } : p)))
+
+  function changeMusic(id: number, music: CustomMusic) {
+    if (music.kind === 'odd-rhythm' && music.changedMask === music.beats[music.changedBeat]) {
+      music = { ...music, changedMask: music.changedMask ^ 1 }
+    }
+    if (music.kind === 'odd-melody') {
+      const changedNote = Math.min(music.changedNote, music.notes.length - 1)
+      music = { ...music, changedNote, changedStep: music.changedStep === music.notes[changedNote] ? music.changedStep % 8 + 1 : music.changedStep }
+    }
+    change(id, { custom: music })
+  }
 
   function loadCopy(assignment: Assignment) {
     setTitle(assignment.title)
@@ -69,26 +83,37 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
               Mode
               <select
                 className={field}
-                value={p.skill}
+                value={p.custom ? `custom-${p.custom.kind}` : p.skill}
                 onChange={(e) => {
-                  const skill = e.target.value as Skill
-                  change(p.id, { skill, level: LEVEL_CHOICES[skill][0]!.code })
+                  const kind = e.target.value.replace(/^custom-/, '')
+                  if (e.target.value.startsWith('custom-')) {
+                    const custom = structuredClone(starterMusic[kind as CustomMusic['kind']])
+                    change(p.id, { custom, skill: kind === 'rhythm' ? 'rhythm' : kind === 'melody' ? 'sequence' : 'odd', level: 'custom', count: 1 })
+                  } else {
+                    const skill = kind as Skill
+                    change(p.id, { custom: undefined, skill, level: LEVEL_CHOICES[skill][0]!.code })
+                  }
                 }}
               >
                 {SKILL_IDS.map((id) => <option key={id} value={id}>{SKILLS[id].name}</option>)}
+                <option value="custom-melody">Write a melody</option>
+                <option value="custom-rhythm">Write a rhythm</option>
+                <option value="custom-odd-melody">Melody odd-one-out</option>
+                <option value="custom-odd-rhythm">Rhythm odd-one-out</option>
               </select>
             </label>
-            <label className="col-span-2 flex flex-col gap-1 text-sm text-muted sm:col-span-1">
+            {!p.custom && <label className="col-span-2 flex flex-col gap-1 text-sm text-muted sm:col-span-1">
               Level
               <select className={field} value={p.level} onChange={(e) => change(p.id, { level: e.target.value })}>
                 {LEVEL_CHOICES[p.skill].map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
               </select>
-            </label>
-            <div role="group" aria-label={`Rounds in part ${i + 1}`} className="flex items-center gap-2">
+            </label>}
+            {p.custom && <CustomMusicEditor value={p.custom} onChange={(music) => changeMusic(p.id, music)} />}
+            {!p.custom && <div role="group" aria-label={`Rounds in part ${i + 1}`} className="flex items-center gap-2">
               <Button aria-label="One round less" disabled={p.count <= 1} onClick={() => change(p.id, { count: p.count - 1 })}>−</Button>
               <span className="min-w-20 text-center font-semibold">{p.count} {p.count === 1 ? 'round' : 'rounds'}</span>
               <Button aria-label="One round more" disabled={total >= MAX_ASSIGNED} onClick={() => change(p.id, { count: p.count + 1 })}>+</Button>
-            </div>
+            </div>}
             <Button variant="quiet" disabled={parts.length === 1} aria-label={`Remove part ${i + 1}`} onClick={() => setParts(parts.filter((q) => q.id !== p.id))}>
               Remove
             </Button>
@@ -110,15 +135,16 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
       </div>
 
       <section aria-label="Link" className="flex flex-col gap-4 rounded-2xl bg-panel p-5">
-        <output className="rounded-lg bg-desk p-3 text-sm break-all">{link}</output>
+        {!valid && <p role="alert" className="text-off">Check the music and tempo. Shared links can hold up to 1,100 characters.</p>}
+        {valid && <output className="rounded-lg bg-desk p-3 text-sm break-all">{link}</output>}
         <div className="flex flex-wrap items-start gap-3">
-          <div><ShareText label="Copy the link" text={link} /></div>
+          {valid && <><div><ShareText label="Copy the link" text={link} /></div>
           <a
             href={link} target="_blank" rel="noopener"
             className="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold underline decoration-line underline-offset-4 hover:decoration-cream"
           >
             Try it yourself
-          </a>
+          </a></>}
         </div>
         {!isPublic() && (
           <p className="text-sm text-pretty text-close">
@@ -129,7 +155,7 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
           Players can share their score as a short message when they finish. Scores are calculated on each player’s device.
         </p>
       </section>
-      {uid ? <ChallengeLibrary uid={uid} code={code} linkFor={linkFor} onLoad={loadCopy} />
+      {uid ? <ChallengeLibrary uid={uid} code={valid ? code : ''} linkFor={linkFor} onLoad={loadCopy} />
         : accountsEnabled && <p className="text-sm text-muted">
           <a href="#/account" className="text-cream underline underline-offset-4">Sign in</a> before building a challenge you want to keep in your account.
         </p>}

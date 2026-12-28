@@ -9,7 +9,7 @@ Toneling is a browser game for training your ear and discovering where tunes com
 - **Learning path:** ten lessons progress from melodic shape and basic rhythm to full-scale melodies and syncopation. Complete two rounds at 700/1,000 or better to finish a lesson, or choose any lesson in any order.
 - **Daily Practice:** five date-seeded rounds in melody, rhythm, key and geography, with a spoiler-free share card. A run is worth up to 25,000 points.
 - **Comebacks:** missed keys, intervals and subdivisions return for practice; two successful rounds clear a weak spot from the queue.
-- **Shared challenges:** choose modes and levels, then share a link with up to 20 rounds with friends or a class. Sign in to keep a private library, share a saved link again, or load a copy to adapt it. Players can share their results as text.
+- **Shared challenges:** choose modes and levels, write a four-beat rhythm or a four-to-eight-note melody, or make an odd-one-out version. Share a link with friends or a class. Sign in to keep a private library, share a saved link again, or load a copy to adapt it. Players can share their results as text.
 
 | Mode | What you do |
 | --- | --- |
@@ -74,7 +74,7 @@ The account and rules flow still needs live-project and real-device testing. Fir
 
 - **Learning path.** `#/path` recommends ten short lessons, from contour and simple rhythm to full-scale melodies and syncopation. Players can choose any lesson. Two rounds scoring at least 700/1,000 complete a lesson; progress is saved locally and lesson rounds also update the normal skill and comeback records. Lesson settings do not change the player's free-practice settings.
 - **Comebacks.** A missed key, interval or subdivision is owed two good rounds (`owed` in `save.ts`). Half of the practice rounds bring one back if the level allows it, but never the one from a moment ago. `#/comebacks` plays the queue. Prompt generators take the weak spot as an optional `focus`. Without one, a seed gives the same round as before.
-- **Shared challenges.** `#/challenge` builds a link that holds the version, seed, rounds and title (`assignment.ts`). Keep mode letters and level codes stable for existing links. Changes to a prompt generator can change the questions behind existing links.
+- **Shared challenges.** `#/challenge` builds a link that holds the version, seed, rounds and title (`assignment.ts`). Existing preset-only links keep version 1. Links containing written music use version 2 and store the notes or beats in the URL, so a creator can share them without an account. Keep mode letters and level codes stable for existing links. Changes to a prompt generator can change the questions behind existing preset links.
 - **Microphone.** Off until the player switches it on, and closed when they leave the mode or hide the tab. Nothing is recorded, stored or sent. While claps are graded, the clicks stop after the count-in, so the microphone can't hear them. Claps have their own calibration.
 
 ## Phase 4 validation checklist

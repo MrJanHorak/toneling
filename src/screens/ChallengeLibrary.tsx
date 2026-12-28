@@ -59,7 +59,7 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad }: {
     <section aria-labelledby="challenge-library" className="flex flex-col gap-4 rounded-2xl bg-panel p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tape as="h2" className="text-2xl"><span id="challenge-library">Saved challenges</span></Tape>
-        <Button variant="primary" disabled={busy || loadState !== 'ready' || alreadySaved} onClick={() => void save()}>
+        <Button variant="primary" disabled={busy || loadState !== 'ready' || alreadySaved || !code} onClick={() => void save()}>
           {alreadySaved ? 'Challenge saved' : 'Save this challenge'}
         </Button>
       </div>

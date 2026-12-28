@@ -63,7 +63,7 @@ function Play({ code, assignment }: { code: string; assignment: Assignment }) {
               {assignment.parts.map((p, i) => (
                 <li key={i}>
                   <span className="font-semibold">{p.count} × {SKILLS[p.skill].name}</span>
-                  <span className="text-muted"> ({choiceOf(p).label})</span>
+                  <span className="text-muted"> ({p.custom ? 'Your music' : choiceOf(p).label})</span>
                 </li>
               ))}
             </ul>
