@@ -5,7 +5,8 @@ import type { Assignment } from './assignment'
 import { LEVEL_CHOICES } from './levels'
 import type { Skill } from './prompts'
 import { assignmentText } from './share'
-import { customPrompt, validCustom } from './customMusic'
+import { validCustom } from './customMusic'
+import { oddScore, rhythmScore, sequenceScore } from '../audio/scores'
 
 const week: Assignment = {
   seed: 'x7f3q2',
@@ -88,7 +89,15 @@ describe('assignment links', () => {
     expect(decodeAssignment(code)).toEqual(authored)
     const prompts = assignmentPrompts(decodeAssignment(code)!)
     expect(prompts.map((prompt) => prompt.skill)).toEqual(['rhythm', 'sequence', 'odd', 'odd'])
-    expect((prompts[0] as ReturnType<typeof customPrompt> & { onsets: number[] }).onsets).toEqual([0, 1, 1.5, 2, 2.25, 3, 3.5])
+    if (prompts[0]?.skill !== 'rhythm' || prompts[1]?.skill !== 'sequence' || prompts[2]?.skill !== 'odd' || prompts[3]?.skill !== 'odd') throw new Error('Wrong authored prompt type')
+    expect(prompts[0].onsets).toEqual([0, 1, 1.5, 2, 2.25, 3, 3.5])
+    expect(rhythmScore(prompts[0], { withPattern: true }).events.length).toBeGreaterThan(0)
+    expect(prompts[1].melody.map((note) => note.beat)).toEqual([0, 1, 1.5, 2])
+    expect(sequenceScore(prompts[1]).events.length).toBeGreaterThan(0)
+    expect(oddScore(prompts[2], prompts[2].odd).events.length).toBeGreaterThan(0)
+    const oddTune = oddScore(prompts[3], prompts[3].odd)
+    expect(oddTune.events.map((event) => event.beat)).toEqual([0, 1, 2, 3])
+    expect(oddTune.events.at(-1)?.durationBeats).toBe(2)
     expect(assignmentPrompts(decodeAssignment(code)!)).toEqual(prompts)
     expect(encodeAssignment(week)).toMatch(/^1\./)
   })

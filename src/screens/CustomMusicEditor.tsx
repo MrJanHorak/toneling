@@ -55,9 +55,12 @@ export function CustomMusicEditor({ value, onChange }: { value: CustomMusic; onC
           <label>Change beat <select className={inputStyle} value={value.changedBeat} onChange={(event) => onChange({ ...value, changedBeat: Number(event.target.value) })}>
             {[0, 1, 2, 3].map((beat) => <option key={beat} value={beat}>{beat + 1}</option>)}
           </select></label>
-          <label>Different hits <select className={inputStyle} value={value.changedMask} onChange={(event) => onChange({ ...value, changedMask: Number(event.target.value) })}>
-            {Array.from({ length: 16 }, (_, mask) => <option key={mask} value={mask} disabled={mask === value.beats[value.changedBeat]}>{mask.toString(2).padStart(4, '0')}</option>)}
-          </select></label>
+          <div role="group" aria-label={`Different hits for beat ${value.changedBeat + 1}`} className="grid grid-cols-4 gap-1">
+            {[0, 1, 2, 3].map((slot) => <button key={slot} type="button" aria-label={`Different beat, slot ${slot + 1}`}
+              aria-pressed={Boolean(value.changedMask & (1 << slot))}
+              onClick={() => onChange({ ...value, changedMask: value.changedMask ^ (1 << slot) })}
+              className="min-h-11 min-w-11 rounded-md bg-raised aria-pressed:bg-odd aria-pressed:text-ink">{slot + 1}</button>)}
+          </div>
         </div>}
       </> : <>
         <p className="text-sm text-muted">Write four to eight scale notes. Choose each note’s length in beats.</p>
