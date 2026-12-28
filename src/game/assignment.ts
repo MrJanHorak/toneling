@@ -3,12 +3,14 @@ import type { LevelChoice } from './levels'
 import { makePrompt } from './make'
 import type { Levels } from './make'
 import type { Prompt, Skill } from './prompts'
+import { customPrompt, validCustom, type CustomMusic } from './customMusic'
 
 export interface AssignmentPart {
   skill: Skill
   /** A code from LEVEL_CHOICES. */
   level: string
   count: number
+  custom?: CustomMusic
 }
 
 export interface Assignment {
@@ -37,12 +39,35 @@ const encodeText = (text: string) =>
  * version, seed, rounds as mode + level + "x" + count, and the title. No server keeps anything.
  */
 export function encodeAssignment({ seed, title, parts }: Assignment): string {
+  if (parts.some((part) => part.custom)) {
+    const payload = JSON.stringify({ seed, title: title.trim().slice(0, MAX_TITLE), parts })
+    return `2.${btoa(Array.from(new TextEncoder().encode(payload), (byte) => String.fromCharCode(byte)).join('')).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')}`
+  }
   const rounds = parts.map((p) => `${LETTERS[p.skill]}${p.level}x${p.count}`).join('-')
   return [VERSION, seed, rounds, encodeText(title.trim().slice(0, MAX_TITLE))].join('.')
 }
 
 /** Reads a link. Returns null for anything that isn't a complete, valid assignment. */
 export function decodeAssignment(code: string): Assignment | null {
+  if (code.startsWith('2.')) {
+    if (code.length > 1100 || !/^2\.[A-Za-z0-9_-]+$/.test(code)) return null
+    try {
+      const encoded = code.slice(2).replaceAll('-', '+').replaceAll('_', '/')
+      const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0))
+      const data: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return null
+      const { seed, title, parts } = data as Record<string, unknown>
+      if (typeof seed !== 'string' || !/^[a-z0-9]{1,16}$/.test(seed) || typeof title !== 'string' || title.length > MAX_TITLE || !Array.isArray(parts) || parts.length < 1 || parts.length > MAX_ASSIGNED) return null
+      for (const part of parts as AssignmentPart[]) {
+        if (!part || typeof part !== 'object' || !Number.isInteger(part.count) || part.count < 1 || part.count > MAX_ASSIGNED) return null
+        if (part.custom) {
+          if (part.count !== 1 || part.level !== 'custom' || !validCustom(part.custom) || part.skill !== (part.custom.kind === 'rhythm' ? 'rhythm' : part.custom.kind === 'melody' ? 'sequence' : 'odd')) return null
+        } else if (!Object.hasOwn(LEVEL_CHOICES, part.skill) || !LEVEL_CHOICES[part.skill].some((choice) => choice.code === part.level)) return null
+      }
+      if (roundCount(parts) > MAX_ASSIGNED) return null
+      return { seed, title, parts }
+    } catch { return null }
+  }
   const [version, seed, rounds, title = '', ...rest] = code.split('.')
   if (version !== VERSION || !seed || !/^[a-z0-9]{1,16}$/.test(seed) || !rounds || rest.length > 0) return null
   const parts: AssignmentPart[] = []
@@ -75,5 +100,7 @@ const BASE: Levels = {
 export function assignmentPrompts({ seed, parts }: Assignment): Prompt[] {
   return parts
     .flatMap((part) => Array.from({ length: part.count }, () => part))
-    .map((part, i) => makePrompt(part.skill, { ...BASE, ...choiceOf(part).levels }, `class:${seed}:${i}`))
+    .map((part, i) => part.custom
+      ? customPrompt(part.custom, `class:${seed}:${i}`)
+      : makePrompt(part.skill, { ...BASE, ...choiceOf(part).levels }, `class:${seed}:${i}`))
 }

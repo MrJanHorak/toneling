@@ -178,7 +178,7 @@ export function pulseScore(bpm: number): Score {
 }
 
 /** One of the five clips of Odd-Sound-Out. */
-export function oddScore({ clips, bpm }: OddPrompt, index: number): Score {
+export function oddScore({ clips, bpm, lengths }: OddPrompt, index: number): Score {
   const clip = clips[index]!
   switch (clip.kind) {
     case 'chord':
@@ -200,11 +200,13 @@ export function oddScore({ clips, bpm }: OddPrompt, index: number): Score {
     case 'sound':
     case 'tune': {
       const { key, steps } = clip
+      const durations = clip.kind === 'tune' ? lengths : undefined
+      const beats = steps.map((_, note) => durations?.slice(0, note).reduce((sum, duration) => sum + duration, 0) ?? note)
       return {
         bpm,
-        lengthBeats: steps.length + 1,
-        events: steps.map((step, beat) => ({
-          beat, durationBeats: beat === steps.length - 1 ? 1.8 : 1, voice: 'melody', midi: [stepToMidi(step, key)],
+        lengthBeats: durations ? durations.reduce((sum, duration) => sum + duration, 0) + 0.5 : steps.length + 1,
+        events: steps.map((step, note) => ({
+          beat: beats[note]!, durationBeats: durations?.[note] ?? (note === steps.length - 1 ? 1.8 : 1), voice: 'melody', midi: [stepToMidi(step, key)],
         })),
         // The rest of the band has nothing to play here.
         ...(clip.kind === 'sound' && { band: { bass: 'upright', harmony: 'nylon', melody: clip.lead } }),

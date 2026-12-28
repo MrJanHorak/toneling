@@ -5,6 +5,7 @@ import type { Assignment } from './assignment'
 import { LEVEL_CHOICES } from './levels'
 import type { Skill } from './prompts'
 import { assignmentText } from './share'
+import { customPrompt, validCustom } from './customMusic'
 
 const week: Assignment = {
   seed: 'x7f3q2',
@@ -70,5 +71,34 @@ describe('assignment links', () => {
   it('formats a shared challenge result', () => {
     const text = assignmentText({ title: 'Week 3', name: ' Ada ', totals: [5000, 2500], skills: ['key', 'rhythm'] })
     expect(text).toBe('Toneling challenge: Week 3\nAda\n7,500 / 10,000\n🎹 🟩🟩🟩🟩🟩 5,000\n🥁 🟩🟩🟩⬛⬛ 2,500')
+  })
+
+  it('round-trips original rhythm, melody, and odd-one-out parts without changing published links', () => {
+    const authored: Assignment = {
+      seed: 'new12', title: 'A friend’s tune 🎵',
+      parts: [
+        { skill: 'rhythm', level: 'custom', count: 1, custom: { kind: 'rhythm', bpm: 96, beats: [1, 5, 3, 5] } },
+        { skill: 'sequence', level: 'custom', count: 1, custom: { kind: 'melody', bpm: 100, notes: [1, 2, 3, 1], lengths: [1, 0.5, 0.5, 2] } },
+        { skill: 'odd', level: 'custom', count: 1, custom: { kind: 'odd-rhythm', bpm: 90, beats: [1, 5, 3, 5], changedBeat: 1, changedMask: 7 } },
+        { skill: 'odd', level: 'custom', count: 1, custom: { kind: 'odd-melody', bpm: 100, notes: [1, 2, 3, 1], lengths: [1, 1, 1, 2], changedNote: 2, changedStep: 4 } },
+      ],
+    }
+    const code = encodeAssignment(authored)
+    expect(code.length).toBeLessThan(1100)
+    expect(decodeAssignment(code)).toEqual(authored)
+    const prompts = assignmentPrompts(decodeAssignment(code)!)
+    expect(prompts.map((prompt) => prompt.skill)).toEqual(['rhythm', 'sequence', 'odd', 'odd'])
+    expect((prompts[0] as ReturnType<typeof customPrompt> & { onsets: number[] }).onsets).toEqual([0, 1, 1.5, 2, 2.25, 3, 3.5])
+    expect(assignmentPrompts(decodeAssignment(code)!)).toEqual(prompts)
+    expect(encodeAssignment(week)).toMatch(/^1\./)
+  })
+
+  it('rejects malformed authored patterns and tampered links', () => {
+    expect(validCustom({ kind: 'rhythm', bpm: 96, beats: [0, 5, 3, 5] })).toBe(false)
+    expect(validCustom({ kind: 'melody', bpm: 96, notes: [1, 2, 3, 9], lengths: [1, 1, 1, 1] })).toBe(false)
+    expect(validCustom({ kind: 'odd-rhythm', bpm: 96, beats: [1, 5, 3, 5], changedBeat: 1, changedMask: 5 })).toBe(false)
+    const invalid: Assignment = { seed: 'abc', title: '', parts: [{ skill: 'rhythm', level: 'custom', count: 1, custom: { kind: 'rhythm', bpm: 96, beats: [0, 5, 3, 5] } }] }
+    expect(decodeAssignment(encodeAssignment(invalid))).toBeNull()
+    expect(decodeAssignment('2.' + 'A'.repeat(1100))).toBeNull()
   })
 })
