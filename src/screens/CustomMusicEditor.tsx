@@ -3,6 +3,7 @@ import { engine } from '../audio/engine'
 import { oddScore, rhythmScore, sequenceScore } from '../audio/scores'
 import { Button } from '../components/ui'
 import { customPrompt, validCustom, type CustomMusic } from '../game/customMusic'
+import { MelodyStaffEditor } from './MelodyStaffEditor'
 
 export const starterMusic: Record<CustomMusic['kind'], CustomMusic> = {
   rhythm: { kind: 'rhythm', bpm: 96, beats: [1, 5, 3, 5] },
@@ -69,27 +70,18 @@ export function CustomMusicEditor({ value, onChange }: { value: CustomMusic; onC
           </div>
         </div>}
       </> : <>
-        <p className="text-sm text-muted">Write four to eight scale notes. Choose each note’s length in beats.</p>
-        <div className="flex flex-wrap gap-2">
-          {value.notes.map((note, index) => <div key={index} className="flex flex-col gap-1 rounded-lg bg-panel p-2 text-xs">
-            <label>Note {index + 1}<select className={inputStyle} value={note} onChange={(event) => onChange({ ...value, notes: value.notes.with(index, Number(event.target.value)) })}>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((step) => <option key={step} value={step}>{step}</option>)}
-            </select></label>
-            <label>Beats<select className={inputStyle} value={value.lengths[index]} onChange={(event) => onChange({ ...value, lengths: value.lengths.with(index, Number(event.target.value)) })}>
-              {[0.5, 1, 2].map((length) => <option key={length} value={length}>{length}</option>)}
-            </select></label>
-          </div>)}
-        </div>
+        <MelodyStaffEditor notes={value.notes} lengths={value.lengths}
+          onChange={(notes, lengths) => onChange({ ...value, notes, lengths })} />
         <div className="flex flex-wrap gap-2">
           <Button disabled={value.notes.length >= 8} onClick={() => onChange({ ...value, notes: [...value.notes, 1], lengths: [...value.lengths, 1] })}>Add note</Button>
           <Button disabled={value.notes.length <= 4} onClick={() => onChange({ ...value, notes: value.notes.slice(0, -1), lengths: value.lengths.slice(0, -1) })}>Remove last note</Button>
         </div>
         {value.kind === 'odd-melody' && <div className="flex flex-wrap items-center gap-3 text-sm">
           <label>Change note <select className={inputStyle} value={value.changedNote} onChange={(event) => onChange({ ...value, changedNote: Number(event.target.value) })}>
-            {value.notes.map((_, index) => <option key={index} value={index}>{index + 1}</option>)}
+            {value.notes.map((note, index) => <option key={index} value={index}>{index + 1} ({['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'][note - 1]})</option>)}
           </select></label>
           <label>Different pitch <select className={inputStyle} value={value.changedStep} onChange={(event) => onChange({ ...value, changedStep: Number(event.target.value) })}>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((step) => <option key={step} value={step} disabled={step === value.notes[value.changedNote]}>{step}</option>)}
+            {['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'].map((name, index) => <option key={name} value={index + 1} disabled={index + 1 === value.notes[value.changedNote]}>{name}</option>)}
           </select></label>
         </div>}
         {value.kind === 'tuner' && <label className="flex flex-wrap items-center gap-2 text-sm">Starting pitch shift

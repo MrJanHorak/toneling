@@ -27,6 +27,8 @@ Every round has a **How to play** button with its rules. Toneling also gives hin
 
 In a creator's **Sing my melody back** round, players need a microphone. The game checks the captured pitches in order; note timing is not graded. **Guess my rhythm’s tempo** asks for one BPM estimate. **Tune my shifted melody** offers up to three checks against the original. Creators can preview each before sharing. These rounds use the same per-device microphone privacy rules as the other singing rounds.
 
+The melody creator uses a treble staff in C major. Tap a note position to write its pitch, select its length as an eighth, quarter or half note, or use the letter-name controls with a keyboard. Existing shared melodies still open with the same notes.
+
 ## Run it
 
 npm requires Node.js 24.12 or later for the Firebase SDK's supported runtime.
