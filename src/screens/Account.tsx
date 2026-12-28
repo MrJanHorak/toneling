@@ -1,3 +1,4 @@
+import { ProgressBackup } from './ProgressBackup'
 import { useState, type ReactNode } from 'react'
 import { createUserWithEmailAndPassword, GoogleAuthProvider, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth'
 import { chooseStartingProgress, discardUnsyncedAndReload, discardUnsyncedAndSignOut, downloadUnsynced, leaveAccount, retryLoad, retrySync, useAccount } from '../account/account'
@@ -92,7 +93,7 @@ export function Account() {
       <div className="flex flex-col gap-2 rounded-xl bg-desk p-4">
         <p className="wrap-break-word">Signed in as <strong>{account.user.email ?? 'your Google account'}</strong>.</p>
         <p role="status" className="text-sm text-muted">{account.sync === 'saved' ? 'Progress saved to your account.' : account.sync === 'saving' ? 'Saving progress…'
-        : account.sync === 'conflict' ? 'Progress changed on another device. Your recent changes are still in this tab; do not close it. Contact the app owner before continuing.'
+        : account.sync === 'conflict' ? 'Progress changed on another device. Your recent changes are still in this tab; do not close it. Download your unsaved progress before reloading. You can preview it below after reloading.'
         : 'Progress has not synced. Keep this tab open, check your connection, and retry.'}</p>
       </div>
       {account.sync === 'error' && <Button onClick={retrySync}>Retry sync</Button>}
@@ -104,6 +105,7 @@ export function Account() {
         if (window.confirm('Discard the unsaved progress in this tab and sign out? Download a copy first if you want to keep it.')) void act(discardUnsyncedAndSignOut)
       }}>Discard unsaved progress and sign out</Button>}
       <AccountProgress />
+      <ProgressBackup key={account.user.uid} />
       <a href="#/challenge" className="inline-flex min-h-11 items-center self-start font-semibold underline decoration-line underline-offset-4 hover:decoration-cream">Create or open a challenge</a>
       <Button className="self-start" disabled={account.sync !== 'saved' || busy} onClick={() => void act(leaveAccount)}>Sign out</Button>
       <p className="text-sm text-muted">On a shared computer, sign out when you finish playing.</p>

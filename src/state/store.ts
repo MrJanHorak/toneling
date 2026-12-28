@@ -20,7 +20,7 @@ const notify = () => listeners.forEach((l) => l())
 
 export const getSave = () => data
 
-export function updateSave(change: (data: SaveData) => SaveData) {
+export function updateSave(change: (data: SaveData) => SaveData, requireStorage = false) {
   const before = data
   data = change(data)
   if (accountActive) {
@@ -38,6 +38,10 @@ export function updateSave(change: (data: SaveData) => SaveData) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
     } catch {
+      if (requireStorage) {
+        data = before
+        throw Error('Guest storage unavailable')
+      }
       // Still playable: progress just lasts for this visit.
     }
   }

@@ -16,7 +16,10 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/submissions/$(id)).data;
     }
     match /submissions/{id} {
-      allow read: if moderator() || isOwner(resource.data.uid);
+      // An ID lookup can include the owner's saved drafts that were never submitted.
+      allow read: if moderator() || (resource != null && isOwner(resource.data.uid))
+        || (resource == null && request.auth != null
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid)/challenges/$(id)));
       allow create: if isOwner(request.resource.data.uid)
         && request.resource.data.keys().hasOnly(['uid','code','daily','createdAt'])
         && request.resource.data.daily is bool

@@ -1,5 +1,5 @@
 import { bonusCutoff, selectBonus } from '../game/community'
-import { type QueryDocumentSnapshot, startAfter, deleteDoc, collection, doc, getDocFromServer, getDocsFromServer, limit, orderBy, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
+import { documentId, type QueryDocumentSnapshot, startAfter, deleteDoc, collection, doc, getDocFromServer, getDocsFromServer, limit, orderBy, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from './firebase'
 import { decodeAssignment } from '../game/assignment'
 
@@ -43,9 +43,27 @@ export async function listings(day: string, after?: QueryDocumentSnapshot): Prom
   return { rows, cursor, pick: selectBonus(day, pool) }
 }
 
-export async function submissions(uid: string) {
-  const docs = await getDocsFromServer(query(collection(database(), 'submissions'), where('uid', '==', uid)))
-  return docs.docs.map(d => d.id)
+// Keep ID lookups bounded, including when refreshing a library with several loaded pages.
+export const LIBRARY_PAGE = 20
+// Each missing submission can cost one rules lookup for its private draft.
+const STATUS_BATCH = 8
+export interface SubmissionStatus { published: boolean; daily: boolean }
+
+async function matching(collectionName: string, ids: string[], uid?: string) {
+  if (!ids.length) return []
+  const source = collection(database(), collectionName)
+  const base = uid ? query(source, where('uid', '==', uid)) : source
+  return (await getDocsFromServer(query(base, where(documentId(), 'in', ids), limit(LIBRARY_PAGE)))).docs
+}
+
+export async function submissions(uid: string, ids: string[]) {
+  const result = new Map<string, SubmissionStatus>()
+  for (let i = 0; i < ids.length; i += STATUS_BATCH) {
+    const owned = await matching('submissions', ids.slice(i, i + STATUS_BATCH), uid)
+    const publicIds = new Set((await matching('community', owned.map(d => d.id))).map(d => d.id))
+    for (const d of owned) result.set(d.id, { published: publicIds.has(d.id), daily: d.get('daily') === true })
+  }
+  return result
 }
 
 export function submit(uid: string, item: Listing) {
@@ -53,28 +71,40 @@ export function submit(uid: string, item: Listing) {
   return setDoc(doc(database(), 'submissions', id), { uid, code, daily, createdAt: serverTimestamp() })
 }
 
-export async function withdraw(id: string) {
+export async function withdraw(id: string, removeReport = false) {
   const store = database()
   const batch = writeBatch(store)
   batch.delete(doc(store, 'community', id))
   batch.delete(doc(store, 'submissions', id))
+  if (removeReport) batch.delete(doc(store, 'reports', id))
   await batch.commit()
 }
 
-export async function reviewQueue(uid: string) {
+export async function isModerator(uid: string) {
+  return (await getDocFromServer(doc(database(), 'moderators', uid))).exists()
+}
+
+export type Queue = 'submissions' | 'reports'
+export interface ReviewItem extends Listing { published: boolean; own: boolean; missing: boolean }
+
+export async function reviewQueue(uid: string, queue: Queue, cursor?: QueryDocumentSnapshot) {
   const store = database()
-  if (!(await getDocFromServer(doc(store, 'moderators', uid))).exists()) return null
-  const docs = await getDocsFromServer(query(collection(store, 'submissions'), orderBy('createdAt', 'desc'), limit(40)))
-  const flags = await getDocsFromServer(query(collection(store, 'reports'), limit(40)))
-  const byId = new Map(docs.docs.map(d => [d.id, d]))
-  const reported = new Set(flags.docs.map(d => d.id))
-  const ids = new Set([...reported, ...byId.keys()])
-  return Promise.all([...ids].map(async id => {
-    const d = byId.get(id) ?? await getDocFromServer(doc(store, 'submissions', id))
-    const { code, daily, uid: author } = d.data() ?? {}
-    const published = (await getDocFromServer(doc(store, 'community', d.id))).exists()
-    return { id: d.id, flagged: reported.has(id), code: String(code), daily: !!daily, published, own: uid === author }
-  }))
+  const newest = query(collection(store, queue), orderBy('createdAt', 'desc'), limit(LIBRARY_PAGE))
+  const page = await getDocsFromServer(cursor ? query(newest, startAfter(cursor)) : newest)
+  const ids = page.docs.map(d => d.id)
+  const [drafts, live] = await Promise.all([
+    queue === 'reports' ? matching('submissions', ids) : page.docs,
+    matching('community', ids),
+  ])
+  const byId = new Map(drafts.map(d => [d.id, d]))
+  const published = new Set(live.map(d => d.id))
+  const rows: ReviewItem[] = ids.map(id => {
+    const draft = byId.get(id)
+    const { code, daily, uid: author } = draft?.data() ?? {}
+    return { id, code: String(code ?? ''), daily: daily === true, published: published.has(id),
+      own: uid === author, missing: !draft }
+  })
+  return { rows, cursor: page.size === LIBRARY_PAGE ? page.docs.at(-1) : undefined }
 }
 
 export function publish({ id, code, daily }: Listing) {

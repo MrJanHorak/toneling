@@ -62,7 +62,11 @@ A shared challenge keeps the first scored run for sharing. Play again saves a se
 4. Reviewers open **Community → Moderator review**, play each submission, check its title and contents for personal information, appropriateness, rights and playability, then approve or remove it. A second reviewer is needed for a reviewer's own work. Approved listings expose only the challenge code (including title and music), bonus permission and publication time.
 5. Signed-in players can flag a listing for review. Reviewers can dismiss a report or remove the listing. Authors can withdraw from the saved library before deleting the private copy. Withdrawal removes discovery. Previously distributed links remain playable.
 
-The gallery requests pages of 40 listings. Moderation shows the newest 40 submissions plus up to 40 reports. Before wider rollout, add moderation pagination and rate limits, then run the [release checks](docs/device-validation.md) with separate reviewer and player accounts.
+The gallery loads 40 listings at a time. Under **Create → Saved challenges**, use **Load older challenges** for the next 20 private saves. **Refresh sharing status** checks the loaded items without reloading the builder. Private means no current submission. Pending review means a reviewer has yet to publish it. Published means the listing is public. Daily bonus allowed records your permission and does not guarantee selection. A removed submission returns to Private. If the check fails, sharing and deletion stay disabled until a successful refresh.
+
+**Moderator review** opens separate Submissions and Reports queues. Each loads 20 items at a time, newest first. Open a challenge in a separate tab to play it. Use **Approve** to publish, **Remove** to take down the listing and submission together, or **Dismiss report** to close a report without changing a listing. None of these actions deletes the creator’s private copy. If a creator already withdrew a reported challenge, dismiss the remaining report.
+
+**Deployment order** — publish the updated Firestore rules before rolling out this client. The previous rules can reject mixed status checks on private and submitted items. Verify each role in a test project using the [release checks](docs/device-validation.md). No new collection or data migration is required.
 
 ## Run it
 
@@ -89,9 +93,17 @@ Accounts use Firebase Authentication and Cloud Firestore. Guest play works witho
 2. Create the default Cloud Firestore database in production mode. Choose its location carefully. Review `firestore.rules` and publish those rules to the project; deploying them replaces the project's existing Firestore rules. For example, after signing in with the Firebase CLI, run `firebase deploy --project YOUR_PROJECT_ID --only firestore:rules`.
 3. Copy `.env.example` to `.env.local` and fill in the web app configuration from Firebase project settings. Set the same variables in the deployment environment before building. These values identify the web app; do not put a service-account key or other private credentials in frontend variables.
 
-When an account first signs in, the player chooses whether to copy the browser's guest progress or start fresh. Existing account progress is loaded separately. Microphone timing calibration stays on the device. Sign-in lasts for the browser session to suit shared computers; players should also sign out when finished. Open Account to check that progress has saved before signing out or closing the page. An exclamation mark beside Account means a save needs attention. If a save fails or another session changes the same account, the app offers a download of unsaved progress and requires a choice before discarding it; importing that download is not yet supported.
+When an account first signs in, the player chooses whether to copy the browser's guest progress or start fresh. Existing account progress is loaded separately. Microphone timing calibration stays on the device. Sign-in lasts for the browser session to suit shared computers; players should also sign out when finished. Open Account to check that progress has saved before signing out or closing the page. An exclamation mark beside Account means a save needs attention. If a save fails or another session changes the same account, the app offers a download of unsaved progress and requires a choice before discarding it. You can restore that download after resolving the save issue.
 
 The account and rules flow still needs live-project and real-device testing. Firebase rules can be checked locally with the Firestore emulator and `scripts/test-firestore-rules.mjs`; never point the emulator test at a real project.
+
+## Back up and restore progress
+
+Guests can open **Back up or restore guest progress** at the bottom of Home. Signed-in players use **Account → Back up or restore account progress**. Download the JSON file and keep it private. It includes settings, practice and lesson records, streaks, recent challenge links, results and favorites. Saved creator challenges and publication status stay in your library. Tap and clap calibration stay on the current device.
+
+1. Choose a trusted Toneling progress file or an unsaved-progress download (up to 2 MB). Review the current and backup summaries. Selecting a file changes nothing.
+2. Choose **Cancel** to keep the current progress. To restore, choose **Replace guest progress** or **Replace account progress**. This replaces progress without merging. The app starts a download of the previous progress first. Keep a separate backup if your browser blocks downloads.
+3. For an account, wait for the saved message before leaving. The replacement syncs across devices. If you have a conflict, first download unsaved progress, reload the account save and compare it with your file before replacing anything.
 
 ## Structure
 
@@ -140,7 +152,7 @@ See [PLAN.md](PLAN.md) for release status and priorities. The remaining work inc
 3. **Make teacher links durable:** version prompt generation and catalog selection so older links keep their questions when content changes.
 4. **Validate accounts in classrooms:** test sign-in, synchronization, conflicts and sign-out on shared devices and across browsers. Add account deletion and assess age-appropriate consent and school requirements before deployment to children.
 5. **Audit and broaden the atlas:** check remaining melodies and sources, document disputed or shared origins, and add carefully sourced material from underrepresented regions.
-6. **Protect progress:** add full save export/import so players can move or recover their progress.
+6. **Verify recovery** by restoring a test download on another device and checking account sync, guest isolation and calibration.
 7. **Polish accessibility and loading:** test keyboard and screen-reader flows, mobile layout and slow connections, then address measured issues.
 
 ## Music and licenses

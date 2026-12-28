@@ -26,7 +26,7 @@ Record the app commit, date, browser version, device, input and output for each 
 
 ## Community release checks
 
-On December 28, 2026 the local Firestore emulator passed the ownership, moderation, reporting, withdrawal, query limit, date cutoff and pagination checks. The guest preview server responded locally, but the browser could not reach it. The following end-to-end checks remain open.
+On December 28, 2026 the local Firestore emulator passed the ownership, moderation, reporting, withdrawal, query limit, date cutoff and pagination checks. A follow-up emulator run covered a 20-item mixed creator library, access from another account, two pages each of 21 submissions and 21 reports, and a report on a withdrawn submission. The guest preview server responded locally, but the browser could not reach it. The following end-to-end checks remain open.
 
 | Session | Check | Expected result |
 | --- | --- | --- |
@@ -36,6 +36,9 @@ On December 28, 2026 the local Firestore emulator passed the ownership, moderati
 | Daily player | Miss two key guesses and two map pins. Compare melody retries to free practice. | Warmth appears after two misses. Daily melody feedback omits direction. Bonus play leaves daily totals and streak alone. |
 | Creator in a test project | Save privately, copy a link, submit with bonus permission off, then withdraw while pending. | The link works as a guest. The gallery stays empty for this item. The private copy remains. |
 | Independent reviewer | Review a resubmission, approve it, then handle a signed-in player's report. | The public item omits account identity. A reviewer cannot approve their own submission. A withdrawn listing disappears on refresh. Copied links still open. |
+| Creator with more than 20 saved sets | Load older challenges, submit one and ask a different reviewer to approve it. Use Refresh sharing status. | Private changes to Pending review and then Published. Bonus permission stays visible. Withdrawal leaves the saved copy intact. |
+| Reviewer with more than 20 submissions and reports | Load older entries in each queue. Dismiss one report and remove a different listing. | Dismissal preserves its listing. Removal clears the submission, listing and report while keeping the private save. |
+| Guest and signed-in test account | Download progress, play a round, preview a restore and cancel. Restore in the intended scope. Repeat with a malformed file. | Cancel and invalid input preserve scores. Replacement keeps device calibration. Guest and account progress stay separate. Check account sync on a second device. |
 | Gallery with over 40 listings | Load older sets with a filter active. Approve another challenge and refresh. | Older matches appear without duplicates. The new listing cannot displace the day's bonus. |
 
 Use a fresh loopback emulator for the automated rules check. With the Firebase CLI and Java installed, run the following from the project root.

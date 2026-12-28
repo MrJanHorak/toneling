@@ -1,4 +1,5 @@
-import { collection, doc, getDocsFromServer, orderBy, query, runTransaction, serverTimestamp } from 'firebase/firestore'
+import { LIBRARY_PAGE } from './community'
+import { type QueryDocumentSnapshot, limit, startAfter, collection, doc, getDocsFromServer, orderBy, query, runTransaction, serverTimestamp } from 'firebase/firestore'
 import { decodeAssignment, type Assignment } from '../game/assignment'
 import { db } from './firebase'
 
@@ -13,14 +14,16 @@ function challengeCollection(uid: string) {
   return collection(db, 'users', uid, 'challenges')
 }
 
-export async function listChallenges(uid: string): Promise<SavedChallenge[]> {
-  const snapshots = await getDocsFromServer(query(challengeCollection(uid), orderBy('createdAt', 'desc')))
-  return snapshots.docs.flatMap((snapshot) => {
+export async function listChallenges(uid: string, after?: QueryDocumentSnapshot) {
+  const newest = query(challengeCollection(uid), orderBy('createdAt', 'desc'), limit(LIBRARY_PAGE))
+  const snapshots = await getDocsFromServer(after ? query(newest, startAfter(after)) : newest)
+  const rows = snapshots.docs.flatMap((snapshot) => {
     const code = snapshot.data().code
     if (typeof code !== 'string') return []
     const assignment = decodeAssignment(code)
     return assignment ? [{ id: snapshot.id, code, assignment }] : []
   })
+  return { rows, cursor: snapshots.size === LIBRARY_PAGE ? snapshots.docs.at(-1) : undefined }
 }
 
 export async function saveChallenge(uid: string, code: string): Promise<SavedChallenge> {

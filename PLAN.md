@@ -9,12 +9,14 @@ The next release should let a player discover a challenge, improve a score and s
 - Community offers studio sets, paginated approved listings, filters, weekly prompts, skill recommendations and a daily bonus outside streak scoring. New approvals enter a future bonus pool.
 - Publishing requires a saved challenge, explicit submission and independent review. Players can report listings. Creators can withdraw them. Public listings omit account identity.
 - Create includes Missing Note, Musical Memory, Keep the Beat, Chord Detective and Find the Mistake. Each has its own in-game instructions.
+- Saved challenges show private, pending and published states. Creator libraries and both moderator queues load in pages of 20.
+- Guest and account backups support preview and explicit replacement, including unsaved-progress downloads. Restore keeps device calibration separate.
 
 ## Before wider release
 
 1. Run the [release checklist](docs/device-validation.md) on real devices and in a test Firebase project. Check audio, keyboard navigation, first-result sharing, review, withdrawal and sign-out. The emulator covers rules only.
-2. Give moderators access to older submissions and reports, paginate private libraries and limit submission volume. Show authors whether a submission is pending or approved.
-3. Add recovery for downloaded progress, review initial bundle size and version question generation for long-lived classroom links.
+2. Deploy the updated sharing rules before the client. Verify mixed status reads in a test project, then limit submission volume and design feedback for declined submissions.
+3. Validate recovery across devices, review initial bundle size and version question generation for long-lived classroom links.
 
 ## Later milestones
 

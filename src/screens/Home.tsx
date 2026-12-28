@@ -1,3 +1,5 @@
+import { useAccount } from '../account/account'
+import { ProgressBackup } from './ProgressBackup'
 import { Toneling } from '../components/Toneling'
 import { Meter, Tape, accent, formatPoints } from '../components/ui'
 import { DAILY_ROUNDS, localDay } from '../game/daily'
@@ -94,6 +96,7 @@ function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
 }
 
 export function Home() {
+  const account = useAccount()
   const save = useSave()
   const comebacks = comebackCount(save)
   return (
@@ -110,6 +113,7 @@ export function Home() {
       <div className="grid gap-4 sm:grid-cols-2">
         {SKILL_IDS.map((skill) => <Channel key={skill} skill={skill} save={save} />)}
       </div>
+      {!account.user && <ProgressBackup />}
     </main>
   )
 }

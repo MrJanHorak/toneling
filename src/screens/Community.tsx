@@ -1,4 +1,5 @@
-import { dismiss, listings, publish, report, reviewQueue, withdraw, type Listing, type ListingPage } from '../account/community'
+import { listings, report, type ListingPage } from '../account/community'
+import { Review } from './Review'
 import { useAccount } from '../account/account'
 import { Button } from '../components/ui'
 import { useEffect, useState } from 'react'
@@ -100,7 +101,7 @@ export function Community() {
         <p>Play as a guest. The daily bonus is extra practice and never changes your five-round Daily Practice score or streak.</p>
         <p>Keep up to 40 links in Favorites. Recent tracks your last 60 challenges, including unfinished ones. When a challenge drops out of Recent, its scores go with it. Guest progress stays in this browser.</p>
         <p>For you appears when a loaded set matches a skill in Comebacks. Search and filters cover loaded sets. Choose Load more challenges to check older listings.</p>
-        <p>To publish, sign in before creating, save your challenge, then choose Share with Community. A reviewer checks it before it appears. You can withdraw it later. Anyone who already has the link can still play.</p>
+        <p>To publish, sign in before creating, save your challenge, then choose Share with Community. A reviewer checks it before it appears. Use Refresh sharing status in Saved challenges to check the decision. You can withdraw it later. Anyone who already has the link can still play.</p>
       </div>
     </details>
     <div className="flex flex-wrap gap-2">
@@ -118,7 +119,7 @@ export function Community() {
     {view === 'Explore' && <p className="text-cream/90"><strong>This week’s creator prompt</strong> · {weeklyTheme(day)} <a className="underline" href="#/challenge">Create yours</a></p>}
     {view === 'For you' && <p>These sets practice skills in your Comebacks.</p>}
     {message && <p role="status">{message}</p>}
-    {uid && <Review key={uid + revision} uid={uid} refresh={() => refresh(r => r + 1)} />}
+    {uid && <Review key={uid} uid={uid} refresh={() => refresh(r => r + 1)} />}
     {!ready && view === 'Explore' && <p role="status">Daily bonus is loading…</p>}
     {ready && loading && <p role="status">Loading community challenges…</p>}
     {cards.length ? <div className="grid gap-4 sm:grid-cols-2">{cards}</div> :
@@ -130,43 +131,4 @@ export function Community() {
       <Button disabled={loading} onClick={() => void loadMore()}>Load more challenges</Button>
     </>}
   </main>
-}
-
-function Review({ uid, refresh }: { uid: string; refresh: () => void }) {
-  const [queue, setQueue] = useState<Awaited<ReturnType<typeof reviewQueue>>>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  useEffect(() => {
-    let active = true
-    void reviewQueue(uid).then(rows => { if (active) setQueue(rows) }).catch(() => setError('Review queue unavailable.'))
-    return () => { active = false }
-  }, [uid])
-  async function decide(item: Listing, approve: boolean) {
-    if (!window.confirm(approve ? 'Publish this challenge for everyone?' : 'Remove the submission and any public listing?')) return
-    setBusy(true)
-    try {
-      if (approve) await publish(item)
-      else {
-        await withdraw(item.id)
-        await dismiss(item.id)
-      }
-      refresh()
-    } catch { setBusy(false); setError('Review failed. Refresh and check the submission.') }
-  }
-  if (!queue) return null
-  return <details className="rounded-xl bg-panel p-4">
-    <summary>Moderator review · latest 40 submissions</summary>
-    {error && <p role="alert">{error}</p>}
-    {queue.map(item => {
-      const challenge = decodeAssignment(item.code)
-      return <div key={item.id} className="flex flex-wrap items-center gap-3 border-t border-line py-3">
-        {challenge ? <a className="underline wrap-break-word" href={'#/a/' + item.code}>{challenge.title || 'Untitled challenge'}</a> : 'Invalid submission'}
-        {item.flagged && <Button disabled={busy} onClick={() => void dismiss(item.id).then(refresh).catch(() => setError('Could not dismiss report.'))}>Dismiss report</Button>}
-        {item.daily && ' · Bonus eligible'}
-        {item.published ? 'Published' : item.own ? 'Needs another reviewer' :
-          <Button disabled={busy || !challenge} onClick={() => void decide(item, true)}>Approve</Button>}
-        <Button disabled={busy} onClick={() => void decide(item, false)}>Remove</Button>
-      </div>
-    })}
-  </details>
 }

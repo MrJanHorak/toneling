@@ -1,4 +1,5 @@
-import { submissions, submit, withdraw } from '../account/community'
+import type { QueryDocumentSnapshot } from 'firebase/firestore'
+import { type SubmissionStatus, submissions, submit, withdraw } from '../account/community'
 import { requiresMic } from '../game/community'
 import { useEffect, useState } from 'react'
 import { deleteChallenge, listChallenges, saveChallenge, type SavedChallenge } from '../account/challenges'
@@ -15,7 +16,8 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad }: {
   const [challenges, setChallenges] = useState<SavedChallenge[]>([])
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
-  const [submitted, setSubmitted] = useState<string[] | null>(null)
+  const [submitted, setSubmitted] = useState<Map<string, SubmissionStatus> | null>(null)
+  const [cursor, setCursor] = useState<QueryDocumentSnapshot>()
   const [selected, setSelected] = useState('')
   const [daily, setDaily] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -24,15 +26,35 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad }: {
 
   useEffect(() => {
     let active = true
-    void submissions(uid).then(ids => { if (active) setSubmitted(ids) })
-      .catch(() => { if (active) setNotice('Could not check sharing status. Reload before changing a shared challenge.') })
-    void listChallenges(uid).then((items) => {
+    void listChallenges(uid).then(async ({ rows, cursor }) => {
+      const sharing = await submissions(uid, rows.map(item => item.id)).catch(() => null)
       if (!active) return
-      setChallenges(items)
+      setSubmitted(sharing)
+      setCursor(cursor)
+      setChallenges(rows)
       setLoadState('ready')
     }).catch(() => { if (active) setLoadState('error') })
     return () => { active = false }
   }, [uid, attempt])
+
+  async function load(more: boolean) {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    setSelected('')
+    try {
+      const page = more ? await listChallenges(uid, cursor) : undefined
+      const items = page ? [...challenges, ...page.rows] : challenges
+      const subset = page && submitted ? page.rows : items
+      const sharing = await submissions(uid, subset.map(item => item.id)).catch(() => null)
+      setSubmitted(sharing && page && submitted ? new Map([...submitted, ...sharing]) : sharing)
+      if (page) {
+        setChallenges(items)
+        setCursor(page.cursor)
+      }
+    } catch { setError('Could not load older challenges. Try again.') }
+    finally { setBusy(false) }
+  }
 
   async function share(item: SavedChallenge, remove: boolean) {
     setBusy(true)
@@ -41,7 +63,12 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad }: {
     try {
       if (remove) await withdraw(item.id)
       else await submit(uid, { ...item, daily: daily && !requiresMic(item.code) })
-      setSubmitted(ids => remove ? ids!.filter(id => id !== item.id) : [...ids!, item.id])
+      setSubmitted(previous => {
+        const updated = new Map(previous)
+        if (remove) updated.delete(item.id)
+        else updated.set(item.id, { published: false, daily: daily && !requiresMic(item.code) })
+        return updated
+      })
       setSelected('')
       setNotice(remove ? 'Withdrawn. Existing links still work.' : 'Sent for review. Only approved challenges appear publicly.')
     } catch {
@@ -85,13 +112,17 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad }: {
           {alreadySaved ? 'Challenge saved' : 'Save this challenge'}
         </Button>
       </div>
-      <p className="text-sm text-muted">Saved challenges start private. Copy a link for friends or choose Share with Community to request a public listing. Withdraw a submission before removing your saved copy.</p>
+      <p className="text-sm text-muted">Saved challenges start private. Copy a link for friends or choose Share with Community to request a public listing. Refresh to see whether a submission is pending or published. Withdraw it before removing your saved copy.</p>
       {loadState === 'loading' && <p role="status">Loading saved challenges…</p>}
       {loadState === 'error' && <div className="flex flex-wrap items-center gap-3">
         <p role="alert">Could not open your challenge library.</p>
         <Button onClick={() => { setLoadState('loading'); setAttempt((count) => count + 1) }}>Try again</Button>
       </div>}
       {loadState === 'ready' && challenges.length === 0 && <p>No saved challenges yet.</p>}
+      {loadState === 'ready' && challenges.length > 0 && <div className="flex flex-wrap items-center gap-2">
+        <Button disabled={busy} variant="quiet" onClick={() => void load(false)}>Refresh sharing status</Button>
+        {!submitted && <p role="alert">Sharing status unavailable. Refresh to check before sharing or removing a challenge.</p>}
+      </div>}
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
       {challenges.length > 0 && <ul className="flex flex-col gap-2">
@@ -99,12 +130,13 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad }: {
           <li key={challenge.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-desk p-3">
             <div className="min-w-0">
               <p className="font-semibold wrap-break-word">{challenge.assignment.title || 'Untitled challenge'}</p>
-              <p className="text-sm text-muted">{roundCount(challenge.assignment.parts)} rounds</p>
+              <p className="text-sm text-muted">{roundCount(challenge.assignment.parts)} {roundCount(challenge.assignment.parts) === 1 ? 'round' : 'rounds'}</p>
+              <SharingLabel status={submitted ? submitted.get(challenge.id) : null} />
             </div>
             <div className="flex min-w-0 flex-wrap items-start gap-2">
               <Button disabled={busy} onClick={() => onLoad(challenge.assignment)}>Load a copy</Button>
               <ShareText label="Copy link" text={linkFor(challenge.code)} />
-              {submitted && (submitted.includes(challenge.id)
+              {submitted && (submitted.has(challenge.id)
                 ? <Button disabled={busy} onClick={() => void share(challenge, true)}>Withdraw from Community</Button>
                 : <Button disabled={busy} onClick={() => { setSelected(challenge.id); setDaily(false) }}>Share with Community</Button>)}
               {selected === challenge.id && <div className="flex max-w-sm flex-col gap-2 text-sm">
@@ -113,11 +145,17 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad }: {
                 <Button disabled={busy} onClick={() => void share(challenge, false)}>Submit for review</Button>
                 <Button disabled={busy} variant="quiet" onClick={() => setSelected('')}>Cancel</Button>
               </div>}
-              <Button variant="quiet" disabled={busy || submitted?.includes(challenge.id)} aria-label={`Remove ${challenge.assignment.title || 'untitled challenge'}`} onClick={() => void remove(challenge)}>Remove</Button>
+              <Button variant="quiet" disabled={busy || !submitted || submitted.has(challenge.id)} aria-label={`Remove ${challenge.assignment.title || 'untitled challenge'}`} onClick={() => void remove(challenge)}>Remove</Button>
             </div>
           </li>
         ))}
       </ul>}
+      {cursor && <Button disabled={busy} onClick={() => void load(true)}>Load older challenges</Button>}
     </section>
   )
+}
+
+export function SharingLabel({ status }: { status: SubmissionStatus | null | undefined }) {
+  const label = status === null ? 'Status unavailable' : !status ? 'Private' : status.published ? 'Published' : 'Pending review'
+  return <p className="text-sm font-semibold">{label}{status?.daily && ' · Daily bonus allowed'}</p>
 }

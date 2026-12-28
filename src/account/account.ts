@@ -1,3 +1,4 @@
+import { downloadProgress } from '../state/backup'
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth'
 import { doc, getDocFromServer, runTransaction } from 'firebase/firestore'
 import { useSyncExternalStore } from 'react'
@@ -110,12 +111,7 @@ export const retryLoad = () => { if (state.user && state.phase === 'error') void
 export const canSignOut = () => pending === null && !writing
 export function downloadUnsynced() {
   if (!pending) return
-  const url = URL.createObjectURL(new Blob([JSON.stringify(pending, null, 2)], { type: 'application/json' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = 'toneling-unsynced-progress.json'
-  link.click()
-  URL.revokeObjectURL(url)
+  downloadProgress(pending, 'toneling-unsynced-progress.json')
 }
 /** Called only after an explicit confirmation in the account screen. */
 export function discardUnsyncedAndReload() {
