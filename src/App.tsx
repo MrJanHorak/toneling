@@ -28,9 +28,13 @@ function Game() {
   const [calibrating, setCalibrating] = useState(false)
 
   const skill = SKILL_IDS.find((id) => id === route)
-  const challengeBuilder = route === 'challenge' || route === 'teach'
+  const remix = route.startsWith('remix/') ? route.slice(6) : ''
+  const creator = route.startsWith('creator/') ? route.slice(8) : ''
+  const original = route.startsWith('original/') ? route.slice(9) : ''
+  const community = route === 'community' || !!creator || !!original
+  const challengeBuilder = route === 'challenge' || route === 'teach' || !!remix
   const soundReady = status === 'ready' || status === 'interrupted'
-  const showPowerOn = !soundReady && route !== 'account' && !challengeBuilder && route !== 'community'
+  const showPowerOn = !soundReady && route !== 'account' && !challengeBuilder && !community
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-5 px-4 pt-4 pb-10 sm:px-6">
@@ -39,7 +43,7 @@ function Game() {
           <a href="#/" aria-current={!route ? 'page' : undefined} className="inline-flex min-h-11 items-center hover:brightness-110">
             <Tape className="text-3xl">Toneling</Tape>
           </a>
-          <a href="#/community" aria-current={route === 'community' ? 'page' : undefined} className="inline-flex min-h-11 items-center"><Tape className="text-xl">Community</Tape></a>
+          <a href="#/community" aria-current={community ? 'page' : undefined} className="inline-flex min-h-11 items-center"><Tape className="text-xl">Community</Tape></a>
           <a href="#/challenge" aria-current={challengeBuilder ? 'page' : undefined} className="inline-flex min-h-11 items-center hover:brightness-110">
             <Tape className="text-xl">Create</Tape>
           </a>
@@ -64,8 +68,8 @@ function Game() {
         : route === 'path' || route.startsWith('path/') ? <LearningPath lessonId={route.startsWith('path/') ? route.slice(5) : undefined} />
         : route === 'credits' ? <Credits />
         : route === 'comebacks' ? <Comebacks />
-        : route === 'community' ? <Community />
-        : challengeBuilder ? <Teach />
+        : community ? <Community key={route} creator={creator} source={original} />
+        : challengeBuilder ? <Teach key={route} remix={remix} />
         : route.startsWith('a/') ? <Assigned key={route} code={route.slice(2)} />
         : skill ? <Practice key={skill} skill={skill} />
         : <Home />}

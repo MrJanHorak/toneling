@@ -26,7 +26,7 @@ Record the app commit, date, browser version, device, input and output for each 
 
 ## Community release checks
 
-On December 28, 2026 the local Firestore emulator passed the ownership, moderation, reporting, withdrawal, query limit, date cutoff and pagination checks. A follow-up emulator run covered a 20-item mixed creator library, access from another account, two pages each of 21 submissions and 21 reports, and a report on a withdrawn submission. The guest preview server responded locally, but the browser could not reach it. The following end-to-end checks remain open.
+On December 28, 2026 the local Firestore emulator passed the ownership, moderation, reporting, withdrawal, query limit, date cutoff and pagination checks. A follow-up emulator run covered a 20-item mixed creator library, access from another account, two pages each of 21 submissions and 21 reports, and a report on a withdrawn submission. Alias reservation, alias privacy, separate permission choices, source preservation and withdrawal checks also passed in the emulator. The guest preview server responded locally, but the browser could not reach it. The following end-to-end checks remain open.
 
 | Session | Check | Expected result |
 | --- | --- | --- |
@@ -41,6 +41,8 @@ On December 28, 2026 the local Firestore emulator passed the ownership, moderati
 | Guest and signed-in test account | Download progress, play a round, preview a restore and cancel. Restore in the intended scope. Repeat with a malformed file. | Cancel and invalid input preserve scores. Replacement keeps device calibration. Guest and account progress stay separate. Check account sync on a second device. |
 | Rhythm creator on phone and keyboard | Add a second measure, tap a pattern, cancel and repeat with Use pattern. Change beat eight in an odd-one-out set. | Cancel preserves the grid. Applied hits snap to sixteenths. Both previews play both measures. |
 | Melody creator on phone and keyboard | Choose a minor key, add 16 notes, a dotted length and a rest. Stop playback, restart and open the shared link. | Staff labels and pitches match. The rest is audible without an extra answer slot. Check horizontal staff scrolling and wrapped answer buttons. |
+| Creator and guest | Publish one credited set and one anonymous set. Open the alias link in a guest session and share the page. | Only approved, credited work appears. No account UID or email is displayed. |
+| Remix creator and reviewer | Enable remixes on an original, change the copy, save it, reload it and submit. Check the source before approval. | The original stays unchanged. The published remix leads back to the source. Withdrawing the source blocks approval of another pending copy. |
 | Gallery with over 40 listings | Load older sets with a filter active. Approve another challenge and refresh. | Older matches appear without duplicates. The new listing cannot displace the day's bonus. |
 
 Use a fresh loopback emulator for the automated rules check. With the Firebase CLI and Java installed, run the following from the project root.

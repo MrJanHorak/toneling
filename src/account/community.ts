@@ -3,7 +3,34 @@ import { documentId, type QueryDocumentSnapshot, startAfter, deleteDoc, collecti
 import { db } from './firebase'
 import { decodeAssignment } from '../game/assignment'
 
-export interface Listing { id: string; code: string; daily: boolean }
+export interface Credit { handle?: string; source?: string; remix?: boolean }
+export interface Listing extends Credit { id: string; code: string; daily: boolean }
+export const validHandle = (name: string) => /^[a-z][a-z0-9_]{2,19}$/.test(name)
+export const validId = (id: string) => /^[a-zA-Z0-9_-]{1,128}$/.test(id)
+
+function credit(data: Credit) {
+  return { handle: data.handle ?? '', source: data.source ?? '', remix: data.remix === true }
+}
+
+export async function creatorName(uid: string) {
+  const record = await getDocFromServer(doc(database(), 'users', uid, 'private', 'creator'))
+  return String(record.get('handle') ?? '')
+}
+
+export async function creatorPage(handle: string, after?: QueryDocumentSnapshot): Promise<ListingPage> {
+  if (!validHandle(handle)) throw Error('Invalid alias')
+  const base = query(collection(database(), 'community'), where('handle', '==', handle), limit(PAGE_SIZE))
+  const { docs } = await getDocsFromServer(after ? query(base, startAfter(after)) : base)
+  return { rows: decodeListings(docs), cursor: docs.length === PAGE_SIZE ? docs.at(-1) : undefined }
+}
+
+export async function original(id: string): Promise<Listing | null> {
+  if (!validId(id)) return null
+  const snapshot = await getDocFromServer(doc(database(), 'community', id))
+  const data = snapshot.data()
+  if (!data || typeof data.code !== 'string' || !decodeAssignment(data.code)) return null
+  return { id, code: data.code, daily: data.daily === true, ...credit(data) }
+}
 
 function database() {
   if (!db) throw new Error('Accounts unavailable')
@@ -21,7 +48,7 @@ const PAGE_SIZE = 40
 function decodeListings(docs: QueryDocumentSnapshot[]): Listing[] {
   return docs.flatMap(d => {
     const { code, daily } = d.data()
-    return typeof code === 'string' && decodeAssignment(code) ? [{ id: d.id, code, daily: daily === true }] : []
+    return typeof code === 'string' && decodeAssignment(code) ? [{ id: d.id, code, daily: daily === true, ...credit(d.data()) }] : []
   })
 }
 
@@ -47,7 +74,7 @@ export async function listings(day: string, after?: QueryDocumentSnapshot): Prom
 export const LIBRARY_PAGE = 20
 // Each missing submission can cost one rules lookup for its private draft.
 const STATUS_BATCH = 8
-export interface SubmissionStatus { published: boolean; daily: boolean }
+export interface SubmissionStatus extends Credit { published: boolean; daily: boolean }
 
 async function matching(collectionName: string, ids: string[], uid?: string) {
   if (!ids.length) return []
@@ -61,14 +88,26 @@ export async function submissions(uid: string, ids: string[]) {
   for (let i = 0; i < ids.length; i += STATUS_BATCH) {
     const owned = await matching('submissions', ids.slice(i, i + STATUS_BATCH), uid)
     const publicIds = new Set((await matching('community', owned.map(d => d.id))).map(d => d.id))
-    for (const d of owned) result.set(d.id, { published: publicIds.has(d.id), daily: d.get('daily') === true })
+    for (const d of owned) result.set(d.id, { ...credit(d.data()), published: publicIds.has(d.id), daily: d.get('daily') === true })
   }
   return result
 }
 
-export function submit(uid: string, item: Listing) {
-  const { id, code, daily } = item
-  return setDoc(doc(database(), 'submissions', id), { uid, code, daily, createdAt: serverTimestamp() })
+export async function submit(uid: string, item: Listing) {
+  const { id, code, daily, handle } = item
+  const store = database()
+  const batch = writeBatch(store)
+  if (handle) {
+    if (!validHandle(handle)) throw Error('Invalid alias')
+    const existing = await creatorName(uid)
+    if (existing && existing !== handle) throw Error('Alias changed')
+    if (!existing) {
+      batch.set(doc(store, 'users', uid, 'private', 'creator'), { handle })
+      batch.set(doc(store, 'handles', handle), { uid })
+    }
+  }
+  batch.set(doc(store, 'submissions', id), { uid, code, daily, ...credit(item), createdAt: serverTimestamp() })
+  await batch.commit()
 }
 
 export async function withdraw(id: string, removeReport = false) {
@@ -101,15 +140,16 @@ export async function reviewQueue(uid: string, queue: Queue, cursor?: QueryDocum
   const rows: ReviewItem[] = ids.map(id => {
     const draft = byId.get(id)
     const { code, daily, uid: author } = draft?.data() ?? {}
-    return { id, code: String(code ?? ''), daily: daily === true, published: published.has(id),
+    return { ...credit(draft?.data() ?? {}), id, code: String(code ?? ''), daily: daily === true, published: published.has(id),
       own: uid === author, missing: !draft }
   })
   return { rows, cursor: page.size === LIBRARY_PAGE ? page.docs.at(-1) : undefined }
 }
 
-export function publish({ id, code, daily }: Listing) {
+export function publish(item: Listing) {
+  const { id, code, daily } = item
   if (!decodeAssignment(code)) throw new Error('Invalid challenge')
-  return setDoc(doc(database(), 'community', id), { code, daily, createdAt: serverTimestamp() })
+  return setDoc(doc(database(), 'community', id), { code, daily, ...credit(item), createdAt: serverTimestamp() })
 }
 
 export function dismiss(id: string) {

@@ -66,14 +66,30 @@ A shared challenge keeps the first scored run for sharing. Play again saves a se
 1. Configure Firebase as described below and publish the reviewed Firestore rules to the intended project. Existing rules deny community access. Studio sets work without Firebase.
 2. From the Firebase console, an administrator can designate a trusted reviewer by creating a document in the moderators collection with the reviewer's Firebase Auth UID as its document ID. The document's existence grants access. Delete it to revoke access. Clients cannot assign this role.
 3. Save a challenge privately and choose **Share with Community**. Daily bonus eligibility is a separate opt-in. Copying a link alone never lists a challenge. Anyone with the link can play or redistribute it.
-4. Reviewers open **Community → Moderator review**, play each submission, check its title and contents for personal information, appropriateness, rights and playability, then approve or remove it. A second reviewer is needed for a reviewer's own work. Approved listings expose only the challenge code (including title and music), bonus permission and publication time.
+4. Reviewers open **Community → Moderator review**, play each submission, check its title and contents for personal information, appropriateness, rights and playability, then approve or remove it. A second reviewer is needed for a reviewer's own work. Check the requested alias and any remix source as well. Public listings contain the playable code, publication time, permissions, optional alias and optional source listing ID. Account emails and user IDs stay private.
 5. Signed-in players can flag a listing for review. Reviewers can dismiss a report or remove the listing. Authors can withdraw from the saved library before deleting the private copy. Withdrawal removes discovery. Previously distributed links remain playable.
+
+### Creator pages and remixes
+
+In **Create → Saved challenges**, choose **Share with Community**. Each submission starts with three independent choices turned off.
+
+| Choice | What it does |
+| --- | --- |
+| Credit me on my public creator page | Adds your alias after approval. Your first credited submission permanently reserves one alias, even if you withdraw it. Use 3–20 lowercase letters, digits or underscores, starting with a letter. Avoid personal details. |
+| Allow others to edit a copy | Enables **Remix** on this public listing. Anyone can open a copy. Sign in before editing to save or submit it. |
+| Also allow daily bonus selection | Lets the daily bonus consider this listing. Microphone-required challenges are excluded. |
+
+Select **@alias** to browse approved challenges credited to that creator. Use **Share creator page** to send the page link. **My public page** is available in Saved challenges after reserving an alias. Uncredited work stays off that page. Existing submissions remain anonymous with remixing off. To change a listing’s choices, withdraw it and resubmit for review.
+
+**Remix** loads the original rounds and seed into a separate draft. Edit the copy, preview it and save it. The source must still be available and allow remixing when you save, submit and receive approval. Approved remixes link to the original listing, where any public creator credit appears. Withdrawal blocks new remixes and pending approvals. It leaves already published remixes and previously shared playable links intact. The original page then shows an unavailable message. Direct game links contain the playable challenge only. Remix permission controls the built-in editor workflow and cannot prevent manual copying.
+
+### Managing submissions
 
 The gallery loads 40 listings at a time. Under **Create → Saved challenges**, use **Load older challenges** for the next 20 private saves. **Refresh sharing status** checks the loaded items without reloading the builder. Private means no current submission. Pending review means a reviewer has yet to publish it. Published means the listing is public. Daily bonus allowed records your permission and does not guarantee selection. A removed submission returns to Private. If the check fails, sharing and deletion stay disabled until a successful refresh.
 
 **Moderator review** opens separate Submissions and Reports queues. Each loads 20 items at a time, newest first. Open a challenge in a separate tab to play it. Use **Approve** to publish, **Remove** to take down the listing and submission together, or **Dismiss report** to close a report without changing a listing. None of these actions deletes the creator’s private copy. If a creator already withdrew a reported challenge, dismiss the remaining report.
 
-**Deployment order** — publish the updated Firestore rules before rolling out this client. The previous rules can reject mixed status checks on private and submitted items. Verify each role in a test project using the [release checks](docs/device-validation.md). No new collection or data migration is required.
+**Deployment order** — publish the updated Firestore rules before rolling out this client. The previous rules can reject mixed status checks on private and submitted items. Verify each role in a test project using the [release checks](docs/device-validation.md). No backfill is needed. The first credited submission creates private handle reservations in `handles/{handle}` and `users/{uid}/private/creator` together. Public pages query approved listings by alias.
 
 ## Run it
 

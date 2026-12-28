@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { original, type Listing } from '../account/community'
+import { useEffect, useRef, useState } from 'react'
 import { useAccount } from '../account/account'
 import { ShareText } from '../components/ShareText'
 import { appLink, isPublic } from '../components/ShareCard'
 import { Button, Tape, accent } from '../components/ui'
-import { MAX_ASSIGNED, MAX_TITLE, encodeAssignment, roundCount } from '../game/assignment'
+import { MAX_ASSIGNED, MAX_TITLE, decodeAssignment, encodeAssignment, roundCount } from '../game/assignment'
 import type { Assignment, AssignmentPart } from '../game/assignment'
 import { LEVEL_CHOICES } from '../game/levels'
 import { validCustom, type CustomMusic } from '../game/customMusic'
@@ -18,16 +19,30 @@ const linkFor = (code: string) => `${appLink()}#/a/${code}`
 /** A rule of thumb: about a minute per round. */
 const MINUTES = 1
 
-export function Teach() {
+export function Teach({ remix = '' }: { remix?: string }) {
   const account = useAccount()
-  return <AssignmentBuilder key={account.user?.uid} uid={account.user?.uid} accountsEnabled={account.phase !== 'disabled'} />
+  const [listing, setListing] = useState<Listing | null>()
+  useEffect(() => {
+    if (!remix) return
+    let active = true
+    void original(remix).then(row => { if (active) setListing(row) })
+      .catch(() => { if (active) setListing(null) })
+    return () => { active = false }
+  }, [remix])
+  if (remix && listing === undefined) return <main role="status">Opening the original challenge…</main>
+  const initial = listing?.remix ? decodeAssignment(listing.code) : null
+  if (remix && !initial) return <main>This challenge is unavailable or no longer allows remixes. <a className="underline" href="#/community">Back to Community</a></main>
+  return <AssignmentBuilder initial={initial} remix={remix} key={account.user?.uid} uid={account.user?.uid} accountsEnabled={account.phase !== 'disabled'} />
 }
 
-function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEnabled: boolean }) {
+function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
+  uid?: string; accountsEnabled: boolean; remix: string; initial: Assignment | null
+}) {
+  const [source, setSource] = useState(remix)
   const titleInput = useRef<HTMLInputElement>(null)
-  const [title, setTitle] = useState('')
-  const [seed, setSeed] = useState(newSeed)
-  const [parts, setParts] = useState<(AssignmentPart & { id: number })[]>([
+  const [title, setTitle] = useState(initial ? ('Remix of ' + (initial.title || 'Untitled challenge')).slice(0, MAX_TITLE).replace(/[\uD800-\uDFFF]/gu, '') : '')
+  const [seed, setSeed] = useState(() => initial?.seed ?? newSeed())
+  const [parts, setParts] = useState<(AssignmentPart & { id: number })[]>(() => initial?.parts.map((part, id) => ({ ...part, id })) ?? [
     { id: 0, skill: 'sequence', level: '1', count: 3 },
     { id: 1, skill: 'rhythm', level: '1simple', count: 2 },
   ])
@@ -50,7 +65,8 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
     change(id, { custom: music })
   }
 
-  function loadCopy(assignment: Assignment) {
+  function loadCopy(assignment: Assignment, origin = '') {
+    setSource(origin)
     setTitle(assignment.title)
     setSeed(assignment.seed)
     setParts(assignment.parts.map((part, id) => ({ ...part, id })))
@@ -59,7 +75,8 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
 
   return (
     <main className="flex flex-col gap-5">
-      <Tape as="h1" className="self-start text-3xl">Create a challenge</Tape>
+      <Tape as="h1" className="self-start text-3xl">{source ? 'Remix a challenge' : 'Create a challenge'}</Tape>
+      {source && <p className="rounded-xl bg-panel p-4">You’re editing a separate copy. Change a round or write a new variation. A published remix will link to the <a className="underline" target="_blank" rel="noopener" href={'#/original/' + source}>original challenge</a>. The original must still allow remixes when you save, submit and publish.</p>}
       <p className="max-w-prose text-pretty">
         Choose a mode and level for each part. Anyone with the link can play as a guest. Use Try it yourself to check the challenge before sharing.
       </p>
@@ -167,7 +184,7 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
           Copying the link does not publish your challenge. Anyone who receives it can pass it on. Players can share their first result as a message.
         </p>
       </section>
-      {uid ? <ChallengeLibrary uid={uid} code={valid ? code : ''} linkFor={linkFor} onLoad={loadCopy} />
+      {uid ? <ChallengeLibrary source={source} uid={uid} code={valid ? code : ''} linkFor={linkFor} onLoad={loadCopy} />
         : accountsEnabled && <p className="text-sm text-muted">
           <a href="#/account" className="text-cream underline underline-offset-4">Sign in</a> before building a challenge you want to keep in your account.
         </p>}

@@ -20,7 +20,7 @@ export function Review({ uid, refresh }: { uid: string; refresh: () => void }) {
   return <details className="rounded-xl bg-panel p-4" onToggle={e => setOpen(e.currentTarget.open)}>
     <summary className="cursor-pointer">Moderator review</summary>
     {open && <>
-      <p className="my-3 text-sm">Open a challenge in a new tab to check its title, content and playability before approving. Removing a submission also removes its listing. Dismissing a report leaves the listing unchanged.</p>
+      <p className="my-3 text-sm">Open a challenge in a new tab to check the public alias, title, content and playability. For a remix, compare the original and check that the credit is correct before approving. Removing a submission also removes its listing. Dismissing a report leaves the listing unchanged.</p>
       <div className="flex flex-wrap gap-2">
         {(['submissions', 'reports'] as const).map(tab =>
           <button key={tab} aria-pressed={queue === tab} className="min-h-11 rounded-lg bg-raised px-3 capitalize aria-pressed:bg-key aria-pressed:text-ink"
@@ -81,6 +81,9 @@ function ReviewList({ uid, queue, refresh }: { uid: string; queue: Queue; refres
         {item.missing ? 'Submission withdrawn' : challenge
           ? <a className="min-w-0 underline wrap-break-word" target="_blank" rel="noopener" href={'#/a/' + item.code}>{challenge.title || 'Untitled challenge'} ↗</a>
           : 'Invalid submission'}
+        {item.handle && <span>Credit @{item.handle}</span>}
+        {item.remix && <span>Remixes allowed</span>}
+        {item.source && <a className="underline" href={'#/original/' + item.source} target="_blank" rel="noopener">Check original ↗</a>}
         {item.daily && 'Daily bonus allowed'}
         {item.published && 'Published'}
         {queue === 'reports'

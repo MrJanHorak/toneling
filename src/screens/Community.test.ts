@@ -22,6 +22,16 @@ it('renders guest discovery and rotates the prompt on Monday', () => {
   expect(weeklyTheme('2026-12-27')).not.toBe(weeklyTheme('2026-12-28'))
 })
 
+it('keeps studio sets and bonus cards off public creator and original pages', () => {
+  vi.mocked(useSave).mockReturnValue(defaultSave())
+  for (const props of [{ creator: 'echo_1' }, { source: 'test' }]) {
+    const html = renderToStaticMarkup(createElement(Community, props))
+    expect(html).toContain('Back to Community')
+    expect(html).not.toContain('Toneling studio')
+    expect(html).not.toContain('Daily bonus')
+  }
+})
+
 it('opens a replay from a completed challenge and labels the shared score', () => {
   const code = '1.test.odetectx1.Quiz'
   vi.mocked(useSave).mockReturnValue(defaultSave())

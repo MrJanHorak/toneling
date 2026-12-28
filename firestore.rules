@@ -12,6 +12,25 @@ service cloud.firestore {
       allow get: if isOwner(uid);
     }
 
+    // The public profile consists only of approved listings bearing this alias.
+    // Both sides of the private reservation are immutable and created together.
+    match /users/{uid}/private/creator {
+      allow get: if isOwner(uid);
+      allow create: if isOwner(uid) && request.resource.data.keys().hasOnly(['handle'])
+        && request.resource.data.handle.matches('^[a-z][a-z0-9_]{2,19}$')
+        && getAfter(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == uid;
+    }
+    match /handles/{handle} {
+      allow create: if isOwner(request.resource.data.uid)
+        && request.resource.data.keys().hasOnly(['uid'])
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)/private/creator).data.handle == handle;
+    }
+    function validSource(data) {
+      let source = data.get('source', '');
+      return source == '' || (source is string && source.matches('^[a-zA-Z0-9_-]{1,128}$')
+        && get(/databases/$(database)/documents/community/$(source)).data.get('remix', false) == true
+        && get(/databases/$(database)/documents/community/$(source)).data.code != data.code);
+    }
     function submission(id) {
       return get(/databases/$(database)/documents/submissions/$(id)).data;
     }
@@ -21,7 +40,12 @@ service cloud.firestore {
         || (resource == null && request.auth != null
           && exists(/databases/$(database)/documents/users/$(request.auth.uid)/challenges/$(id)));
       allow create: if isOwner(request.resource.data.uid)
-        && request.resource.data.keys().hasOnly(['uid','code','daily','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','code','daily','createdAt','handle','source','remix'])
+        && request.resource.data.get('remix', false) is bool
+        && (request.resource.data.get('handle', '') == '' ||
+          request.resource.data.handle == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)/private/creator).data.handle)
+        && request.resource.data.get('source', '') == get(/databases/$(database)/documents/users/$(request.auth.uid)/challenges/$(id)).data.get('source', '')
+        && validSource(request.resource.data)
         && request.resource.data.daily is bool
         && request.resource.data.createdAt == request.time
         && request.resource.data.code == get(/databases/$(database)/documents/users/$(request.auth.uid)/challenges/$(id)).data.code;
@@ -33,7 +57,11 @@ service cloud.firestore {
       allow get: if true;
       allow list: if request.query.limit <= 40;
       allow create: if moderator() && request.auth.uid != submission(id).uid
-        && request.resource.data.keys().hasOnly(['code','daily','createdAt'])
+        && request.resource.data.keys().hasOnly(['code','daily','createdAt','handle','source','remix'])
+        && request.resource.data.get('remix', false) == submission(id).get('remix', false)
+        && request.resource.data.get('handle', '') == submission(id).get('handle', '')
+        && request.resource.data.get('source', '') == submission(id).get('source', '')
+        && validSource(request.resource.data)
         && request.resource.data.code == submission(id).code
         && request.resource.data.daily == submission(id).daily
         && request.resource.data.createdAt == request.time;
@@ -51,7 +79,8 @@ service cloud.firestore {
       allow delete: if isOwner(uid) && (!existsAfter(/databases/$(database)/documents/submissions/$(challengeId))
         || getAfter(/databases/$(database)/documents/submissions/$(challengeId)).data.uid != uid);
       allow create: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['code', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['code', 'createdAt', 'source'])
+        && validSource(request.resource.data)
         && request.resource.data.code is string
         && request.resource.data.code.size() >= 8
         && request.resource.data.code.size() <= 1100
