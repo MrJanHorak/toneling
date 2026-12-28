@@ -1,0 +1,36 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { expect, it, vi } from 'vitest'
+import { defaultSave, replayChallenge, withAssignmentRound } from '../state/save'
+import { useSave } from '../state/store'
+import { Community } from './Community'
+import { Assigned } from './Assigned'
+import { weeklyTheme } from '../game/community'
+
+vi.mock('../account/account', () => ({ useAccount: () => ({ user: null }) }))
+vi.mock('../account/community', () => ({}))
+vi.mock('../state/store', () => ({ useSave: vi.fn() }))
+vi.mock('../rounds/Round', () => ({ Round: () => 'Playing again' }))
+
+it('renders guest discovery and rotates the prompt on Monday', () => {
+  vi.mocked(useSave).mockReturnValue(defaultSave())
+  const html = renderToStaticMarkup(createElement(Community))
+  for (const label of ['Missing note', 'Musical memory', 'Keep the beat', 'Find the mistake', 'Chord detective', 'Daily bonus', 'Favorites']) {
+    expect(html).toContain(label)
+  }
+  expect(weeklyTheme('2026-12-26')).toBe(weeklyTheme('2026-12-27'))
+  expect(weeklyTheme('2026-12-27')).not.toBe(weeklyTheme('2026-12-28'))
+})
+
+it('opens a replay from a completed challenge and labels the shared score', () => {
+  const code = '1.test.odetectx1.Quiz'
+  const first = withAssignmentRound(defaultSave(), code, 3000)
+  const render = () => renderToStaticMarkup(createElement(Assigned, { code }))
+  vi.mocked(useSave).mockReturnValue(first)
+  expect(render()).toContain('Play again')
+  const practice = replayChallenge(first, code)
+  vi.mocked(useSave).mockReturnValue(practice)
+  expect(render()).toContain('Playing again')
+  vi.mocked(useSave).mockReturnValue(replayChallenge(practice, code, 5000))
+  expect(render()).toContain('Share my first result')
+})

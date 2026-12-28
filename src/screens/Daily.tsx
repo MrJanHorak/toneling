@@ -1,3 +1,4 @@
+import { DailyMode } from '../rounds/DailyMode'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PastResults, ShareCard } from '../components/ShareCard'
 import { Toneling } from '../components/Toneling'
@@ -26,6 +27,7 @@ function Summary({ result, earlier, finalTune }: { result: DailyResult; earlier:
       <a href="#/" className="inline-flex min-h-11 items-center rounded-lg bg-raised px-6 font-semibold ring-1 ring-line ring-inset hover:bg-line">
         Choose a mode
       </a>
+      <a className="underline" href="#/community">Try today’s bonus challenge</a>
       <PastResults results={earlier.slice(0, 7)} />
     </section>
   )
@@ -39,7 +41,7 @@ export function Daily() {
   const totals = dailyTotals(save, day)
   const lastPrompt = prompts.at(-1)
   return (
-    <Run
+    <DailyMode value><Run
       title="Daily Practice"
       prompts={prompts}
       totals={totals}
@@ -58,6 +60,6 @@ export function Daily() {
           finalTune={lastPrompt?.skill === 'atlas' ? lastPrompt.track : undefined}
         />
       }
-    />
+    /></DailyMode>
   )
 }

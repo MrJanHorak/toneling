@@ -1,3 +1,4 @@
+import { useDailyMode } from './DailyMode'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { engine } from '../audio/engine'
 import { droneScore, sequenceScore } from '../audio/scores'
@@ -35,16 +36,18 @@ function sungAdvice(cents: readonly number[]): string {
 
 /** Runs shape (tier 0) and scale-degree rounds: both fill slots from a row of choices. */
 export function SequenceRound({ prompt, onScored }: RoundProps<SequencePrompt>) {
+  const daily = useDailyMode()
   const { pitchLabels } = useSave().settings
   const { play, stop, playing, marker } = usePlayer<'melody' | 'answer' | 'drone'>()
   const { key, steps, contour, strong, choices } = prompt
+  const gap = prompt.missing
   const shapeOnly = prompt.tier === 0
   const truth: readonly number[] = shapeOnly ? contour : steps
 
   const [heard, setHeard] = useState(false)
   const [skeleton, setSkeleton] = useState(false)
-  const [answer, setAnswer] = useState<(number | null)[]>(() => truth.map(() => null))
-  const [cursor, setCursor] = useState(0)
+  const [answer, setAnswer] = useState<(number | null)[]>(() => truth.map((value, i) => gap === undefined || i === gap ? null : value))
+  const [cursor, setCursor] = useState(gap ?? 0)
   const [checked, setChecked] = useState<{ answer: number[]; correct: boolean[] }[]>([])
   const [points, setPoints] = useState<number | null>(null)
 
@@ -57,7 +60,7 @@ export function SequenceRound({ prompt, onScored }: RoundProps<SequencePrompt>) 
   const solved = last?.correct.every(Boolean) ?? false
   const complete = answer.every((a) => a !== null)
   const unchanged = last !== undefined && last.answer.every((a, i) => a === answer[i])
-  const locked = (i: number) => last?.correct[i] ?? false
+  const locked = (i: number) => (gap !== undefined && i !== gap) || (last?.correct[i] ?? false)
   // Singing fills open slots and marked mistakes, then rests until the next check.
   const toSing = truth.some((_, i) => answer[i] === null || (last && !last.correct[i] && last.answer[i] === answer[i]))
   const label = (step: Step) => stepLabel(step, key, pitchLabels)
@@ -96,7 +99,7 @@ export function SequenceRound({ prompt, onScored }: RoundProps<SequencePrompt>) 
     stop()
     const given = answer as number[]
     const score = (a: number[]) =>
-      shapeOnly ? scoreContour(a as Direction[], contour).points : scoreSequence(a, steps).points
+      gap !== undefined ? (a[gap] === steps[gap] ? 1000 : 0) : shapeOnly ? scoreContour(a as Direction[], contour).points : scoreSequence(a, steps).points
     const correct = truth.map((t, i) => given[i] === t)
     const attempts = [...checked, { answer: given, correct }]
     setChecked(attempts)
@@ -112,7 +115,7 @@ export function SequenceRound({ prompt, onScored }: RoundProps<SequencePrompt>) 
       total: roundTotal([best]),
       scores: [{ skill: 'sequence', points: best }],
       // The first answer shows which moves were really heard. Repeated notes aren't intervals.
-      tested: shapeOnly ? [] : steps.slice(1).flatMap((step, i) => {
+      tested: shapeOnly || gap !== undefined ? [] : steps.slice(1).flatMap((step, i) => {
         const before = steps[i]!
         const [a, b] = attempts[0]!.answer.slice(i, i + 2) as [number, number]
         return step === before ? [] : [{
@@ -153,7 +156,7 @@ export function SequenceRound({ prompt, onScored }: RoundProps<SequencePrompt>) 
       const t = truth[i]!
       return { tone: 'wrong', text: `was ${shapeOnly ? DIRECTIONS.find((d) => d.value === t)!.name.toLowerCase() : label(t)}` }
     }
-    return { tone: 'wrong', text: shapeOnly ? 'not quite' : truth[i]! > answer[i]! ? 'higher ↑' : 'lower ↓' }
+    return { tone: 'wrong', text: daily || gap !== undefined || shapeOnly ? 'not quite' : truth[i]! > answer[i]! ? 'higher ↑' : 'lower ↓' }
   }
   const slots = answer.map((value, i): Slot => {
     if (shapeOnly) {
@@ -201,7 +204,9 @@ export function SequenceRound({ prompt, onScored }: RoundProps<SequencePrompt>) 
           : last
             ? shapeOnly
               ? 'Change the marked moves and check again.'
-              : 'The hints say where to aim. Change those notes and check again.'
+              : gap !== undefined ? 'Try another pitch for the missing note.' : daily ? 'Listen again and change the marked notes.' : 'The hints say where to aim. Change those notes and check again.'
+            : gap !== undefined ? 'Listen to the full melody. Which note belongs in the empty slot?'
+            : prompt.memory ? 'Remember the whole melody and enter it in order. Each set grows from three to eight notes.'
             : !heard
               ? shapeOnly
                 ? 'First comes a chord, then the melody. Follow the melody up, down, or staying put.'
@@ -233,7 +238,7 @@ export function SequenceRound({ prompt, onScored }: RoundProps<SequencePrompt>) 
             {playing === 'drone' ? 'Stop drone' : 'Replay tonic drone'}
           </Button>
         )}
-        {!over && !shapeOnly && <Toggle label="Skeleton hint" checked={skeleton} onChange={setSkeleton} />}
+        {!daily && gap === undefined && !prompt.memory && !over && !shapeOnly && <Toggle label="Skeleton hint" checked={skeleton} onChange={setSkeleton} />}
       </div>
 
       <NoteSlots

@@ -1,3 +1,4 @@
+import { useDailyMode } from './DailyMode'
 import { useRef } from 'react'
 import { Tape } from '../components/ui'
 import type { ChallengePrompt } from '../game/customMusic'
@@ -11,6 +12,9 @@ function instructions(prompt: ChallengePrompt): string[] {
       case 'sing': return ['Play the creator’s melody and remember the notes in order.', 'Turn on your microphone, press Start singing, and sing each note long enough to register. Leave a short gap between repeated notes.', 'Check your singing after every note is captured. This round scores the note sequence, not timing.']
     }
   }
+  if (prompt.skill === 'rhythm' && prompt.pulse) return ['Listen to the beat.', 'After four clicks, tap eight beats at the same speed without a click track.']
+  if (prompt.skill === 'sequence' && prompt.missing !== undefined) return ['Listen to the full melody.', 'Fill the empty slot. The other notes are fixed. You get two tries.']
+  if (prompt.skill === 'sequence' && prompt.memory) return ['Listen, remember the notes and enter them in order.', 'The melody grows by one note per round until it reaches eight.']
   switch (prompt.skill) {
     case 'key':
       return [
@@ -57,6 +61,7 @@ function instructions(prompt: ChallengePrompt): string[] {
         'Listen again as often as you need before choosing.',
       ]
     case 'odd':
+      if (prompt.quiz) return [prompt.quiz.triad ? 'Play the chord and identify its quality.' : 'Listen to both melodies and choose the position of the changed note.', 'You have two attempts.']
       return [
         `Play all five clips. Four match, and one differs in ${prompt.kind === 'sound' ? 'instrument sound' : prompt.kind === 'chord' ? 'chord quality' : prompt.kind === 'rhythm' ? 'rhythm' : 'melody'}.`,
         'Tap any number to replay its clip. Choose the one that differs, then check your answer.',
@@ -67,6 +72,7 @@ function instructions(prompt: ChallengePrompt): string[] {
 
 /** Native dialog keeps keyboard focus inside the explanation and supports Escape to close. */
 export function RoundHelp({ prompt }: { prompt: ChallengePrompt }) {
+  const daily = useDailyMode()
   const dialog = useRef<HTMLDialogElement>(null)
   const title = `How to play ${SKILLS[prompt.skill].name}`
   return (
@@ -83,9 +89,13 @@ export function RoundHelp({ prompt }: { prompt: ChallengePrompt }) {
         <div className="flex flex-col gap-5">
           <Tape as="h2" className="self-start text-2xl"><span id="round-help-title">{title}</span></Tape>
           <ol className="list-decimal space-y-3 pl-5 text-pretty text-cream/90">
-            {instructions(prompt).map((step) => <li key={step}>{step}</li>)}
+            {(daily && prompt.skill === 'atlas'
+              ? ['Listen and place a pin or select a country.', 'After two misses, the warmth meter tells you how close you are.']
+              : daily && prompt.skill === 'key'
+                ? ['Listen and compare chords on the wheel.', 'You have three tries. A warmth hint appears after two misses.']
+                : instructions(prompt)).map((step) => <li key={step}>{step}</li>)}
           </ol>
-          <p className="text-sm text-muted">Toneling gives hints and feedback as you play. Replay the sound whenever you need to.</p>
+          <p className="text-sm text-muted">{daily ? 'Daily Practice offers fewer hints.' : 'Toneling gives hints and feedback as you play.'} Replay the sound whenever you need to.</p>
           <button type="button" onClick={() => dialog.current?.close()}
             className="min-h-11 self-end rounded-lg bg-key px-5 font-semibold text-ink hover:brightness-110">Got it</button>
         </div>

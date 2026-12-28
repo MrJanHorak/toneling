@@ -1,3 +1,4 @@
+import { useDailyMode } from '../rounds/DailyMode'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -6,7 +7,7 @@ import { useSave } from '../state/store'
 import { Daily } from './Daily'
 
 vi.mock(import('../state/store'), async (original) => ({ ...await original(), useSave: vi.fn() }))
-vi.mock('../rounds/Round', () => ({ Round: () => 'Playable round' }))
+vi.mock('../rounds/Round', () => ({ Round: () => useDailyMode() ? 'Playable round' : 'Guided round' }))
 
 afterEach(() => {
   vi.useRealTimers()

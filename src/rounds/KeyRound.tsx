@@ -1,3 +1,4 @@
+import { useDailyMode } from './DailyMode'
 import { useState } from 'react'
 import { engine } from '../audio/engine'
 import { keyScore, tonicChordScore } from '../audio/scores'
@@ -17,6 +18,7 @@ import type { RoundProps } from './types'
 const TRIES = 3
 
 export function KeyRound({ prompt, onScored }: RoundProps<KeyPrompt>) {
+  const daily = useDailyMode()
   const { cadence } = useSave().settings
   const { play, stop, playing } = usePlayer<'phrase' | 'chord'>()
   const [heard, setHeard] = useState(false)
@@ -67,20 +69,20 @@ export function KeyRound({ prompt, onScored }: RoundProps<KeyPrompt>) {
             : hint ? 'encouraging'
             : heard ? 'thinking' : 'ready'
           }
-          title={over && !solved ? `It was ${keyName(truth)}` : hint?.headline}
+          title={over && !solved ? `It was ${keyName(truth)}` : daily && hint && !over ? 'Try again' : hint?.headline}
         >
           {solved
             ? `${hint!.advice} ${keyName(truth)} has ${signatureText(truth)}.`
             : over
               ? `That key has ${signatureText(truth)}. Listen again and hum the last note: that’s home.`
               : hint
-                ? hint.advice
+                ? daily ? 'Listen again and try another key.' : hint.advice
                 : heard
-                  ? 'The last note is home. Touch keys on the wheel to hear their chord, and find the one that matches.'
+                  ? daily ? 'Compare the chords on the wheel with the tune.' : 'The last note is home. Touch keys on the wheel to hear their chord, and find the one that matches.'
                   : 'Play the tune and listen for the note where it comes to rest.'}
           {hint && !over && (
             <span className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-              <Warmth steps={hint.steps} label={hint.warmth} />
+              {(!daily || guesses.length >= 2) && <Warmth steps={hint.steps} label={hint.warmth} />}
               <span className="text-sm text-muted">{left} {left === 1 ? 'try' : 'tries'} left</span>
             </span>
           )}

@@ -1,3 +1,4 @@
+import { replayChallenge } from '../state/save'
 import { describe, expect, it } from 'vitest'
 import { assignmentTotals, defaultSave, parseSave, withAssignmentRound } from '../state/save'
 import { MAX_ASSIGNED, assignmentPrompts, decodeAssignment, encodeAssignment } from './assignment'
@@ -27,12 +28,12 @@ describe('assignment links', () => {
     const codes = Object.fromEntries(Object.entries(LEVEL_CHOICES).map(([skill, c]) => [skill, c.map((x) => x.code).join(' ')]))
     expect(codes).toEqual({
       key: '1 2 3',
-      rhythm: '1mixed 1simple 1compound 2mixed 2simple 2compound 3mixed 3simple 3compound',
-      sequence: '0 1 2 3',
+      rhythm: '1mixed 1simple 1compound 2mixed 2simple 2compound 3mixed 3simple 3compound pulse',
+      sequence: '0 1 2 3 gap memory',
       unmask: '1 2 3',
       atlas: '',
       tuner: '1 2 3',
-      odd: 'sound chord rhythm tune',
+      odd: 'sound chord rhythm tune detect mistake',
     })
     expect(decodeAssignment('1.abc.k1x1-r1mixedx1-s0x1-u1x1-ax1-t1x1-osoundx1.')!.parts.map((p) => p.skill)).toEqual([
       'key', 'rhythm', 'sequence', 'unmask', 'atlas', 'tuner', 'odd',
@@ -56,6 +57,20 @@ describe('assignment links', () => {
       expect(new Set(prompts.map((p) => p.id)).size).toBe(3)
       expect(assignmentPrompts(decodeAssignment(encodeAssignment(a))!)).toEqual(prompts)
     }
+  })
+
+  it('resumes practice without changing the first score or lowering a best', () => {
+    const code = '1.test.ax2.'
+    const partial = withAssignmentRound(defaultSave(), code, 100)
+    expect(replayChallenge(partial, code)).toBe(partial)
+    const first = withAssignmentRound(partial, code, 200)
+    const retry = replayChallenge(replayChallenge(first, code), code, 4000)
+    const saved = parseSave(JSON.stringify({ ...retry, favorites: [code, code, 'invalid'] }))
+    expect(saved.favorites).toEqual([code])
+    expect(saved.assignments[0]?.best).toBe(300)
+    const done = replayChallenge(saved, code, 5000)
+    expect(assignmentTotals(done, code)).toEqual([100, 200])
+    expect(replayChallenge(done, code).assignments[0]?.best).toBe(9000)
   })
 
   it('remembers progress per link', () => {

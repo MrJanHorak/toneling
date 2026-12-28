@@ -1,3 +1,5 @@
+import { submissions, submit, withdraw } from '../account/community'
+import { requiresMic } from '../game/community'
 import { useEffect, useState } from 'react'
 import { deleteChallenge, listChallenges, saveChallenge, type SavedChallenge } from '../account/challenges'
 import { ShareText } from '../components/ShareText'
@@ -13,12 +15,17 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad }: {
   const [challenges, setChallenges] = useState<SavedChallenge[]>([])
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
+  const [submitted, setSubmitted] = useState<string[] | null>(null)
+  const [selected, setSelected] = useState('')
+  const [daily, setDaily] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
     let active = true
+    void submissions(uid).then(ids => { if (active) setSubmitted(ids) })
+      .catch(() => { if (active) setNotice('Community sharing is unavailable. Your library stays private.') })
     void listChallenges(uid).then((items) => {
       if (!active) return
       setChallenges(items)
@@ -26,6 +33,21 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad }: {
     }).catch(() => { if (active) setLoadState('error') })
     return () => { active = false }
   }, [uid, attempt])
+
+  async function share(item: SavedChallenge, remove: boolean) {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      if (remove) await withdraw(item.id)
+      else await submit(uid, { ...item, daily: daily && !requiresMic(item.code) })
+      setSubmitted(ids => remove ? ids!.filter(id => id !== item.id) : [...ids!, item.id])
+      setSelected('')
+      setNotice(remove ? 'Withdrawn. Existing links still work.' : 'Sent for review. Only approved challenges appear publicly.')
+    } catch {
+      setError('Could not update sharing. Reload to check the current status.')
+    } finally { setBusy(false) }
+  }
 
   async function save() {
     setBusy(true)
@@ -79,10 +101,19 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad }: {
               <p className="font-semibold wrap-break-word">{challenge.assignment.title || 'Untitled challenge'}</p>
               <p className="text-sm text-muted">{roundCount(challenge.assignment.parts)} rounds</p>
             </div>
-            <div className="flex flex-wrap items-start gap-2">
+            <div className="flex min-w-0 flex-wrap items-start gap-2">
               <Button disabled={busy} onClick={() => onLoad(challenge.assignment)}>Load a copy</Button>
               <ShareText label="Copy link" text={linkFor(challenge.code)} />
-              <Button variant="quiet" disabled={busy} aria-label={`Remove ${challenge.assignment.title || 'untitled challenge'}`} onClick={() => void remove(challenge)}>Remove</Button>
+              {submitted && (submitted.includes(challenge.id)
+                ? <Button disabled={busy} onClick={() => void share(challenge, true)}>Withdraw from Community</Button>
+                : <Button disabled={busy} onClick={() => { setSelected(challenge.id); setDaily(false) }}>Share with Community</Button>)}
+              {selected === challenge.id && <div className="flex max-w-sm flex-col gap-2 text-sm">
+                <p>After review, anyone can see the title, play and copy this challenge. Leave out personal details. Only submit work you can share. Your account name stays private.</p>
+                {!requiresMic(challenge.code) && <label><input type="checkbox" checked={daily} onChange={e => setDaily(e.target.checked)} /> Also allow daily bonus selection</label>}
+                <Button disabled={busy} onClick={() => void share(challenge, false)}>Submit for review</Button>
+                <Button disabled={busy} variant="quiet" onClick={() => setSelected('')}>Cancel</Button>
+              </div>}
+              <Button variant="quiet" disabled={busy || submitted?.includes(challenge.id)} aria-label={`Remove ${challenge.assignment.title || 'untitled challenge'}`} onClick={() => void remove(challenge)}>Remove</Button>
             </div>
           </li>
         ))}

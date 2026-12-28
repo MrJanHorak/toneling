@@ -54,16 +54,24 @@ const choices = <K extends keyof Levels>(field: K): LevelChoice[] =>
 /** Every level of a mode as one flat list. Rhythm combines difficulty and meter. */
 export const LEVEL_CHOICES: Record<Skill, readonly LevelChoice[]> = {
   key: choices('keyLevel'),
-  rhythm: LEVEL_NAMES.rhythmLevel.flatMap((level) =>
+  rhythm: [...LEVEL_NAMES.rhythmLevel.flatMap((level) =>
     LEVEL_NAMES.meter.map((meter) => ({
       code: `${level.value}${meter.value}`,
       label: `${level.label}, ${meter.value === 'mixed' ? '4/4 and 6/8' : meter.label}`,
       levels: { rhythmLevel: level.value, meter: meter.value },
     })),
-  ),
-  sequence: choices('sequenceTier'),
+  ), { code: 'pulse', label: 'Keep the Beat', levels: { rhythmLevel: 1, meter: 'simple' } }],
+  sequence: [
+    ...choices('sequenceTier'),
+    { code: 'gap', label: 'Missing Note', levels: { sequenceTier: 2 } },
+    { code: 'memory', label: 'Musical Memory', levels: { sequenceTier: 2 } },
+  ],
   unmask: choices('keyLevel'),
   atlas: [{ code: '', label: 'The whole world', levels: {} }],
   tuner: choices('tunerLevel'),
-  odd: choices('oddKind'),
+  odd: [
+    ...choices('oddKind'),
+    { code: 'detect', label: 'Chord Detective', levels: { oddKind: 'chord' } },
+    { code: 'mistake', label: 'Find the Mistake', levels: { oddKind: 'tune' } },
+  ],
 }

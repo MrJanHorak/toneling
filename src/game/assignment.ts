@@ -1,3 +1,6 @@
+import { listeningQuiz } from './odd'
+import { makeRhythmPrompt, makeSequencePrompt } from './prompts'
+import { createRng } from './rng'
 import { LEVEL_CHOICES } from './levels'
 import type { LevelChoice } from './levels'
 import { makePrompt } from './make'
@@ -98,9 +101,23 @@ const BASE: Levels = {
 }
 
 export function assignmentPrompts({ seed, parts }: Assignment): ChallengePrompt[] {
-  return parts
-    .flatMap((part) => Array.from({ length: part.count }, () => part))
-    .map((part, i) => part.custom
-      ? customPrompt(part.custom, `class:${seed}:${i}`)
-      : makePrompt(part.skill, { ...BASE, ...choiceOf(part).levels }, `class:${seed}:${i}`))
+  let index = 0
+  return parts.flatMap(part => {
+    const start = index
+    return Array.from({ length: part.count }, (_, n) => {
+      const id = 'class:' + seed + ':' + index++
+      if (part.custom) return customPrompt(part.custom, id)
+      if (part.level === 'detect' || part.level === 'mistake') return listeningQuiz(id, part.level === 'detect')
+      if (part.level === 'pulse') return makeRhythmPrompt(id, 1, 'simple', undefined, true)
+      if (part.level === 'gap') {
+        const prompt = makeSequencePrompt(id, 2)
+        return { ...prompt, missing: createRng(id + ':gap').int(1, prompt.steps.length - 1) }
+      }
+      if (part.level === 'memory') {
+        const source = 'memory:' + seed + ':' + start + ':' + Math.floor(n / 6)
+        return { ...makeSequencePrompt(source, 2, undefined, 3 + n % 6), id, memory: true }
+      }
+      return makePrompt(part.skill, { ...BASE, ...choiceOf(part).levels }, id)
+    })
+  })
 }

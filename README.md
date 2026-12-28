@@ -29,6 +29,26 @@ In a creator's **Sing my melody back** round, players need a microphone. The gam
 
 The melody creator uses a treble staff in C major. Tap a note position to write its pitch, select its length as an eighth, quarter or half note, or use the letter-name controls with a keyboard. Existing shared melodies still open with the same notes.
 
+## Community and repeat play
+
+Open **Community** to browse guest-playable studio sets, approved submissions, recent challenges and favorites. Filter by skill, title or microphone needs. **For you** appears when sets match a skill in Comebacks. A weekly creator prompt changes on Monday. The bonus picks from eligible listings or falls back to a date-seeded studio set. A change to the published pool can change the pick that day. The bonus never affects Daily Practice scores or streaks.
+
+Daily Practice keeps the five original rounds. Key and map warmth feedback starts after two misses. Daily melody attempts mark mistakes without indicating pitch direction or offering the skeleton. Free practice retains its teaching hints.
+
+In **Create**, choose Sequence for Missing Note or Musical Memory, Rhythm for Keep the Beat, or Odd-Sound-Out for Chord Detective or Find the Mistake. Choose six Musical Memory rounds for a complete three-to-eight-note progression. Each additional set of six starts a different melody.
+
+A shared challenge keeps the first scored run for sharing. Play again saves a separate practice attempt and best total without adding duplicate skill records. History keeps the 60 most recent challenges, including partial runs. Favorites keep up to 40 links separately. An evicted record loses its scores even if the link is a favorite.
+
+### Publishing and review
+
+1. Configure Firebase as described below and publish the reviewed Firestore rules to the intended project. Existing rules deny community access. Studio sets work without Firebase.
+2. From the Firebase console, an administrator can designate a trusted reviewer by creating a document in the moderators collection with the reviewer's Firebase Auth UID as its document ID. The document's existence grants access. Delete it to revoke access. Clients cannot assign this role.
+3. Save a challenge privately and choose **Share with Community**. Daily bonus eligibility is a separate opt-in. Copying a link alone never lists a challenge. Anyone with the link can play or redistribute it.
+4. Reviewers open **Community → Moderator review**, play each submission, check its title and contents for personal information, appropriateness, rights and playability, then approve or remove it. A second reviewer is needed for a reviewer's own work. Approved listings expose only the challenge code (including title and music), bonus permission and publication time.
+5. Signed-in players can flag a listing for review. Reviewers can dismiss a report or remove the listing. Authors can withdraw from the saved library before deleting the private copy. Withdrawal removes discovery. Previously distributed links remain playable.
+
+The first release shows the latest 40 public listings. Moderation shows the newest 40 submissions plus up to 40 reports. Before wider rollout, add pagination, rate limits and a stable scheduled bonus, and test with real reviewer and player accounts.
+
 ## Run it
 
 npm requires Node.js 24.12 or later for the Firebase SDK's supported runtime.
@@ -54,7 +74,7 @@ Accounts use Firebase Authentication and Cloud Firestore. Guest play works witho
 2. Create the default Cloud Firestore database in production mode. Choose its location carefully. Review `firestore.rules` and publish those rules to the project; deploying them replaces the project's existing Firestore rules. For example, after signing in with the Firebase CLI, run `firebase deploy --project YOUR_PROJECT_ID --only firestore:rules`.
 3. Copy `.env.example` to `.env.local` and fill in the web app configuration from Firebase project settings. Set the same variables in the deployment environment before building. These values identify the web app; do not put a service-account key or other private credentials in frontend variables.
 
-When an account first signs in, the player chooses whether to copy the browser's guest progress or start fresh. Existing account progress is loaded separately. Microphone timing calibration stays on the device. Sign-in lasts for the browser session to suit shared computers; players should also sign out when finished. Wait for the saved indicator before signing out or closing the page. If a save fails or another session changes the same account, the app offers a download of unsaved progress and requires a choice before discarding it; importing that download is not yet supported.
+When an account first signs in, the player chooses whether to copy the browser's guest progress or start fresh. Existing account progress is loaded separately. Microphone timing calibration stays on the device. Sign-in lasts for the browser session to suit shared computers; players should also sign out when finished. Open Account to check that progress has saved before signing out or closing the page. An exclamation mark beside Account means a save needs attention. If a save fails or another session changes the same account, the app offers a download of unsaved progress and requires a choice before discarding it; importing that download is not yet supported.
 
 The account and rules flow still needs live-project and real-device testing. Firebase rules can be checked locally with the Firestore emulator and `scripts/test-firestore-rules.mjs`; never point the emulator test at a real project.
 

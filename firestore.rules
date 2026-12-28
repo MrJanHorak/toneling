@@ -5,8 +5,48 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    function moderator() {
+      return request.auth != null && exists(/databases/$(database)/documents/moderators/$(request.auth.uid));
+    }
+    match /moderators/{uid} {
+      allow get: if isOwner(uid);
+    }
+
+    function submission(id) {
+      return get(/databases/$(database)/documents/submissions/$(id)).data;
+    }
+    match /submissions/{id} {
+      allow read: if moderator() || isOwner(resource.data.uid);
+      allow create: if isOwner(request.resource.data.uid)
+        && request.resource.data.keys().hasOnly(['uid','code','daily','createdAt'])
+        && request.resource.data.daily is bool
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.code == get(/databases/$(database)/documents/users/$(request.auth.uid)/challenges/$(id)).data.code;
+      allow delete: if (moderator() || isOwner(resource.data.uid))
+        && !existsAfter(/databases/$(database)/documents/community/$(id));
+    }
+
+    match /community/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 40;
+      allow create: if moderator() && request.auth.uid != submission(id).uid
+        && request.resource.data.keys().hasOnly(['code','daily','createdAt'])
+        && request.resource.data.code == submission(id).code
+        && request.resource.data.daily == submission(id).daily
+        && request.resource.data.createdAt == request.time;
+      allow delete: if moderator() || isOwner(submission(id).uid);
+    }
+    match /reports/{id} {
+      allow create: if request.auth != null && exists(/databases/$(database)/documents/community/$(id))
+        && request.resource.data.keys().hasOnly(['createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if moderator();
+    }
+
     match /users/{uid}/challenges/{challengeId} {
-      allow read, delete: if isOwner(uid);
+      allow read: if isOwner(uid);
+      allow delete: if isOwner(uid) && (!existsAfter(/databases/$(database)/documents/submissions/$(challengeId))
+        || getAfter(/databases/$(database)/documents/submissions/$(challengeId)).data.uid != uid);
       allow create: if isOwner(uid)
         && request.resource.data.keys().hasOnly(['code', 'createdAt'])
         && request.resource.data.code is string

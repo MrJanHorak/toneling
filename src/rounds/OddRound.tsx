@@ -135,3 +135,41 @@ export function OddRound({ prompt, onScored }: RoundProps<OddPrompt>) {
     </div>
   )
 }
+
+export function ListeningQuiz({ prompt, onScored }: RoundProps<OddPrompt>) {
+  const { labels, answer, triad } = prompt.quiz!
+  const { play, stop, playing } = usePlayer<string>()
+  const [heard, setHeard] = useState<number[]>([])
+  const [picks, setPicks] = useState<number[]>([])
+  const sounds = triad ? ['Play chord'] : ['Original', 'Changed']
+  const solved = picks.includes(answer)
+  const done = solved || picks.length === 2
+  function choose(i: number) {
+    stop()
+    const next = [...picks, i]
+    setPicks(next)
+    engine.chime(i === answer ? 'great' : 'miss')
+    if (i !== answer && next.length < 2) return
+    const points = i === answer ? ODD_POINTS[picks.length]! : 0
+    onScored({ total: roundTotal([points]), scores: [{ skill: 'oddity', points }], tested: [] })
+  }
+  return <section className="flex flex-col gap-4">
+    <Guide mood={solved ? 'happy' : 'thinking'} title={triad ? 'Chord Detective' : 'Find the Mistake'}>
+      {done ? (solved ? 'Correct! ' : 'Answer: ') + labels[answer] : picks.length ? 'Listen again. One try left.'
+        : triad ? 'What kind of chord do you hear?' : 'Compare the two melodies. Which note changed?'}
+    </Guide>
+    <div className="flex flex-wrap gap-2">{sounds.map((name, i) =>
+      <Button key={name} onClick={() => {
+        if (playing === name) return stop()
+        const playback = play(name, triad ? { bpm: 80, lengthBeats: 2, events: [
+          { voice: 'harmony', beat: 0, durationBeats: 1.8, midi: triad },
+        ] } : oddScore(prompt, i))
+        void playback.done.then(finished => {
+          if (finished) setHeard(old => old.includes(i) ? old : [...old, i])
+        })
+      }}>{playing === name ? 'Stop' : name}</Button>)}</div>
+    <div className="grid grid-cols-2 gap-2">{labels.map((label, i) =>
+      <Button key={label} disabled={done || heard.length < sounds.length || picks.includes(i)}
+        onClick={() => choose(i)}>{label}</Button>)}</div>
+  </section>
+}

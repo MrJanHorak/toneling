@@ -1,3 +1,4 @@
+import { Community } from './screens/Community'
 import { useState } from 'react'
 import { engine } from './audio/engine'
 import { useEngineStatus } from './audio/usePlayer'
@@ -29,7 +30,7 @@ function Game() {
   const skill = SKILL_IDS.find((id) => id === route)
   const challengeBuilder = route === 'challenge' || route === 'teach'
   const soundReady = status === 'ready' || status === 'interrupted'
-  const showPowerOn = !soundReady && route !== 'account' && !challengeBuilder
+  const showPowerOn = !soundReady && route !== 'account' && !challengeBuilder && route !== 'community'
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-5 px-4 pt-4 pb-10 sm:px-6">
@@ -38,8 +39,9 @@ function Game() {
           <a href="#/" aria-current={!route ? 'page' : undefined} className="inline-flex min-h-11 items-center hover:brightness-110">
             <Tape className="text-3xl">Toneling</Tape>
           </a>
+          <a href="#/community" aria-current={route === 'community' ? 'page' : undefined} className="inline-flex min-h-11 items-center"><Tape className="text-xl">Community</Tape></a>
           <a href="#/challenge" aria-current={challengeBuilder ? 'page' : undefined} className="inline-flex min-h-11 items-center hover:brightness-110">
-            <Tape className="text-xl">Create a challenge</Tape>
+            <Tape className="text-xl">Create</Tape>
           </a>
           <AccountStatus current={route === 'account'} />
         </nav>
@@ -62,6 +64,7 @@ function Game() {
         : route === 'path' || route.startsWith('path/') ? <LearningPath lessonId={route.startsWith('path/') ? route.slice(5) : undefined} />
         : route === 'credits' ? <Credits />
         : route === 'comebacks' ? <Comebacks />
+        : route === 'community' ? <Community />
         : challengeBuilder ? <Teach />
         : route.startsWith('a/') ? <Assigned key={route} code={route.slice(2)} />
         : skill ? <Practice key={skill} skill={skill} />

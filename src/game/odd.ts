@@ -17,6 +17,7 @@ export type OddClip =
   | { kind: 'tune'; key: MusicalKey; steps: readonly Step[] }
 
 export interface OddPrompt {
+  quiz?: { labels: string[]; answer: number; triad?: number[] }
   skill: 'odd'
   /** The seed: regenerating from it gives the identical prompt. */
   id: string
@@ -139,4 +140,24 @@ export function makeOddPrompt(seed: string, kind: OddKind): OddPrompt {
   const odd = rng.int(0, ODD_CLIPS - 1)
   const bpm = rng.int(...(BPM[kind] as [number, number]))
   return { skill: 'odd', id: seed, kind, bpm, odd, ...MAKE[kind](rng, odd) }
+}
+
+/** Assignment variants use the same listening skill and scoring as Odd-Sound-Out. */
+export function listeningQuiz(seed: string, chord: boolean): OddPrompt {
+  const prompt = makeOddPrompt(seed, chord ? 'chord' : 'tune')
+  if (chord) {
+    const rng = createRng(seed + ':triad')
+    const root = rng.int(54, 65)
+    const answer = rng.int(0, 3)
+    const triad = [[0,4,7], [0,3,7], [0,3,6], [0,4,8]][answer]!.map(n => root + n)
+    return { ...prompt, quiz: { labels: ['Major', 'Minor', 'Diminished', 'Augmented'], answer, triad } }
+  }
+  const changed = prompt.clips[prompt.odd]!
+  const original = prompt.clips[(prompt.odd + 1) % prompt.clips.length]!
+  if (changed.kind !== 'tune' || original.kind !== 'tune') throw Error('Expected two melodies')
+  const answer = changed.steps.findIndex((step, i) => step !== original.steps[i])
+  return {
+    ...prompt, clips: [original, { ...changed, key: original.key }],
+    quiz: { labels: original.steps.map((_, i) => 'Note ' + (i + 1)), answer },
+  }
 }

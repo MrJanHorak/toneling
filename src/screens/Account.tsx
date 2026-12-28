@@ -40,7 +40,12 @@ export function AccountStatus({ current }: { current: boolean }) {
   return (
     <a href="#/account" aria-current={current ? 'page' : undefined} className="inline-flex min-h-11 items-center gap-2 hover:brightness-110">
       <Tape className="text-xl">{account.user ? 'Account' : 'Sign in'}</Tape>
-      {account.user && <span className="text-xs text-muted">{account.sync === 'saved' ? 'Saved' : account.sync === 'saving' ? 'Saving…' : 'Action needed'}</span>}
+      {account.user && (account.sync === 'error' || account.sync === 'conflict') && (
+        <span role="alert" className="rounded-full bg-key px-2 text-sm font-bold text-ink">
+          <span aria-hidden="true">!</span>
+          <span className="sr-only">Progress needs attention. Open Account for details.</span>
+        </span>
+      )}
     </a>
   )
 }

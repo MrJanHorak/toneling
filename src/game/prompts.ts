@@ -33,6 +33,7 @@ export interface KeyPrompt extends PromptBase {
 }
 
 export interface RhythmPrompt extends PromptBase {
+  pulse?: boolean
   skill: 'rhythm'
   pattern: RhythmPattern
   onsets: number[]
@@ -41,6 +42,8 @@ export interface RhythmPrompt extends PromptBase {
 }
 
 export interface SequencePrompt extends PromptBase {
+  missing?: number
+  memory?: boolean
   skill: 'sequence'
   tier: SequenceTier
   key: MusicalKey
@@ -142,6 +145,7 @@ export function makeRhythmPrompt(
   level: RhythmLevel,
   feel: MeterFeel | 'mixed' = 'mixed',
   focus?: string,
+  pulse = false,
 ): RhythmPrompt {
   const rng = createRng(seed)
   const drawn = feel === 'mixed' ? rng.pick(['simple', 'compound'] as const) : feel
@@ -149,7 +153,9 @@ export function makeRhythmPrompt(
   const wanted = found && (feel === 'mixed' || feel === found.feel) ? found : null
   const chosen = wanted?.feel ?? drawn
   const bpm = rng.int(...(RHYTHM_BPM[chosen][level - 1]! as [number, number]))
-  const pattern = generateRhythm(rng, chosen, level)
+  const pattern: RhythmPattern = pulse
+    ? { feel: 'simple', bars: 2, cells: Array.from({ length: 8 }, () => [0]) }
+    : generateRhythm(rng, chosen, level)
   if (wanted && !pattern.cells.some((c) => c.length > 0 && cellId(chosen, c) === focus)) {
     // Never the first beat: the pattern must start with a sound.
     pattern.cells[rng.int(1, pattern.cells.length - 1)] = wanted.cell
@@ -157,6 +163,7 @@ export function makeRhythmPrompt(
   const onsets = onsetBeats(pattern)
   return {
     skill: 'rhythm',
+    ...(pulse && { pulse }),
     id: seed,
     pattern,
     onsets,
@@ -214,7 +221,7 @@ export function modesWithInterval(interval: string, tier: SequenceTier): KeyMode
   )
 }
 
-export function makeSequencePrompt(seed: string, tier: SequenceTier, focus?: string): SequencePrompt {
+export function makeSequencePrompt(seed: string, tier: SequenceTier, focus?: string, memoryLength?: number): SequencePrompt {
   const rng = createRng(seed)
   const rules = TIERS[tier]
   const drawn = rng.pick(rules.modes)
@@ -223,7 +230,7 @@ export function makeSequencePrompt(seed: string, tier: SequenceTier, focus?: str
   const mode = !wanted || wantedModes.includes(drawn) ? drawn : rng.pick(wantedModes)
   const key = { mode, tonic: rng.int(0, 11) }
   const bpm = rng.int(...(rules.bpm as [number, number]))
-  const length = rng.int(...(rules.length as [number, number]))
+  const length = memoryLength === undefined ? rng.int(...(rules.length as [number, number])) : 8
 
   let steps: Step[]
   do {
@@ -237,7 +244,9 @@ export function makeSequencePrompt(seed: string, tier: SequenceTier, focus?: str
     (wanted && !steps.some((s, i) => i > 0 && intervalBetween(steps[i - 1]!, s, mode) === focus))
   )
 
-  const rhythm = sequenceRhythm(rng, length)
+  if (memoryLength !== undefined) steps = steps.slice(0, memoryLength)
+  const rhythm = memoryLength === undefined ? sequenceRhythm(rng, length)
+    : steps.map((_, beat) => ({ beat, durationBeats: 1 }))
   const melody = steps.map((step, i) => ({ step, ...rhythm[i]! }))
   return {
     skill: 'sequence',

@@ -1,7 +1,7 @@
 // Run only against the local Firestore emulator; mock tokens are rejected by production.
 import assert from 'node:assert/strict'
 import { initializeApp, deleteApp } from 'firebase/app'
-import { collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, orderBy, query, runTransaction, serverTimestamp, setDoc, terminate } from 'firebase/firestore'
+import { where, writeBatch, limit, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, orderBy, query, runTransaction, serverTimestamp, setDoc, terminate } from 'firebase/firestore'
 
 const host = process.env.FIRESTORE_EMULATOR_HOST
 if (!host) throw new Error('Start the Firestore emulator before running this test')
@@ -50,6 +50,43 @@ try {
   await denied(getDoc(doc(guest, ...library, challenge.id)))
   await denied(deleteDoc(doc(bob, ...library, challenge.id)))
   await denied(setDoc(challenge, { ...challengeData, code: `${code}2` }))
+  const id = challenge.id
+  const sub = doc(alice, 'submissions', id)
+  const listing = doc(alice, 'community', id)
+  const publicData = { code, daily: true, createdAt: serverTimestamp() }
+  await denied(setDoc(sub, { ...publicData, uid: 'alice', code: 'wrong' }))
+  await setDoc(sub, { ...publicData, uid: 'alice' })
+  await denied(getDoc(doc(bob, 'submissions', id)))
+  await denied(getDoc(doc(guest, 'submissions', id)))
+  await denied(setDoc(listing, publicData))
+  await denied(deleteDoc(challenge))
+  await denied(setDoc(doc(bob, 'moderators', 'bob'), {}))
+  const role = await fetch('http://' + host + '/v1/projects/demo-toneling/databases/(default)/documents/moderators/reviewer', {
+    method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: '{"fields":{}}'
+  })
+  assert.ok(role.ok)
+  const reviewer = client('reviewer', 'reviewer')
+  const publication = doc(reviewer, 'community', id)
+  await denied(setDoc(publication, { ...publicData, uid: 'alice' }))
+  await denied(setDoc(publication, { ...publicData, code: 'different' }))
+  await setDoc(publication, publicData)
+  assert.equal((await getDoc(doc(guest, 'community', id))).data().code, code)
+  await denied(getDocs(collection(guest, 'community')))
+  await getDocs(query(collection(guest, 'community'), limit(40)))
+  await denied(deleteDoc(doc(bob, 'community', id)))
+  await denied(deleteDoc(sub))
+  const report = doc(bob, 'reports', id)
+  await setDoc(report, { createdAt: serverTimestamp() })
+  await denied(getDoc(doc(alice, 'reports', id)))
+  await denied(setDoc(report, { createdAt: serverTimestamp() }))
+  await getDocs(collection(reviewer, 'reports'))
+  await deleteDoc(doc(reviewer, 'reports', id))
+  await getDocs(query(collection(alice, 'submissions'), where('uid', '==', 'alice')))
+  const batch = writeBatch(alice)
+  batch.delete(listing)
+  batch.delete(sub)
+  await batch.commit()
+  assert.equal((await getDoc(listing)).exists(), false)
   await runTransaction(alice, async (tx) => { tx.delete(challenge) })
   assert.equal((await getDoc(challenge)).exists(), false)
   console.log('Firestore rules: progress and challenge ownership, schema, revisions, and library lifecycle passed')

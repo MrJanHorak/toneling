@@ -37,7 +37,8 @@ export interface SaveData {
   daily: { day: string | null; totals: number[] }
   /** Finished dailies, newest first, for the share cards. */
   history: DailyResult[]
-  /** Teacher assignments begun on this device, newest first. */
+  favorites: string[]
+  /** Shared challenges played, most recent first. */
   assignments: AssignmentProgress[]
   /** Successful rounds in each guided lesson, capped at its goal. */
   path: Record<string, number>
@@ -47,8 +48,11 @@ export interface AssignmentProgress {
   /** The assignment as it stands in its link. */
   code: string
   totals: number[]
+  best?: number
+  replay?: number[]
 }
-const ASSIGNMENTS = 20
+const ASSIGNMENTS = 60
+export const MAX_FAVORITES = 40
 
 export interface DailyResult {
   day: string
@@ -84,6 +88,7 @@ export const defaultSave = (): SaveData => ({
   weakSpots: { key: {}, interval: {}, subdivision: {} },
   daily: { day: null, totals: [] },
   history: [],
+  favorites: [],
   assignments: [],
   path: {},
 })
@@ -166,12 +171,19 @@ export function parseSave(text: string | null): SaveData {
         : []
     }).slice(0, HISTORY),
     path: Object.fromEntries(LESSONS.map(({ id }) => [id, Math.floor(num(obj(raw.path)[id], 0, 0, LESSON_GOAL))] as const).filter(([, count]) => count > 0)),
+    favorites: [...new Set((Array.isArray(raw.favorites) ? raw.favorites : []).filter((c): c is string =>
+      typeof c === 'string' && c.length <= 1100 && !!decodeAssignment(c)))].slice(0, MAX_FAVORITES),
     assignments: (Array.isArray(raw.assignments) ? raw.assignments : []).flatMap((entry): AssignmentProgress[] => {
-      const { code, totals } = obj(entry)
+      const { code, totals, replay, best } = obj(entry)
       const assignment = typeof code === 'string' ? decodeAssignment(code) : null
       if (!assignment || !Array.isArray(totals)) return []
       const rounds = totals.slice(0, roundCount(assignment.parts)).map((t) => num(t, 0, 0, 5000))
-      return [{ code: code as string, totals: rounds }]
+      const item: AssignmentProgress = { code: code as string, totals: rounds }
+      if (rounds.length === roundCount(assignment.parts)) {
+        if (Array.isArray(replay)) item.replay = replay.slice(0, rounds.length).map(t => num(t, 0, 0, 5000))
+        if (typeof best === 'number') item.best = num(best, 0, sum(rounds), rounds.length * 5000)
+      }
+      return [item]
     }).slice(0, ASSIGNMENTS),
   }
 }
@@ -257,4 +269,17 @@ export function dueSpots(data: SaveData, kind: SpotKind): string[] {
     .map(([id, t]) => ({ id, rate: t.seen ? t.missed / t.seen : 0, missed: t.missed }))
     .sort((a, b) => b.rate - a.rate || b.missed - a.missed)
     .map(({ id }) => id)
+}
+
+export const sum = (scores: readonly number[]) => scores.reduce((a, b) => a + b, 0)
+
+export function replayChallenge(data: SaveData, code: string, score?: number): SaveData {
+  const entry = data.assignments.find(a => a.code === code)
+  const assignment = decodeAssignment(code)
+  if (!entry || !assignment || entry.totals.length !== roundCount(assignment.parts)) return data
+  const previous = entry.replay ?? []
+  if (score !== undefined && (!entry.replay || previous.length >= entry.totals.length)) return data
+  const replay = score === undefined ? [] : [...previous, score]
+  const best = Math.max(entry.best ?? sum(entry.totals), replay.length === entry.totals.length ? sum(replay) : 0)
+  return { ...data, assignments: [{ ...entry, best, replay }, ...data.assignments.filter(a => a.code !== code)] }
 }

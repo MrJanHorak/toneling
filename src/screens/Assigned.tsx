@@ -1,3 +1,5 @@
+import { Favorite } from '../components/Favorite'
+import { replayChallenge, sum } from '../state/save'
 import { useMemo, useState } from 'react'
 import { ScoreRows } from '../components/ShareCard'
 import { ShareText } from '../components/ShareText'
@@ -15,7 +17,7 @@ import { SKILLS } from './skills'
 
 export const field = 'min-h-11 w-full min-w-0 rounded-lg bg-raised px-3 text-base text-cream ring-1 ring-line ring-inset'
 
-function Summary({ title, prompts, totals }: { title: string; prompts: readonly ChallengePrompt[]; totals: readonly number[] }) {
+function Summary({ code, title, prompts, totals, first, best }: { code: string; first: number[]; best: number; title: string; prompts: readonly ChallengePrompt[]; totals: readonly number[] }) {
   const [name, setName] = useState('')
   return (
     <section className="flex flex-col items-center gap-6 rounded-2xl bg-panel p-5 sm:p-10">
@@ -25,14 +27,18 @@ function Summary({ title, prompts, totals }: { title: string; prompts: readonly 
           <span className="text-5xl font-bold">{formatPoints(totals.reduce((a, b) => a + b, 0))}</span>
           <span className="text-muted"> / {formatPoints(prompts.length * MAX_ROUND)}</span>
         </p>
+        <p>{first === totals ? 'First attempt' : 'Practice replay'} · Personal best {formatPoints(best)}</p>
+        {first !== totals && <p>First attempt {formatPoints(sum(first))}</p>}
+        <Button variant="primary" onClick={() => updateSave(data => replayChallenge(data, code))}>Play again</Button>
+        <Favorite code={code} />
         <ScoreRows prompts={prompts} totals={totals} />
         <label className="flex flex-col gap-1 text-sm text-muted">
           Name (optional, included in the result you share)
           <input className={field} value={name} maxLength={60} autoComplete="off" onChange={(e) => setName(e.target.value)} />
         </label>
         <ShareText
-          label="Share my result"
-          text={assignmentText({ title, name, totals, skills: prompts.map((p) => p.skill) })}
+          label="Share my first result"
+          text={assignmentText({ title, name, totals: first, skills: prompts.map((p) => p.skill) })}
         />
       </div>
       <a href="#/" className="inline-flex min-h-11 items-center rounded-lg bg-raised px-6 font-semibold ring-1 ring-line ring-inset hover:bg-line">
@@ -45,8 +51,10 @@ function Summary({ title, prompts, totals }: { title: string; prompts: readonly 
 function Play({ code, assignment }: { code: string; assignment: Assignment }) {
   const save = useSave()
   const prompts = useMemo(() => assignmentPrompts(assignment), [assignment])
-  const totals = assignmentTotals(save, code)
-  const [started, setStarted] = useState(totals.length >= prompts.length)
+  const first = assignmentTotals(save, code)
+  const record = save.assignments.find(a => a.code === code)
+  const totals = record?.replay ?? first
+  const [started, setStarted] = useState(first.length >= prompts.length)
   const title = assignment.title || 'Your challenge'
 
   if (!started) {
@@ -59,6 +67,7 @@ function Play({ code, assignment }: { code: string; assignment: Assignment }) {
             <p className="text-pretty">
               This challenge has {prompts.length} {prompts.length === 1 ? 'round' : 'rounds'}. Each round counts once, and you can come back to finish later.
             </p>
+            <Favorite code={code} />
             <ul className="flex flex-col gap-1">
               {assignment.parts.map((p, i) => (
                 <li key={i}>
@@ -77,16 +86,22 @@ function Play({ code, assignment }: { code: string; assignment: Assignment }) {
   }
   return (
     <Run
+      key={record?.replay ? 'practice' : 'first'}
       title={title}
       prompts={prompts}
       totals={totals}
       tempo={false}
       onScored={(result, index) => {
+        if (record?.replay) {
+          if (getSave().assignments.find(a => a.code === code)?.replay?.length !== index) return false
+          updateSave(data => replayChallenge(data, code, result.total))
+          return true
+        }
         if (assignmentTotals(getSave(), code).length !== index) return false
         updateSave((data) => withAssignmentRound(withRound(data, result), code, result.total))
         return true
       }}
-      summary={<Summary title={assignment.title} prompts={prompts} totals={totals} />}
+      summary={<Summary code={code} first={first} best={record?.best ?? sum(first)} title={assignment.title} prompts={prompts} totals={totals} />}
     />
   )
 }

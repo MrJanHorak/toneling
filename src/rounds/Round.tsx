@@ -2,7 +2,7 @@ import type { ChallengePrompt } from '../game/customMusic'
 import type { RoundResult } from '../game/result'
 import { AtlasRound } from './AtlasRound'
 import { KeyRound } from './KeyRound'
-import { OddRound } from './OddRound'
+import { OddRound, ListeningQuiz } from './OddRound'
 import { RhythmRound } from './RhythmRound'
 import { SequenceRound } from './SequenceRound'
 import { TunerRound } from './TunerRound'
@@ -39,6 +39,7 @@ function RoundContent({ prompt, onScored, tempo }: Props) {
     case 'tuner':
       return <TunerRound prompt={prompt} onScored={onScored} />
     case 'odd':
+      if (prompt.quiz) return <ListeningQuiz prompt={prompt} onScored={onScored} />
       return <OddRound prompt={prompt} onScored={onScored} />
   }
 }

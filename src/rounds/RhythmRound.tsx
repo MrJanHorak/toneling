@@ -64,7 +64,7 @@ export function RhythmRound({ prompt, onScored, tempo: fixedTempo }: RoundProps<
     taps.current = []
     setSilentTake(false)
     const clapping = mic.on
-    const playback = play('tap', rhythmScore(prompt, { withPattern: false, hushed: clapping }))
+    const playback = play('tap', rhythmScore(prompt, { withPattern: false, hushed: clapping || prompt.pulse === true }))
     patternStart.current = playback.startTime + (COUNT_IN * beatMs) / 1000
     if (!(await playback.done)) return
 
@@ -161,7 +161,9 @@ export function RhythmRound({ prompt, onScored, tempo: fixedTempo }: RoundProps<
         mood={playing ? 'listening' : silentTake ? 'encouraging' : heard ? 'thinking' : 'ready'}
         title={`${meter.label}, ${pattern.bars} ${pattern.bars === 1 ? 'bar' : 'bars'}`}
       >
-        {playing === 'tap'
+        {prompt.pulse && playing !== 'tap' && !silentTake
+          ? 'Listen for the pulse. After four clicks, keep tapping eight steady beats in silence.'
+          : playing === 'tap'
           ? marker !== null && marker >= 0 ? 'Go!' : 'Four clicks, then it’s yours…'
           : playing === 'listen'
             ? 'Listen for the drum. The soft click keeps the beat.'
@@ -175,7 +177,7 @@ export function RhythmRound({ prompt, onScored, tempo: fixedTempo }: RoundProps<
                   ? 'Each beat splits in two. Listen first, then tap it back.'
                   : 'Each beat splits in three. Listen first, then tap it back.'}
       </Guide>
-      <BeatLights countIn={COUNT_IN} beats={beats} beatsPerBar={meter.beatsPerBar} current={marker} />
+      <BeatLights countIn={COUNT_IN} beats={beats} beatsPerBar={meter.beatsPerBar} current={prompt.pulse && playing === 'tap' && marker !== null && marker >= 0 ? null : marker} />
       {mic.on ? (
         <ClapPad active={playing === 'tap'} idleLabel={heard ? `Press “${answer}” to start` : 'Listen first'} onClap={catchTap} />
       ) : (

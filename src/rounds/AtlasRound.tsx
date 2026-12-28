@@ -1,3 +1,4 @@
+import { useDailyMode } from './DailyMode'
 import { useMemo, useState } from 'react'
 import { engine } from '../audio/engine'
 import { usePlayer } from '../audio/usePlayer'
@@ -28,6 +29,7 @@ function Compass({ degrees }: { degrees: number }) {
 }
 
 export function AtlasRound({ prompt, onScored }: RoundProps<AtlasPrompt>) {
+  const daily = useDailyMode()
   const { track } = prompt
   const truth = track.originCountryIso
   const { play, stop, playing } = usePlayer<'tune'>()
@@ -43,10 +45,10 @@ export function AtlasRound({ prompt, onScored }: RoundProps<AtlasPrompt>) {
 
   const shades = useMemo(() => {
     const map = new Map<string, Shade>()
-    for (const g of guesses) if (g.iso) map.set(g.iso, g.borders ? 'neighbor' : 'missed')
+    for (const g of guesses) if (g.iso) map.set(g.iso, !daily && g.borders ? 'neighbor' : 'missed')
     if (over) map.set(truth, 'answer')
     return map
-  }, [guesses, over, truth])
+  }, [daily, guesses, over, truth])
   const pins: MapPin[] = guesses.map((g, i) => ({ point: g.point, label: String(i + 1), tone: g.iso === truth ? 'answer' : 'missed' }))
   if (draft) pins.push({ point: draft.point, label: String(guesses.length + 1), tone: 'draft' })
   if (over && last?.iso !== truth) pins.push({ point: [track.lng, track.lat], label: '♪', tone: 'answer' })
@@ -88,6 +90,10 @@ export function AtlasRound({ prompt, onScored }: RoundProps<AtlasPrompt>) {
               {track.story}
             </p>
           </Guide>
+        ) : daily && last && heat ? (
+          <Guide mood="encouraging" title="Try another pin">
+            {guesses.length === 1 ? 'Listen again. A distance hint opens after your second pin.' : <Warmth steps={heat.steps} label={heat.label} />}
+          </Guide>
         ) : last && heat ? (
           <Guide mood="encouraging" title={last.borders ? 'Borders!' : `Not ${last.iso ? countryName(last.iso) : 'out there'}`}>
             <div className="flex items-center gap-3">
@@ -107,7 +113,7 @@ export function AtlasRound({ prompt, onScored }: RoundProps<AtlasPrompt>) {
           </Guide>
         )}
         <div className="flex flex-col gap-3">
-          <ol aria-label="Clues" className="flex flex-col gap-1.5 rounded-2xl bg-panel px-4 py-3 text-sm">
+          {(!daily || over) && <ol aria-label="Clues" className="flex flex-col gap-1.5 rounded-2xl bg-panel px-4 py-3 text-sm">
             {allClues.map(({ name, text }, i) => (
               <li key={name} className="text-pretty">
                 <span className="font-semibold">{name}: </span>
@@ -118,7 +124,7 @@ export function AtlasRound({ prompt, onScored }: RoundProps<AtlasPrompt>) {
                 )}
               </li>
             ))}
-          </ol>
+          </ol>}
           <Button variant={heard ? 'secondary' : 'primary'} disabled={band.loading} onClick={togglePlay}>
             {band.loading ? 'The band is setting up…' : playing ? 'Stop' : heard ? 'Play again' : 'Play the tune'}
           </Button>
