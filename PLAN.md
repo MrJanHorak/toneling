@@ -1,18 +1,23 @@
 # Toneling roadmap
 
-Help players improve a score, discover creators and contribute variations. Keep guest play, unlisted links and the five-round daily compatible. Commit each tested slice separately.
+The next release should let a player discover a challenge, improve a score and share an original variation. Keep guest play, existing links and the five-round daily compatible.
 
-## Local implementation
+## Implemented locally
 
-Daily hints, repeat play, favorites, recent history, opt-in review and withdrawal, community discovery, all five new challenge types, weekly prompts and skill recommendations are implemented locally. Public creator identity is deliberately absent from the initial anonymous gallery. No production changes have been made.
+- Daily Practice delays key and map warmth hints. Melody retries mark errors without giving pitch direction. Free practice keeps the teaching aids.
+- Shared challenges retain a first result, a separate replay and a personal best while in Recent. Players can favorite links.
+- Community offers studio sets, paginated approved listings, filters, weekly prompts, skill recommendations and a daily bonus outside streak scoring. New approvals enter a future bonus pool.
+- Publishing requires a saved challenge, explicit submission and independent review. Players can report listings. Creators can withdraw them. Public listings omit account identity.
+- Create includes Missing Note, Musical Memory, Keep the Beat, Chord Detective and Find the Mistake. Each has its own in-game instructions.
 
-## Milestones
+## Before wider release
 
-1. Reduce daily hints. Keep free practice instructional. Show answers after scoring and preserve retries.
-2. Add replay, personal bests, recent plays and favorites. Preserve the first score for classrooms. Keep navigation compact.
-3. Launch Community with starter sets, filters and opt-in submissions. Review before listing. Support reports and withdrawal. Keep private saves and account details private.
-4. Add Missing Note, Musical Memory, Keep the Beat, Find the Mistake and Chord Detective. Extend the editor with measures, rests, keys and tap input.
-5. Rotate a daily bonus outside streak scoring. Expand to weekly themes, approved remixes with attribution, recommendations, creator profiles, following and collections.
-6. Pilot private classes, assignments, completion and skill reports with teachers. Define student permissions and retention before collecting classroom data.
+1. Run the [release checklist](docs/device-validation.md) on real devices and in a test Firebase project. Check audio, keyboard navigation, first-result sharing, review, withdrawal and sign-out. The emulator covers rules only.
+2. Give moderators access to older submissions and reports, paginate private libraries and limit submission volume. Show authors whether a submission is pending or approved.
+3. Add recovery for downloaded progress, review initial bundle size and version question generation for long-lived classroom links.
 
-Release checks include unit tests, production build, Firestore emulator, two live accounts, keyboard access, mobile audio and microphone checks. Test recovery of unsynced progress, bound library reads and review bundle size. Keep public rankings off until results can be verified.
+## Later milestones
+
+- Expand the editor with measures, rests, keys and tap input.
+- Add creator-controlled attribution, remix permissions, collections and following. Keep current submissions anonymous unless creators opt in.
+- Pilot private classrooms, assignments and reports after defining student permissions, retention and account deletion. Keep public rankings off until scores can be verified.

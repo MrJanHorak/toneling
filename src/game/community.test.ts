@@ -1,7 +1,7 @@
 import { listeningQuiz } from './odd'
 import { expect, it } from 'vitest'
-import { assignmentPrompts, decodeAssignment } from './assignment'
-import { bonus, starters } from './community'
+import { encodeAssignment, assignmentPrompts, decodeAssignment } from './assignment'
+import { bonus, bonusCutoff, selectBonus, starters } from './community'
 
 it('offers valid sets and refreshes the bonus even when the theme repeats', () => {
   const days = Array.from({ length: 14 }, (_, i) => bonus('2026-12-' + (10 + i)))
@@ -39,4 +39,18 @@ it('changes one note at the same pitch center and grades all four triads', () =>
     expect(triad!.map(note => note - triad![0]!)).toEqual([[0,4,7],[0,3,7],[0,3,6],[0,4,8]][answer])
   }
   expect(seen.size).toBe(4)
+})
+
+it('freezes the pool before the first local midnight and skips private or mic-only entries', () => {
+  const day = '2026-12-28'
+  expect(bonusCutoff(day).toISOString()).toBe('2026-12-27T10:00:00.000Z')
+  const sing = encodeAssignment({ seed: 'test', title: 'Sing', parts: [
+    { skill: 'sequence', level: 'custom', count: 1, custom: { kind: 'sing', bpm: 100, notes: [1, 2, 3, 1], lengths: [1, 1, 1, 2] } },
+  ] })
+  const excluded = [{ code: starters[0]!, daily: false }, { code: sing, daily: true }]
+  expect(selectBonus(day, excluded)).toBeUndefined()
+  const pool = [...excluded, ...starters.slice(1, 3).map(code => ({ code, daily: true }))]
+  expect(selectBonus(day, pool)).toBe(selectBonus(day, pool))
+  expect(selectBonus(day, pool)).not.toBe(selectBonus('2026-12-29', pool))
+  expect(excluded).not.toContain(selectBonus(day, pool))
 })

@@ -45,3 +45,12 @@ export function recommended(code: string, save: SaveData) {
     return kind && dueSpots(save, kind).length > 0
   }) ?? false
 }
+
+// Freeze eligibility before the first time zone (UTC+14) reaches this date.
+export const bonusCutoff = (day: string) => new Date(Date.parse(day) - 14 * 3600000)
+
+export function selectBonus<T extends { code: string; daily: boolean }>(day: string, pool: T[]) {
+  const eligible = pool.filter(item => item.daily && !requiresMic(item.code))
+  if (!eligible.length) return undefined
+  return eligible[Math.abs(daysBetween('1970-01-01', day)) % eligible.length]
+}

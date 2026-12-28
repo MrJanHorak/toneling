@@ -2,7 +2,7 @@ import { useDailyMode } from './DailyMode'
 import { useRef } from 'react'
 import { Tape } from '../components/ui'
 import type { ChallengePrompt } from '../game/customMusic'
-import { SKILLS } from '../screens/skills'
+import { roundName } from '../screens/skills'
 
 function instructions(prompt: ChallengePrompt): string[] {
   if ('custom' in prompt) {
@@ -12,9 +12,9 @@ function instructions(prompt: ChallengePrompt): string[] {
       case 'sing': return ['Play the creator’s melody and remember the notes in order.', 'Turn on your microphone, press Start singing, and sing each note long enough to register. Leave a short gap between repeated notes.', 'Check your singing after every note is captured. This round scores the note sequence, not timing.']
     }
   }
-  if (prompt.skill === 'rhythm' && prompt.pulse) return ['Listen to the beat.', 'After four clicks, tap eight beats at the same speed without a click track.']
+  if (prompt.skill === 'rhythm' && prompt.pulse) return ['Listen to the pulse. Start your turn and wait for four count-in clicks.', 'Tap eight steady beats on the pad or spacebar. The clicks and beat lights stop while you tap.']
   if (prompt.skill === 'sequence' && prompt.missing !== undefined) return ['Listen to the full melody.', 'Fill the empty slot. The other notes are fixed. You get two tries.']
-  if (prompt.skill === 'sequence' && prompt.memory) return ['Listen, remember the notes and enter them in order.', 'The melody grows by one note per round until it reaches eight.']
+  if (prompt.skill === 'sequence' && prompt.memory) return ['Listen, remember the notes and enter them in order.', 'Each part starts with three notes. Each round adds one, up to eight. A longer part starts a new melody after six rounds.']
   switch (prompt.skill) {
     case 'key':
       return [
@@ -61,7 +61,7 @@ function instructions(prompt: ChallengePrompt): string[] {
         'Listen again as often as you need before choosing.',
       ]
     case 'odd':
-      if (prompt.quiz) return [prompt.quiz.triad ? 'Play the chord and identify its quality.' : 'Listen to both melodies and choose the position of the changed note.', 'You have two attempts.']
+      if (prompt.quiz) return [prompt.quiz.triad ? 'Let the whole chord play, then choose major, minor, diminished or augmented.' : 'Play Original and Changed all the way through. Count from one and choose the position where the pitch changed.', 'You can replay the sound. Choosing an answer immediately uses one of your two tries.']
       return [
         `Play all five clips. Four match, and one differs in ${prompt.kind === 'sound' ? 'instrument sound' : prompt.kind === 'chord' ? 'chord quality' : prompt.kind === 'rhythm' ? 'rhythm' : 'melody'}.`,
         'Tap any number to replay its clip. Choose the one that differs, then check your answer.',
@@ -74,7 +74,7 @@ function instructions(prompt: ChallengePrompt): string[] {
 export function RoundHelp({ prompt }: { prompt: ChallengePrompt }) {
   const daily = useDailyMode()
   const dialog = useRef<HTMLDialogElement>(null)
-  const title = `How to play ${SKILLS[prompt.skill].name}`
+  const title = `How to play ${roundName(prompt)}`
   return (
     <>
       <button type="button" onClick={() => dialog.current?.showModal()}
@@ -90,12 +90,12 @@ export function RoundHelp({ prompt }: { prompt: ChallengePrompt }) {
           <Tape as="h2" className="self-start text-2xl"><span id="round-help-title">{title}</span></Tape>
           <ol className="list-decimal space-y-3 pl-5 text-pretty text-cream/90">
             {(daily && prompt.skill === 'atlas'
-              ? ['Listen and place a pin or select a country.', 'After two misses, the warmth meter tells you how close you are.']
+              ? ['Listen and place a pin or select a country. Check your guess. You have four tries.', 'After two misses, the warmth meter tells you how close you are. Showing the answer ends the round.']
               : daily && prompt.skill === 'key'
                 ? ['Listen and compare chords on the wheel.', 'You have three tries. A warmth hint appears after two misses.']
                 : instructions(prompt)).map((step) => <li key={step}>{step}</li>)}
           </ol>
-          <p className="text-sm text-muted">{daily ? 'Daily Practice offers fewer hints.' : 'Toneling gives hints and feedback as you play.'} Replay the sound whenever you need to.</p>
+          <p className="text-sm text-muted">{daily ? 'Daily Practice offers fewer hints. You can listen again before answering.' : 'Use the playback controls to listen again before answering.'}</p>
           <button type="button" onClick={() => dialog.current?.close()}
             className="min-h-11 self-end rounded-lg bg-key px-5 font-semibold text-ink hover:brightness-110">Got it</button>
         </div>

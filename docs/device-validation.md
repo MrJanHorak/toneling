@@ -24,6 +24,28 @@ Record the app commit, date, browser version, device, input and output for each 
 5. With the player's permission, test microphone denial, enabling, tab hiding, returning and disconnecting the device. Confirm the microphone closes when expected and that the UI recovers. Test clap calibration and singing in a quiet room.
 6. Exercise keyboard navigation and the country-list map alternative; check touch target size, scrolling and readability at narrow widths. Test the SoundFont modes on HTTPS.
 
+## Community release checks
+
+On December 28, 2026 the local Firestore emulator passed the ownership, moderation, reporting, withdrawal, query limit, date cutoff and pagination checks. The guest preview server responded locally, but the browser could not reach it. The following end-to-end checks remain open.
+
+| Session | Check | Expected result |
+| --- | --- | --- |
+| Guest on a narrow phone | Open Community, favorite a set, filter by skill, then switch to Recent and back. | Navigation stays usable. Favorites persist after reload. For you stays available when a loaded set matches a Comeback. |
+| Guest with a shared link | Finish a set, replay one round, reload, finish again and share. | Replay resumes. The shared result uses the first score and the best keeps the higher total. |
+| Player with sound | Try each variation in the [creator table](../README.md#build-a-challenge). Check How to play with the keyboard. | Each title matches the task. Keep the Beat has four count-in clicks and eight silent beats. Both listening quizzes wait for full playback. |
+| Daily player | Miss two key guesses and two map pins. Compare melody retries to free practice. | Warmth appears after two misses. Daily melody feedback omits direction. Bonus play leaves daily totals and streak alone. |
+| Creator in a test project | Save privately, copy a link, submit with bonus permission off, then withdraw while pending. | The link works as a guest. The gallery stays empty for this item. The private copy remains. |
+| Independent reviewer | Review a resubmission, approve it, then handle a signed-in player's report. | The public item omits account identity. A reviewer cannot approve their own submission. A withdrawn listing disappears on refresh. Copied links still open. |
+| Gallery with over 40 listings | Load older sets with a filter active. Approve another challenge and refresh. | Older matches appear without duplicates. The new listing cannot displace the day's bonus. |
+
+Use a fresh loopback emulator for the automated rules check. With the Firebase CLI and Java installed, run the following from the project root.
+
+```sh
+firebase emulators:exec --only firestore --project demo-toneling "node scripts/test-firestore-rules.mjs"
+```
+
+Deliberately rejected writes can log permission errors. Check the final success message and exit status. Never run this script against a live project.
+
 ## Beginner playtest
 
 Initial feedback: one child played the game and appeared to enjoy it. This is encouraging but does not yet validate the instructions, progression or completion threshold.

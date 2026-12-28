@@ -1,3 +1,4 @@
+import { requiresMic } from '../game/community'
 import { Favorite } from '../components/Favorite'
 import { replayChallenge, sum } from '../state/save'
 import { useMemo, useState } from 'react'
@@ -15,6 +16,11 @@ import { getSave, updateSave, useSave } from '../state/store'
 import { Run } from './Run'
 import { SKILLS } from './skills'
 
+const customNames = {
+  melody: 'Written melody', rhythm: 'Written rhythm', 'odd-melody': 'Melody odd-one-out',
+  'odd-rhythm': 'Rhythm odd-one-out', tempo: 'Guess the Tempo', tuner: 'Tune the Melody', sing: 'Sing It Back',
+}
+
 export const field = 'min-h-11 w-full min-w-0 rounded-lg bg-raised px-3 text-base text-cream ring-1 ring-line ring-inset'
 
 function Summary({ code, title, prompts, totals, first, best }: { code: string; first: number[]; best: number; title: string; prompts: readonly ChallengePrompt[]; totals: readonly number[] }) {
@@ -29,6 +35,7 @@ function Summary({ code, title, prompts, totals, first, best }: { code: string; 
         </p>
         <p>{first === totals ? 'First attempt' : 'Practice replay'} · Personal best {formatPoints(best)}</p>
         {first !== totals && <p>First attempt {formatPoints(sum(first))}</p>}
+        <p className="text-sm text-muted">Practice replays update your best. Your shared result and skill records stay the same.</p>
         <Button variant="primary" onClick={() => updateSave(data => replayChallenge(data, code))}>Play again</Button>
         <Favorite code={code} />
         <ScoreRows prompts={prompts} totals={totals} />
@@ -65,14 +72,15 @@ function Play({ code, assignment }: { code: string; assignment: Assignment }) {
           <Toneling mood="ready" className="w-28 shrink-0 sm:w-36" />
           <div className="flex w-full flex-col gap-4">
             <p className="text-pretty">
-              This challenge has {prompts.length} {prompts.length === 1 ? 'round' : 'rounds'}. Each round counts once, and you can come back to finish later.
+              This challenge has {prompts.length} {prompts.length === 1 ? 'round' : 'rounds'}. Finish a round to save your place. Your first result is the one you can share. Replay afterward to improve your personal best.
             </p>
+            {requiresMic(code) && <p className="font-semibold">You’ll need a microphone for Sing It Back.</p>}
             <Favorite code={code} />
             <ul className="flex flex-col gap-1">
               {assignment.parts.map((p, i) => (
                 <li key={i}>
                   <span className="font-semibold">{p.count} × {SKILLS[p.skill].name}</span>
-                  <span className="text-muted"> ({p.custom ? 'Your music' : choiceOf(p).label})</span>
+                  <span className="text-muted"> ({p.custom ? customNames[p.custom.kind] : choiceOf(p).label})</span>
                 </li>
               ))}
             </ul>

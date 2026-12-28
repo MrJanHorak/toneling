@@ -1,11 +1,12 @@
 // Run only against the local Firestore emulator; mock tokens are rejected by production.
 import assert from 'node:assert/strict'
 import { initializeApp, deleteApp } from 'firebase/app'
-import { where, writeBatch, limit, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, orderBy, query, runTransaction, serverTimestamp, setDoc, terminate } from 'firebase/firestore'
+import { startAfter, where, writeBatch, limit, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, orderBy, query, runTransaction, serverTimestamp, setDoc, terminate } from 'firebase/firestore'
 
 const host = process.env.FIRESTORE_EMULATOR_HOST
 if (!host) throw new Error('Start the Firestore emulator before running this test')
 const [hostname, port] = host.split(':')
+if (!['127.0.0.1', 'localhost'].includes(hostname)) throw new Error('Use a loopback emulator only')
 const projectId = 'demo-toneling'
 const apps = []
 function client(name, uid) {
@@ -66,13 +67,29 @@ try {
   })
   assert.ok(role.ok)
   const reviewer = client('reviewer', 'reviewer')
+  const ownDraft = doc(collection(reviewer, 'users', 'reviewer', 'challenges'))
+  const ownSubmission = doc(reviewer, 'submissions', ownDraft.id)
+  const ownListing = doc(reviewer, 'community', ownDraft.id)
+  await setDoc(ownDraft, challengeData)
+  await setDoc(ownSubmission, { ...publicData, uid: 'reviewer' })
+  await denied(setDoc(ownListing, publicData))
+  await deleteDoc(ownSubmission)
+  await deleteDoc(ownDraft)
   const publication = doc(reviewer, 'community', id)
+  await denied(setDoc(publication, { ...publicData, daily: false }))
   await denied(setDoc(publication, { ...publicData, uid: 'alice' }))
   await denied(setDoc(publication, { ...publicData, code: 'different' }))
   await setDoc(publication, publicData)
   assert.equal((await getDoc(doc(guest, 'community', id))).data().code, code)
   await denied(getDocs(collection(guest, 'community')))
-  await getDocs(query(collection(guest, 'community'), limit(40)))
+  await denied(getDocs(query(collection(guest, 'community'), limit(41))))
+  const newest = query(collection(guest, 'community'), orderBy('createdAt', 'desc'), limit(40))
+  const page = await getDocs(newest)
+  assert.equal(page.docs[0].id, id)
+  assert.equal((await getDocs(query(newest, startAfter(page.docs[0])))).size, 0)
+  const createdAt = page.docs[0].get('createdAt')
+  assert.equal((await getDocs(query(newest, where('createdAt', '<', createdAt)))).size, 0)
+  assert.equal((await getDocs(query(newest, where('createdAt', '<', new Date(createdAt.toMillis() + 1000))))).size, 1)
   await denied(deleteDoc(doc(bob, 'community', id)))
   await denied(deleteDoc(sub))
   const report = doc(bob, 'reports', id)
@@ -87,9 +104,15 @@ try {
   batch.delete(sub)
   await batch.commit()
   assert.equal((await getDoc(listing)).exists(), false)
+  await setDoc(sub, { ...publicData, uid: 'alice' })
+  const pending = writeBatch(alice)
+  pending.delete(listing)
+  pending.delete(sub)
+  await pending.commit()
+  assert.equal((await getDoc(challenge)).exists(), true)
   await runTransaction(alice, async (tx) => { tx.delete(challenge) })
   assert.equal((await getDoc(challenge)).exists(), false)
-  console.log('Firestore rules: progress and challenge ownership, schema, revisions, and library lifecycle passed')
+  console.log('Firestore rules: progress, library, moderation, daily consent, page limits and withdrawals passed')
 } finally {
   await Promise.all(apps.map(async ({ app, db }) => { await terminate(db); await deleteApp(app) }))
 }

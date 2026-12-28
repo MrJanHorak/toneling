@@ -1,3 +1,4 @@
+import type { ChallengePrompt } from '../game/customMusic'
 import type { Skill } from '../game/prompts'
 import type { ScoredSkill } from '../game/result'
 
@@ -12,3 +13,13 @@ export const SKILLS: Record<Skill, { name: string; pitch: string; score: ScoredS
   odd: { name: 'Odd-Sound-Out', pitch: 'Five clips, and one doesn’t belong. Find it.', score: 'oddity' },
 }
 export const SKILL_IDS = Object.keys(SKILLS) as Skill[]
+
+/** Keep the title and the How to play dialog specific to the selected variation. */
+export function roundName(prompt: ChallengePrompt) {
+  if ('custom' in prompt) return { tempo: 'Guess the Tempo', tuner: 'Tune the Melody', sing: 'Sing It Back' }[prompt.custom]
+  if (prompt.skill === 'sequence' && prompt.memory) return 'Musical Memory'
+  if (prompt.skill === 'sequence' && prompt.missing !== undefined) return 'Missing Note'
+  if (prompt.skill === 'rhythm' && prompt.pulse) return 'Keep the Beat'
+  if (prompt.skill === 'odd' && prompt.quiz) return prompt.quiz.triad ? 'Chord Detective' : 'Find the Mistake'
+  return SKILLS[prompt.skill].name
+}

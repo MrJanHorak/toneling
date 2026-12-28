@@ -9,6 +9,7 @@ Toneling is a browser game for training your ear and discovering where tunes com
 - **Learning path:** ten lessons progress from melodic shape and basic rhythm to full-scale melodies and syncopation. Complete two rounds at 700/1,000 or better to finish a lesson, or choose any lesson in any order.
 - **Daily Practice:** five date-seeded rounds in melody, rhythm, key and geography, with a spoiler-free share card. A run is worth up to 25,000 points.
 - **Comebacks:** missed keys, intervals and subdivisions return for practice; two successful rounds clear a weak spot from the queue.
+- **Community** offers ten studio sets, reviewed player creations and an optional daily bonus. Browse and play as a guest. Sign in to submit your own work for review.
 - **Shared challenges:** choose modes and levels, write a four-beat rhythm or a four-to-eight-note melody, or make an odd-one-out version. Creators can also ask players to guess a written rhythm’s tempo, tune a shifted melody, or sing a melody back. Share a link with friends or a class. Sign in to keep a private library, share a saved link again, or load a copy to adapt it. Players can share their results as text.
 
 | Mode | What you do |
@@ -23,7 +24,7 @@ Toneling is a browser game for training your ear and discovering where tunes com
 
 Rhythm syllables and pitch labels are configurable. Optional microphone input supports clapping and singing; it is off until enabled. Clearing browser data or switching devices can remove local progress.
 
-Every round has a **How to play** button with its rules. Toneling also gives hints and feedback while the round is in progress.
+Every round has a **How to play** button with its rules. The dialog follows the selected variation. Daily Practice holds back some hints so you can try again by ear.
 
 In a creator's **Sing my melody back** round, players need a microphone. The game checks the captured pitches in order; note timing is not graded. **Guess my rhythm’s tempo** asks for one BPM estimate. **Tune my shifted melody** offers up to three checks against the original. Creators can preview each before sharing. These rounds use the same per-device microphone privacy rules as the other singing rounds.
 
@@ -31,11 +32,25 @@ The melody creator uses a treble staff in C major. Tap a note position to write 
 
 ## Community and repeat play
 
-Open **Community** to browse guest-playable studio sets, approved submissions, recent challenges and favorites. Filter by skill, title or microphone needs. **For you** appears when sets match a skill in Comebacks. A weekly creator prompt changes on Monday. The bonus picks from eligible listings or falls back to a date-seeded studio set. A change to the published pool can change the pick that day. The bonus never affects Daily Practice scores or streaks.
+Open **Community** to browse studio sets, approved submissions, recent challenges and favorites. Search by title, filter by skill or choose **No mic needed**. **Load more challenges** adds up to 40 older listings at a time. Search and filters apply to loaded sets. **For you** appears when a loaded set matches a skill in Comebacks. A weekly creator prompt changes on Monday.
+
+The daily bonus is separate from Daily Practice. It never affects streaks or daily scores. For each local calendar date, Toneling considers the 40 most recent listings published before that date began anywhere in the world (10:00 UTC on the preceding day). It rotates among those with bonus permission that do not require a microphone. New approvals cannot displace the pick during that date. Withdrawal or moderator removal can change it. If there is no eligible listing or the server is unavailable, a date-seeded studio set takes its place.
 
 Daily Practice keeps the five original rounds. Key and map warmth feedback starts after two misses. Daily melody attempts mark mistakes without indicating pitch direction or offering the skeleton. Free practice retains its teaching hints.
 
-In **Create**, choose Sequence for Missing Note or Musical Memory, Rhythm for Keep the Beat, or Odd-Sound-Out for Chord Detective or Find the Mistake. Choose six Musical Memory rounds for a complete three-to-eight-note progression. Each additional set of six starts a different melody.
+### Build a challenge
+
+In **Create**, choose **Mode**, then **Level** for each part. Use the round controls and **Add a part** to mix up to 20 rounds. Try the link with **Try it yourself**. If you want to keep a private copy, sign in before building.
+
+| Mode | Level | How it works |
+| --- | --- | --- |
+| Sequence & Contour | Missing Note | Listen to the complete melody and fill one empty slot. You get two attempts. |
+| Sequence & Contour | Musical Memory | Set six rounds in one part to grow a melody from three notes to eight. The seventh round starts a new melody. |
+| Rhythm Tap-Back | Keep the Beat | Wait for four clicks and tap eight beats without the click track or moving beat lights. |
+| Odd-Sound-Out | Chord Detective | Listen to the whole chord and identify major, minor, diminished or augmented quality. |
+| Odd-Sound-Out | Find the Mistake | Listen to both versions and pick the position of the changed note. |
+
+For the last two levels, selecting an answer uses one of two attempts. For your own music choose **Write a melody** or **Write a rhythm** directly under **Mode**.
 
 A shared challenge keeps the first scored run for sharing. Play again saves a separate practice attempt and best total without adding duplicate skill records. History keeps the 60 most recent challenges, including partial runs. Favorites keep up to 40 links separately. An evicted record loses its scores even if the link is a favorite.
 
@@ -47,7 +62,7 @@ A shared challenge keeps the first scored run for sharing. Play again saves a se
 4. Reviewers open **Community → Moderator review**, play each submission, check its title and contents for personal information, appropriateness, rights and playability, then approve or remove it. A second reviewer is needed for a reviewer's own work. Approved listings expose only the challenge code (including title and music), bonus permission and publication time.
 5. Signed-in players can flag a listing for review. Reviewers can dismiss a report or remove the listing. Authors can withdraw from the saved library before deleting the private copy. Withdrawal removes discovery. Previously distributed links remain playable.
 
-The first release shows the latest 40 public listings. Moderation shows the newest 40 submissions plus up to 40 reports. Before wider rollout, add pagination, rate limits and a stable scheduled bonus, and test with real reviewer and player accounts.
+The gallery requests pages of 40 listings. Moderation shows the newest 40 submissions plus up to 40 reports. Before wider rollout, add moderation pagination and rate limits, then run the [release checks](docs/device-validation.md) with separate reviewer and player accounts.
 
 ## Run it
 
@@ -84,7 +99,7 @@ The account and rules flow still needs live-project and real-device testing. Fir
 - `src/audio/`: `engine.ts` owns the only `AudioContext`. `types.ts` defines `AudioAdapter`, the only audio surface the rest of the app uses. `toneAdapter.ts` implements it on Tone.js's Transport. `bandPlayer.ts` plays the stems of a track through a SoundFont (spessasynth in an AudioWorklet), driven by that same Transport. `microphone.ts`, `clapProcessor.js` and `pitch.ts` listen to claps and singing.
 - `src/content/`: `atlas.ts` holds the 24 tunes of the world map, written in a small subset of ABC notation (`abc.ts`). `world.json` holds the country shapes, keyed by ISO code. The other files are the 60 Stem Unmask tracks. `catalog.ts` is the set list and manifest, `arrange.ts` turns a melody and a drum loop into four stems, `tunes.json` and `grooves.json` are written by `scripts/`.
 - `src/state/`: versioned save data, including the last 14 finished dailies for the share cards.
-- `src/rounds/`: the seven core rounds shared by practice, the daily, comebacks and assignments, plus the three creator-only rounds.
+- `src/rounds/`: the seven core rounds shared by practice, the daily, comebacks and assignments, plus three custom performance rounds and five challenge variations.
 - `src/types/track.ts`: `TrackManifestItem`, the schema every track fills in.
 
 ## Rules worth keeping
@@ -103,7 +118,7 @@ The account and rules flow still needs live-project and real-device testing. Fir
 - **Shared challenges.** `#/challenge` builds a link that holds the version, seed, rounds and title (`assignment.ts`). Existing preset-only links keep version 1. Links containing written music use version 2 and store the notes or beats in the URL, so a creator can share them without an account. Creator-only tempo, tuning and sing-back rounds also use version 2. Keep mode letters and level codes stable for existing links. Changes to a prompt generator can change the questions behind existing preset links.
 - **Microphone.** Off until the player switches it on, and closed when they leave the mode or hide the tab. Nothing is recorded, stored or sent. While claps are graded, the clicks stop after the count-in, so the microphone can't hear them. Claps have their own calibration.
 
-## Phase 4 validation checklist
+## Release validation
 
 Automated tests cover save migration, lesson progress, weak-spot queues, assignment links, tuning, odd-one-out and pitch/clap detection. A passing suite does not replace testing with audio hardware. Record device, browser version, input/output device and results for each run. See the [device and beginner playtest record](docs/device-validation.md) for current results and a repeatable protocol.
 
@@ -113,12 +128,12 @@ Automated tests cover save migration, lesson progress, weak-spot queues, assignm
 - Play tuner and each odd-one-out category; check feedback, replay, scoring and navigation on touch and keyboard.
 - With permission denied, disconnected, or revoked, check that microphone controls recover. With permission granted, test clap calibration and singing in a quiet room and verify the microphone closes on tab hide or leaving the mode. Try wired and Bluetooth audio separately.
 - Create an assignment covering several modes, open it on another device, check matching prompts, resume after reload and share a completed result. Existing assignment links encode a seed, not frozen questions: changes to generators or the atlas can change old links.
-- Create and play all three creator-only rounds on a phone. For sing-back, test microphone permission, repeated notes, undo, replay and stopping the microphone when leaving the round. For tuning, compare the original and shifted playback over phone speakers and headphones.
+- Test all five challenge variations and the three custom performance rounds on a phone. For sing-back, test microphone permission, repeated notes, undo, replay and stopping the microphone when leaving the round. For tuning, compare the original and shifted playback over phone speakers and headphones.
 - Run the SoundFont modes over HTTPS on a phone; listen for glitches when stems join, and check the map and country-list alternative with touch and keyboard.
 
 ## Next steps
 
-These are proposed work items, not completed features:
+See [PLAN.md](PLAN.md) for release status and priorities. The remaining work includes the following.
 
 1. **Finish device validation:** work through the checklist above, especially mobile Safari audio unlock, touch timing, Bluetooth latency and microphone interruption.
 2. **Strengthen the learning path:** playtest the 700-point threshold with beginners, improve explanations where players get stuck, and consider dedicated interval and chord-quality lessons.

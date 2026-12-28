@@ -1,4 +1,4 @@
-import { dismiss, listings, publish, report, reviewQueue, withdraw, type Listing } from '../account/community'
+import { dismiss, listings, publish, report, reviewQueue, withdraw, type Listing, type ListingPage } from '../account/community'
 import { useAccount } from '../account/account'
 import { Button } from '../components/ui'
 import { useEffect, useState } from 'react'
@@ -22,27 +22,49 @@ export function Community() {
   const [query, setQuery] = useState('')
   const [noMic, setNoMic] = useState(false)
   const uid = useAccount().user?.uid
-  const [items, setItems] = useState<Listing[]>([])
+  const day = localDay()
+  const [page, setPage] = useState<ListingPage>({ rows: [] })
+  const [ready, setReady] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [moreError, setMoreError] = useState(false)
   const [message, setMessage] = useState('')
   const [revision, refresh] = useState(0)
   useEffect(() => {
     let active = true
-    void listings().then(rows => { if (active) setItems(rows) }).catch(() => {
-      if (active) setMessage('Community listings are unavailable. Studio sets are still playable.')
-    })
+    setLoading(true)
+    setReady(false)
+    setMoreError(false)
+    setMessage('')
+    void listings(day).then(result => { if (active) setPage(result) }).catch(() => {
+      if (active) {
+        setPage({ rows: [] })
+        setMessage('Community listings are unavailable. Studio sets are still playable.')
+      }
+    }).finally(() => { if (active) { setLoading(false); setReady(true) } })
     return () => { active = false }
-  }, [revision])
-  const day = localDay()
-  const eligible = items.filter(item => item.daily && !requiresMic(item.code))
-  const today = eligible.length ? eligible[Math.floor(Date.parse(day) / 86400000) % eligible.length]!.code : bonus(day)
+  }, [revision, day])
+  const items = page.pick ? [page.pick, ...page.rows] : page.rows
+  const today = page.pick?.code ?? bonus(day)
+  async function loadMore() {
+    if (!page.cursor || loading) return
+    setLoading(true)
+    setMoreError(false)
+    try {
+      const next = await listings(day, page.cursor)
+      setPage(current => current === page ? { ...current, rows: [...current.rows, ...next.rows], cursor: next.cursor } : current)
+    } catch { setMoreError(true) }
+    finally { setLoading(false) }
+  }
   async function flag(id: string) {
     if (!uid || !window.confirm('Send this challenge to the moderators for review?')) return
     try { await report(id); setMessage('Thanks for flagging this challenge.') }
     catch { setMessage('Report already sent or unavailable.') }
   }
-  const codes = view === 'Favorites' ? favorites : view === 'Recent' ? assignments.map(a => a.code) : [...new Set([today, ...items.map(i => i.code), ...starters])]
-  const suggested = codes.filter(code => recommended(code, save))
-  const cards = (view === 'For you' ? suggested : codes).flatMap(code => {
+  const explore = [...new Set([...(ready ? [today] : []), ...items.map(i => i.code), ...starters])]
+  const suggested = explore.filter(code => recommended(code, save))
+  const codes = view === 'Favorites' ? favorites : view === 'Recent' ? assignments.map(a => a.code)
+    : view === 'For you' ? suggested : explore
+  const cards = codes.flatMap(code => {
     const item = decodeAssignment(code)
     if (!item || (noMic && requiresMic(code))) return []
     const skills = [...new Set(item.parts.map(p => p.skill))]
@@ -72,6 +94,15 @@ export function Community() {
       <Tape as="h1" className="text-3xl">Community challenges</Tape>
       <a href="#/challenge" className="underline">Create a challenge</a>
     </div>
+    <details className="rounded-xl bg-panel px-4 py-2">
+      <summary className="cursor-pointer py-2 font-semibold">How Community works</summary>
+      <div className="mb-2 flex max-w-prose flex-col gap-3">
+        <p>Play as a guest. The daily bonus is extra practice and never changes your five-round Daily Practice score or streak.</p>
+        <p>Keep up to 40 links in Favorites. Recent tracks your last 60 challenges, including unfinished ones. When a challenge drops out of Recent, its scores go with it. Guest progress stays in this browser.</p>
+        <p>For you appears when a loaded set matches a skill in Comebacks. Search and filters cover loaded sets. Choose Load more challenges to check older listings.</p>
+        <p>To publish, sign in before creating, save your challenge, then choose Share with Community. A reviewer checks it before it appears. You can withdraw it later. Anyone who already has the link can still play.</p>
+      </div>
+    </details>
     <div className="flex flex-wrap gap-2">
       {['Explore', 'Favorites', 'Recent', ...(suggested.length || view === 'For you' ? ['For you'] : [])].map(v => <button key={v} aria-pressed={view === v}
         className={view === v ? link : field} onClick={() => setView(v)}>{v}</button>)}
@@ -88,8 +119,16 @@ export function Community() {
     {view === 'For you' && <p>These sets practice skills in your Comebacks.</p>}
     {message && <p role="status">{message}</p>}
     {uid && <Review key={uid + revision} uid={uid} refresh={() => refresh(r => r + 1)} />}
+    {!ready && view === 'Explore' && <p role="status">Daily bonus is loading…</p>}
+    {ready && loading && <p role="status">Loading community challenges…</p>}
     {cards.length ? <div className="grid gap-4 sm:grid-cols-2">{cards}</div> :
-      <p role="status">No matches here. Explore a challenge or change the filters.</p>}
+      <p role="status">{query || skill || noMic ? 'No matches in the loaded challenges. Try changing the filters.'
+        : view === 'Favorites' ? 'Choose Add to favorites on a challenge to keep its link here.'
+        : view === 'Recent' ? 'Finish a round to see the challenge here.' : 'No matching practice sets yet.'}</p>}
+    {page.cursor && (view === 'Explore' || view === 'For you') && <>
+      {moreError && <p role="alert">Could not load more challenges. Try again.</p>}
+      <Button disabled={loading} onClick={() => void loadMore()}>Load more challenges</Button>
+    </>}
   </main>
 }
 

@@ -25,7 +25,7 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad }: {
   useEffect(() => {
     let active = true
     void submissions(uid).then(ids => { if (active) setSubmitted(ids) })
-      .catch(() => { if (active) setNotice('Community sharing is unavailable. Your library stays private.') })
+      .catch(() => { if (active) setNotice('Could not check sharing status. Reload before changing a shared challenge.') })
     void listChallenges(uid).then((items) => {
       if (!active) return
       setChallenges(items)
@@ -85,7 +85,7 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad }: {
           {alreadySaved ? 'Challenge saved' : 'Save this challenge'}
         </Button>
       </div>
-      <p className="text-sm text-muted">Keep challenges in your account to share again or load a copy into the builder.</p>
+      <p className="text-sm text-muted">Saved challenges start private. Copy a link for friends or choose Share with Community to request a public listing. Withdraw a submission before removing your saved copy.</p>
       {loadState === 'loading' && <p role="status">Loading saved challenges…</p>}
       {loadState === 'error' && <div className="flex flex-wrap items-center gap-3">
         <p role="alert">Could not open your challenge library.</p>

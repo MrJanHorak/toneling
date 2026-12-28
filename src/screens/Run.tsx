@@ -6,7 +6,7 @@ import type { ChallengePrompt } from '../game/customMusic'
 import type { RoundResult } from '../game/result'
 import { MAX_ROUND } from '../game/scoring'
 import { Round } from '../rounds/Round'
-import { SKILLS } from './skills'
+import { roundName } from './skills'
 
 function Progress({ prompts, totals, current }: {
   prompts: readonly ChallengePrompt[]
@@ -22,7 +22,7 @@ function Progress({ prompts, totals, current }: {
           <li
             key={p.id}
             style={accent(p.skill)}
-            aria-label={`Round ${i + 1}, ${SKILLS[p.skill].name}: ${state}`}
+            aria-label={`Round ${i + 1}, ${roundName(p)}: ${state}`}
             aria-current={i === current ? 'step' : undefined}
             className={`h-3 overflow-hidden rounded-[3px] bg-raised aria-[current=step]:ring-2 aria-[current=step]:ring-(--accent) ${
               prompts.length > 8 ? 'w-2 sm:w-4' : 'w-9 sm:w-12'
@@ -60,7 +60,7 @@ export function Run({ title, prompts, totals, tempo, onScored, summary, finishOn
   return (
     <main style={prompt ? accent(prompt.skill) : undefined} className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Tape as="h1" className="max-w-full text-3xl break-words">{prompt ? SKILLS[prompt.skill].name : title}</Tape>
+        <Tape as="h1" className="max-w-full text-3xl break-words">{prompt ? roundName(prompt) : title}</Tape>
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm text-muted">{prompt ? `Round ${index + 1} of ${prompts.length}` : `${prompts.length} of ${prompts.length} rounds complete`}</span>
           <Progress prompts={prompts} totals={totals} current={index} />

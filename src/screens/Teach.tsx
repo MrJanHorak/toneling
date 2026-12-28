@@ -61,9 +61,18 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
     <main className="flex flex-col gap-5">
       <Tape as="h1" className="self-start text-3xl">Create a challenge</Tape>
       <p className="max-w-prose text-pretty">
-        Pick the rounds and share the link with friends or a class. Everyone gets the same questions and can play as a guest.
+        Choose a mode and level for each part. Anyone with the link can play as a guest. Use Try it yourself to check the challenge before sharing.
       </p>
 
+      <details className="rounded-xl bg-panel px-4 py-2">
+        <summary className="cursor-pointer py-2 font-semibold">Where are the new challenges?</summary>
+        <ul className="mb-3 flex list-disc flex-col gap-2 pl-5">
+          <li><strong>Sequence &amp; Contour</strong> offers Missing Note and Musical Memory. Choose six rounds in one Musical Memory part to grow from three notes to eight.</li>
+          <li><strong>Rhythm Tap-Back</strong> offers Keep the Beat. Players keep the pulse going after the clicks stop.</li>
+          <li><strong>Odd-Sound-Out</strong> offers Chord Detective and Find the Mistake. Players identify a chord or the note that changed.</li>
+        </ul>
+        <p className="mb-2">Choose one under Level, or use Mode to write your own rhythm or melody. Draw other questions changes generated rounds and keeps your written notes and beats.</p>
+      </details>
       <label className="flex max-w-xl flex-col gap-1 text-sm text-muted">
         Title
         <input
@@ -155,7 +164,7 @@ function AssignmentBuilder({ uid, accountsEnabled }: { uid?: string; accountsEna
           </p>
         )}
         <p className="max-w-prose text-sm text-pretty text-muted">
-          Players can share their score as a short message when they finish. Scores are calculated on each player’s device.
+          Copying the link does not publish your challenge. Anyone who receives it can pass it on. Players can share their first result as a message.
         </p>
       </section>
       {uid ? <ChallengeLibrary uid={uid} code={valid ? code : ''} linkFor={linkFor} onLoad={loadCopy} />

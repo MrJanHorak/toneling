@@ -1,4 +1,5 @@
-import { deleteDoc, collection, doc, getDocFromServer, getDocsFromServer, limit, orderBy, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
+import { bonusCutoff, selectBonus } from '../game/community'
+import { type QueryDocumentSnapshot, startAfter, deleteDoc, collection, doc, getDocFromServer, getDocsFromServer, limit, orderBy, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from './firebase'
 import { decodeAssignment } from '../game/assignment'
 
@@ -9,13 +10,37 @@ function database() {
   return db
 }
 
-export async function listings() {
-  if (!db) return []
-  const docs = await getDocsFromServer(query(collection(db, 'community'), orderBy('createdAt', 'desc'), limit(40)))
-  return docs.docs.flatMap(d => {
+export interface ListingPage {
+  rows: Listing[]
+  cursor?: QueryDocumentSnapshot
+  pick?: Listing
+}
+
+const PAGE_SIZE = 40
+
+function decodeListings(docs: QueryDocumentSnapshot[]): Listing[] {
+  return docs.flatMap(d => {
     const { code, daily } = d.data()
     return typeof code === 'string' && decodeAssignment(code) ? [{ id: d.id, code, daily: daily === true }] : []
   })
+}
+
+export async function listings(day: string, after?: QueryDocumentSnapshot): Promise<ListingPage> {
+  if (!db) return { rows: [] }
+  const source = collection(db, 'community')
+  const newest = query(source, orderBy('createdAt', 'desc'), limit(PAGE_SIZE))
+  const { docs } = await getDocsFromServer(after ? query(newest, startAfter(after)) : newest)
+  const rows = decodeListings(docs)
+  const cursor = docs.length === PAGE_SIZE ? docs.at(-1) : undefined
+  if (after) return { rows, cursor }
+
+  const cutoff = bonusCutoff(day)
+  let pool = rows
+  if (docs.length && docs[0]!.get('createdAt').toMillis() >= cutoff.getTime()) {
+    const frozen = await getDocsFromServer(query(newest, where('createdAt', '<', cutoff)))
+    pool = decodeListings(frozen.docs)
+  }
+  return { rows, cursor, pick: selectBonus(day, pool) }
 }
 
 export async function submissions(uid: string) {

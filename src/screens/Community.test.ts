@@ -15,7 +15,7 @@ vi.mock('../rounds/Round', () => ({ Round: () => 'Playing again' }))
 it('renders guest discovery and rotates the prompt on Monday', () => {
   vi.mocked(useSave).mockReturnValue(defaultSave())
   const html = renderToStaticMarkup(createElement(Community))
-  for (const label of ['Missing note', 'Musical memory', 'Keep the beat', 'Find the mistake', 'Chord detective', 'Daily bonus', 'Favorites']) {
+  for (const label of ['Missing note', 'Musical memory', 'Keep the beat', 'Find the mistake', 'Chord detective', 'Daily bonus', 'Favorites', 'How Community works', 'Share with Community']) {
     expect(html).toContain(label)
   }
   expect(weeklyTheme('2026-12-26')).toBe(weeklyTheme('2026-12-27'))
@@ -24,6 +24,8 @@ it('renders guest discovery and rotates the prompt on Monday', () => {
 
 it('opens a replay from a completed challenge and labels the shared score', () => {
   const code = '1.test.odetectx1.Quiz'
+  vi.mocked(useSave).mockReturnValue(defaultSave())
+  expect(renderToStaticMarkup(createElement(Assigned, { code }))).toContain('Your first result is the one you can share')
   const first = withAssignmentRound(defaultSave(), code, 3000)
   const render = () => renderToStaticMarkup(createElement(Assigned, { code }))
   vi.mocked(useSave).mockReturnValue(first)
