@@ -1,0 +1,88 @@
+import { useRef } from 'react'
+import { Tape } from '../components/ui'
+import type { Prompt } from '../game/prompts'
+import { SKILLS } from '../screens/skills'
+
+function instructions(prompt: Prompt): string[] {
+  switch (prompt.skill) {
+    case 'key':
+      return [
+        'Play the tune. Listen for the note where it feels finished. That note is home.',
+        'Tap a key on the wheel to hear its chord, then check the key that best matches the tune.',
+        'If a guess misses, use Toneling’s clue and listen again.',
+      ]
+    case 'rhythm':
+      return [
+        'Listen to the pattern and feel its steady beat.',
+        'Press Tap it back, wait for the four count-in clicks, then tap the pad or spacebar in time. You can enable the microphone to clap instead.',
+        'If this round asks for tempo, set the dial and lock in your guess after tapping.',
+      ]
+    case 'sequence':
+      return prompt.tier === 0 ? [
+        'Play the melody after the opening chord.',
+        'For every move between notes, choose Up, Same, or Down. One arrow describes one move.',
+        'Check your arrows. You can change marked mistakes for a second try.',
+      ] : [
+        'Play the melody and use the opening chord as your home note.',
+        'Choose a scale note for each slot in order. Replay the melody or tonic drone whenever you need it. Singing is optional.',
+        'Check your notes. You can adjust marked mistakes for a second try.',
+      ]
+    case 'unmask':
+      return [
+        'Start with the drums. Listen for the pulse and choose how the beat is grouped.',
+        'Tap along or use the tempo dial to guess the speed.',
+        'As instruments join, listen for the musical home and choose its key on the wheel.',
+      ]
+    case 'atlas':
+      return [
+        'Play the tune and listen for clues in its sound. More clues open after you place pins.',
+        'Place a pin on the map, or choose a country from the list, then check your guess.',
+        'Use the direction and distance clues to try again. You can reveal the answer after a guess.',
+      ]
+    case 'tuner':
+      return prompt.level === 3 ? [
+        'Listen to the original opening and remember its true pitch.',
+        'Play the shifted melody, then move the pitch control until it matches your memory.',
+        'Lock in your adjustment. You can replay before choosing.',
+      ] : [
+        'Play the tune and listen for the melody that sounds out of tune with the band.',
+        'Move the pitch control until the melody settles into place, then lock in your adjustment.',
+        'Listen again as often as you need before choosing.',
+      ]
+    case 'odd':
+      return [
+        `Play all five clips. Four match, and one differs in ${prompt.kind === 'sound' ? 'instrument sound' : prompt.kind === 'chord' ? 'chord quality' : prompt.kind === 'rhythm' ? 'rhythm' : 'melody'}.`,
+        'Tap any number to replay its clip. Choose the one that differs, then check your answer.',
+        'After a miss, Toneling gives you a clue. You have up to three picks.',
+      ]
+  }
+}
+
+/** Native dialog keeps keyboard focus inside the explanation and supports Escape to close. */
+export function RoundHelp({ prompt }: { prompt: Prompt }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const title = `How to play ${SKILLS[prompt.skill].name}`
+  return (
+    <>
+      <button type="button" onClick={() => dialog.current?.showModal()}
+        className="inline-flex min-h-11 items-center gap-2 self-end rounded-lg px-2 text-sm font-semibold text-cream underline decoration-line underline-offset-4 hover:decoration-cream"
+        aria-label={title}>
+        <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full border border-line text-base">?</span>
+        How to play
+      </button>
+      <dialog ref={dialog} aria-labelledby="round-help-title"
+        onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}
+        className="m-auto max-h-[90dvh] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-2xl border border-line bg-panel p-5 text-cream shadow-2xl backdrop:bg-black/70 sm:p-7">
+        <div className="flex flex-col gap-5">
+          <Tape as="h2" className="self-start text-2xl"><span id="round-help-title">{title}</span></Tape>
+          <ol className="list-decimal space-y-3 pl-5 text-pretty text-cream/90">
+            {instructions(prompt).map((step) => <li key={step}>{step}</li>)}
+          </ol>
+          <p className="text-sm text-muted">Toneling gives hints and feedback as you play. Replay the sound whenever you need to.</p>
+          <button type="button" onClick={() => dialog.current?.close()}
+            className="min-h-11 self-end rounded-lg bg-key px-5 font-semibold text-ink hover:brightness-110">Got it</button>
+        </div>
+      </dialog>
+    </>
+  )
+}

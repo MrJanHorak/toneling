@@ -7,14 +7,16 @@ import { RhythmRound } from './RhythmRound'
 import { SequenceRound } from './SequenceRound'
 import { TunerRound } from './TunerRound'
 import { UnmaskRound } from './UnmaskRound'
+import { RoundHelp } from './RoundHelp'
 
-/** Renders the right round. Give it `key={prompt.id}` so each prompt starts clean. */
-export function Round({ prompt, onScored, tempo }: {
+interface Props {
   prompt: Prompt
   onScored: (result: RoundResult) => void
   /** Whether rhythm rounds ask for the tempo. Left out, the player decides. */
   tempo?: boolean
-}) {
+}
+
+function RoundContent({ prompt, onScored, tempo }: Props) {
   switch (prompt.skill) {
     case 'key':
       return <KeyRound prompt={prompt} onScored={onScored} />
@@ -31,4 +33,9 @@ export function Round({ prompt, onScored, tempo }: {
     case 'odd':
       return <OddRound prompt={prompt} onScored={onScored} />
   }
+}
+
+/** Renders the right round. Give it `key={prompt.id}` so each prompt starts clean. */
+export function Round(props: Props) {
+  return <div className="flex flex-col gap-2"><RoundHelp prompt={props.prompt} /><RoundContent {...props} /></div>
 }

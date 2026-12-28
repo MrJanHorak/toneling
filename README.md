@@ -23,6 +23,8 @@ Toneling is a browser game for training your ear and discovering where tunes com
 
 Rhythm syllables and pitch labels are configurable. Optional microphone input supports clapping and singing; it is off until enabled. Clearing browser data or switching devices can remove local progress.
 
+Every round has a **How to play** button with its rules. Toneling also gives hints and feedback while the round is in progress.
+
 ## Run it
 
 npm requires Node.js 24.12 or later for the Firebase SDK's supported runtime.
