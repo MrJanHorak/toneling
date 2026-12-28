@@ -9,7 +9,7 @@ Toneling is a browser game for training your ear and discovering where tunes com
 - **Learning path:** ten lessons progress from melodic shape and basic rhythm to full-scale melodies and syncopation. Complete two rounds at 700/1,000 or better to finish a lesson, or choose any lesson in any order.
 - **Daily Practice:** five date-seeded rounds in melody, rhythm, key and geography, with a spoiler-free share card. A run is worth up to 25,000 points.
 - **Comebacks:** missed keys, intervals and subdivisions return for practice; two successful rounds clear a weak spot from the queue.
-- **Shared challenges:** choose modes and levels, write a four-beat rhythm or a four-to-eight-note melody, or make an odd-one-out version. Share a link with friends or a class. Sign in to keep a private library, share a saved link again, or load a copy to adapt it. Players can share their results as text.
+- **Shared challenges:** choose modes and levels, write a four-beat rhythm or a four-to-eight-note melody, or make an odd-one-out version. Creators can also ask players to guess a written rhythm’s tempo, tune a shifted melody, or sing a melody back. Share a link with friends or a class. Sign in to keep a private library, share a saved link again, or load a copy to adapt it. Players can share their results as text.
 
 | Mode | What you do |
 | --- | --- |
@@ -24,6 +24,8 @@ Toneling is a browser game for training your ear and discovering where tunes com
 Rhythm syllables and pitch labels are configurable. Optional microphone input supports clapping and singing; it is off until enabled. Clearing browser data or switching devices can remove local progress.
 
 Every round has a **How to play** button with its rules. Toneling also gives hints and feedback while the round is in progress.
+
+In a creator's **Sing my melody back** round, players need a microphone. The game checks the captured pitches in order; note timing is not graded. **Guess my rhythm’s tempo** asks for one BPM estimate. **Tune my shifted melody** offers up to three checks against the original. Creators can preview each before sharing. These rounds use the same per-device microphone privacy rules as the other singing rounds.
 
 ## Run it
 
@@ -60,7 +62,7 @@ The account and rules flow still needs live-project and real-device testing. Fir
 - `src/audio/`: `engine.ts` owns the only `AudioContext`. `types.ts` defines `AudioAdapter`, the only audio surface the rest of the app uses. `toneAdapter.ts` implements it on Tone.js's Transport. `bandPlayer.ts` plays the stems of a track through a SoundFont (spessasynth in an AudioWorklet), driven by that same Transport. `microphone.ts`, `clapProcessor.js` and `pitch.ts` listen to claps and singing.
 - `src/content/`: `atlas.ts` holds the 24 tunes of the world map, written in a small subset of ABC notation (`abc.ts`). `world.json` holds the country shapes, keyed by ISO code. The other files are the 60 Stem Unmask tracks. `catalog.ts` is the set list and manifest, `arrange.ts` turns a melody and a drum loop into four stems, `tunes.json` and `grooves.json` are written by `scripts/`.
 - `src/state/`: versioned save data, including the last 14 finished dailies for the share cards.
-- `src/rounds/`: the seven playable rounds, shared by practice, the daily, comebacks and assignments.
+- `src/rounds/`: the seven core rounds shared by practice, the daily, comebacks and assignments, plus the three creator-only rounds.
 - `src/types/track.ts`: `TrackManifestItem`, the schema every track fills in.
 
 ## Rules worth keeping
@@ -76,7 +78,7 @@ The account and rules flow still needs live-project and real-device testing. Fir
 
 - **Learning path.** `#/path` recommends ten short lessons, from contour and simple rhythm to full-scale melodies and syncopation. Players can choose any lesson. Two rounds scoring at least 700/1,000 complete a lesson; progress is saved locally and lesson rounds also update the normal skill and comeback records. Lesson settings do not change the player's free-practice settings.
 - **Comebacks.** A missed key, interval or subdivision is owed two good rounds (`owed` in `save.ts`). Half of the practice rounds bring one back if the level allows it, but never the one from a moment ago. `#/comebacks` plays the queue. Prompt generators take the weak spot as an optional `focus`. Without one, a seed gives the same round as before.
-- **Shared challenges.** `#/challenge` builds a link that holds the version, seed, rounds and title (`assignment.ts`). Existing preset-only links keep version 1. Links containing written music use version 2 and store the notes or beats in the URL, so a creator can share them without an account. Keep mode letters and level codes stable for existing links. Changes to a prompt generator can change the questions behind existing preset links.
+- **Shared challenges.** `#/challenge` builds a link that holds the version, seed, rounds and title (`assignment.ts`). Existing preset-only links keep version 1. Links containing written music use version 2 and store the notes or beats in the URL, so a creator can share them without an account. Creator-only tempo, tuning and sing-back rounds also use version 2. Keep mode letters and level codes stable for existing links. Changes to a prompt generator can change the questions behind existing preset links.
 - **Microphone.** Off until the player switches it on, and closed when they leave the mode or hide the tab. Nothing is recorded, stored or sent. While claps are graded, the clicks stop after the count-in, so the microphone can't hear them. Claps have their own calibration.
 
 ## Phase 4 validation checklist
@@ -89,6 +91,7 @@ Automated tests cover save migration, lesson progress, weak-spot queues, assignm
 - Play tuner and each odd-one-out category; check feedback, replay, scoring and navigation on touch and keyboard.
 - With permission denied, disconnected, or revoked, check that microphone controls recover. With permission granted, test clap calibration and singing in a quiet room and verify the microphone closes on tab hide or leaving the mode. Try wired and Bluetooth audio separately.
 - Create an assignment covering several modes, open it on another device, check matching prompts, resume after reload and share a completed result. Existing assignment links encode a seed, not frozen questions: changes to generators or the atlas can change old links.
+- Create and play all three creator-only rounds on a phone. For sing-back, test microphone permission, repeated notes, undo, replay and stopping the microphone when leaving the round. For tuning, compare the original and shifted playback over phone speakers and headphones.
 - Run the SoundFont modes over HTTPS on a phone; listen for glitches when stems join, and check the map and country-list alternative with touch and keyboard.
 
 ## Next steps
