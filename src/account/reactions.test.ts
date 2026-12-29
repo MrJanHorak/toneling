@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import { changes, reactions } from './reactions'
 
-vi.mock('./firebase', () => ({ db: null }))
+vi.mock('./database', () => ({ db: null }))
 
 it('adds, switches and clears exactly one choice across every reaction pair', () => {
   for (const before of [null, ...reactions]) {

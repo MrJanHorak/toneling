@@ -8,12 +8,13 @@ const mocks = vi.hoisted(() => ({
   activated: vi.fn(),
   guest: vi.fn(),
 }))
-vi.mock('./firebase', () => ({ auth: {}, db: {}, sessionReady: Promise.resolve() }))
+vi.mock('./firebase', () => ({ auth: {}, app: {}, sessionReady: Promise.resolve() }))
 vi.mock('firebase/auth', () => ({
   onAuthStateChanged: (_auth: unknown, listener: typeof mocks.authListener) => { mocks.authListener = listener },
   signOut: vi.fn(async () => {}),
 }))
 vi.mock('firebase/firestore', () => ({
+  getFirestore: () => ({}),
   doc: () => ({}),
   getDocFromServer: async () => ({ exists: () => mocks.server !== null, data: () => mocks.server }),
   runTransaction: async (_db: unknown, fn: (tx: unknown) => Promise<void>) => {

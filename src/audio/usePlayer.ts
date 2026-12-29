@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { engine } from './engine'
 import type { Playback, PlayOptions, Score } from './types'
 
@@ -28,7 +28,7 @@ export function usePlayer<Id extends string>() {
     return playback
   }, [])
 
-  useEffect(
+  useLayoutEffect(
     () => () => {
       current.current = null
       engine.stop()

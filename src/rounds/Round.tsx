@@ -1,6 +1,6 @@
 import type { ChallengePrompt } from '../game/customMusic'
 import type { RoundResult } from '../game/result'
-import { AtlasRound } from './AtlasRound'
+import { lazy, Suspense } from 'react'
 import { KeyRound } from './KeyRound'
 import { OddRound, ListeningQuiz } from './OddRound'
 import { RhythmRound } from './RhythmRound'
@@ -9,6 +9,8 @@ import { TunerRound } from './TunerRound'
 import { UnmaskRound } from './UnmaskRound'
 import { RoundHelp } from './RoundHelp'
 import { CreatedSingRound, CreatedTempoRound, CreatedTunerRound } from './CreatedRound'
+
+const AtlasRound = lazy(() => import('./AtlasRound').then(m => ({ default: m.AtlasRound })))
 
 interface Props {
   prompt: ChallengePrompt
@@ -35,7 +37,7 @@ function RoundContent({ prompt, onScored, tempo }: Props) {
     case 'unmask':
       return <UnmaskRound prompt={prompt} onScored={onScored} />
     case 'atlas':
-      return <AtlasRound prompt={prompt} onScored={onScored} />
+      return <Suspense fallback={<p role="status">Loading the map…</p>}><AtlasRound prompt={prompt} onScored={onScored} /></Suspense>
     case 'tuner':
       return <TunerRound prompt={prompt} onScored={onScored} />
     case 'odd':

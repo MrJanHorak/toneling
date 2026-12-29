@@ -1,7 +1,7 @@
 import { LIBRARY_PAGE } from './community'
 import { type QueryDocumentSnapshot, limit, startAfter, collection, doc, getDocsFromServer, orderBy, query, runTransaction, serverTimestamp } from 'firebase/firestore'
 import { decodeAssignment, type Assignment } from '../game/assignment'
-import { db } from './firebase'
+import { db } from './database'
 
 export interface SavedChallenge {
   source?: string

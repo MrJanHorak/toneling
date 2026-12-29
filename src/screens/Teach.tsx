@@ -10,7 +10,7 @@ import type { Assignment, AssignmentPart } from '../game/assignment'
 import { LEVEL_CHOICES } from '../game/levels'
 import { validCustom, type CustomMusic } from '../game/customMusic'
 import type { Skill } from '../game/prompts'
-import { field } from './Assigned'
+import { field } from '../components/ui'
 import { ChallengeLibrary } from './ChallengeLibrary'
 import { CustomMusicEditor, starterMusic } from './CustomMusicEditor'
 import { SKILLS, SKILL_IDS } from './skills'
@@ -107,9 +107,9 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
           <li
             key={p.id}
             style={accent(p.skill)}
-            className="grid grid-cols-[1fr_auto] items-end gap-3 rounded-2xl border-l-8 border-(--accent) bg-panel p-4 sm:grid-cols-[1.2fr_1.2fr_auto_auto]"
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 rounded-2xl border-l-8 border-(--accent) bg-panel p-4 sm:grid-cols-[1.2fr_1.2fr_auto_auto]"
           >
-            <label className="col-span-2 flex flex-col gap-1 text-sm text-muted sm:col-span-1">
+            <label className="col-span-2 flex min-w-0 flex-col gap-1 text-sm text-muted sm:col-span-1">
               Mode
               <select
                 className={field}
@@ -135,19 +135,19 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
                 <option value="custom-sing">Sing my melody back</option>
               </select>
             </label>
-            {!p.custom && <label className="col-span-2 flex flex-col gap-1 text-sm text-muted sm:col-span-1">
+            {!p.custom && <label className="col-span-2 flex min-w-0 flex-col gap-1 text-sm text-muted sm:col-span-1">
               Level
               <select className={field} value={p.level} onChange={(e) => change(p.id, { level: e.target.value })}>
                 {LEVEL_CHOICES[p.skill].map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
               </select>
             </label>}
             {p.custom && <CustomMusicEditor value={p.custom} onChange={(music) => changeMusic(p.id, music)} />}
-            {!p.custom && <div role="group" aria-label={`Rounds in part ${i + 1}`} className="flex items-center gap-2">
-              <Button aria-label="One round less" disabled={p.count <= 1} onClick={() => change(p.id, { count: p.count - 1 })}>−</Button>
-              <span className="min-w-20 text-center font-semibold">{p.count} {p.count === 1 ? 'round' : 'rounds'}</span>
-              <Button aria-label="One round more" disabled={total >= MAX_ASSIGNED} onClick={() => change(p.id, { count: p.count + 1 })}>+</Button>
+            {!p.custom && <div role="group" aria-label={`Rounds in part ${i + 1}`} className="flex items-center gap-1 sm:gap-2">
+              <Button className="px-3 sm:px-4" aria-label="One round less" disabled={p.count <= 1} onClick={() => change(p.id, { count: p.count - 1 })}>−</Button>
+              <span className="min-w-16 text-center text-sm font-semibold sm:min-w-20 sm:text-base">{p.count} {p.count === 1 ? 'round' : 'rounds'}</span>
+              <Button className="px-3 sm:px-4" aria-label="One round more" disabled={total >= MAX_ASSIGNED} onClick={() => change(p.id, { count: p.count + 1 })}>+</Button>
             </div>}
-            <Button variant="quiet" disabled={parts.length === 1} aria-label={`Remove part ${i + 1}`} onClick={() => setParts(parts.filter((q) => q.id !== p.id))}>
+            <Button className="px-2 sm:px-4" variant="quiet" disabled={parts.length === 1} aria-label={`Remove part ${i + 1}`} onClick={() => setParts(parts.filter((q) => q.id !== p.id))}>
               Remove
             </Button>
           </li>

@@ -144,7 +144,7 @@ export function UnmaskRound({ prompt, onScored }: RoundProps<UnmaskPrompt>) {
   if (band.trouble) return band.trouble
 
   return (
-    <div className="grid items-start gap-5 md:grid-cols-[1fr_1.1fr]">
+    <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[1fr_1.1fr]">
       <div className="flex flex-col gap-4">
         {over ? (
           <Guide mood={solved ? 'happy' : 'encouraging'} title={track.title}>
@@ -194,7 +194,7 @@ export function UnmaskRound({ prompt, onScored }: RoundProps<UnmaskPrompt>) {
       </div>
 
       {!pulse ? (
-        <section aria-label="Beat and tempo" className="flex flex-col gap-4 rounded-2xl bg-panel p-5">
+        <section aria-label="Beat and tempo" className="flex flex-col gap-4 rounded-2xl bg-panel p-3 sm:p-5">
           <h2 className="text-lg font-semibold">How does the beat move?</h2>
           <div className="-m-1">
             <Segmented

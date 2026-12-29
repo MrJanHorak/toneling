@@ -1,10 +1,9 @@
 import { downloadProgress } from '../state/backup'
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth'
-import { doc, getDocFromServer, runTransaction } from 'firebase/firestore'
 import { useSyncExternalStore } from 'react'
 import { defaultSave, parseSave, type SaveData } from '../state/save'
 import { onAccountChange, readGuestData, useAccountData, useGuestData } from '../state/store'
-import { auth, db, sessionReady } from './firebase'
+import { auth, sessionReady } from './firebase'
 
 type Phase = 'disabled' | 'loading' | 'guest' | 'choose' | 'ready' | 'error'
 type Sync = 'saved' | 'saving' | 'error' | 'conflict'
@@ -21,7 +20,6 @@ let revision = 0
 let pending: SaveData | null = null
 let writing = false
 
-const reference = (uid: string) => doc(db!, 'users', uid, 'private', 'progress')
 // Latency belongs to the physical device, not the account.
 const cloudJson = (save: SaveData) => JSON.stringify({ ...save, latencyMs: null, clapLatencyMs: null })
 function fromCloud(json: string): SaveData {
@@ -36,6 +34,8 @@ function fromCloud(json: string): SaveData {
 async function load(user: User, token: number) {
   publish({ phase: 'loading', user, message: undefined, sync: 'saved' })
   try {
+    const { getDocFromServer, reference } = await import('./database')
+    if (token !== generation) return
     const snap = await getDocFromServer(reference(user.uid))
     if (token !== generation) return
     if (!snap.exists()) return publish({ phase: 'choose' })
@@ -51,12 +51,15 @@ async function load(user: User, token: number) {
 
 export async function chooseStartingProgress(importGuest: boolean) {
   const user = state.user
-  if (!user || !db || state.phase !== 'choose') return
+  if (!user || state.phase !== 'choose') return
   const token = generation
   const guest = readGuestData()
   const save = importGuest ? guest : { ...defaultSave(), latencyMs: guest.latencyMs, clapLatencyMs: guest.clapLatencyMs }
   publish({ phase: 'loading', message: undefined })
   try {
+    const { db, reference, runTransaction } = await import('./database')
+    if (token !== generation) return
+    if (!db) throw Error('Accounts unavailable')
     await runTransaction(db, async (tx) => {
       const ref = reference(user.uid)
       const current = await tx.get(ref)
@@ -73,7 +76,7 @@ export async function chooseStartingProgress(importGuest: boolean) {
 }
 
 async function flush() {
-  if (writing || !pending || !state.user || !db || state.phase !== 'ready') return
+  if (writing || !pending || !state.user || state.phase !== 'ready') return
   const user = state.user
   const token = generation
   const save = pending
@@ -81,6 +84,9 @@ async function flush() {
   writing = true
   publish({ sync: 'saving' })
   try {
+    const { db, reference, runTransaction } = await import('./database')
+    if (token !== generation) return
+    if (!db) throw Error('Accounts unavailable')
     await runTransaction(db, async (tx) => {
       const ref = reference(user.uid)
       const current = await tx.get(ref)

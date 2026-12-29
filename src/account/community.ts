@@ -1,7 +1,7 @@
 import { validHandle } from '../state/discovery'
 import { bonusCutoff, selectBonus } from '../game/community'
 import { type Timestamp, documentId, type QueryDocumentSnapshot, startAfter, deleteDoc, collection, doc, getDocFromServer, getDocsFromServer, limit, orderBy, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
-import { db } from './firebase'
+import { db } from './database'
 import { decodeAssignment } from '../game/assignment'
 
 export interface Credit { handle?: string; source?: string; remix?: boolean }
@@ -72,8 +72,11 @@ export async function listings(day: string, after?: QueryDocumentSnapshot): Prom
   const cutoff = bonusCutoff(day)
   let pool = rows
   if (docs.length && docs[0]!.get('createdAt').toMillis() >= cutoff.getTime()) {
-    const frozen = await getDocsFromServer(query(newest, where('createdAt', '<', cutoff)))
-    pool = decodeListings(frozen.docs)
+    // A short first page already contains the whole gallery. Avoid reading the
+    // same documents again just to exclude today's new submissions.
+    pool = cursor
+      ? decodeListings((await getDocsFromServer(query(newest, where('createdAt', '<', cutoff)))).docs)
+      : rows.filter(row => row.publishedAt!.toMillis() < cutoff.getTime())
   }
   return { rows, cursor, pick: selectBonus(day, pool) }
 }

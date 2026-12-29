@@ -103,3 +103,5 @@ export function Meter({ value, label }: { value: number | null; label: string })
 }
 
 export const formatPoints = (n: number) => n.toLocaleString('en-US')
+
+export const field = 'min-h-11 w-full min-w-0 rounded-lg bg-raised px-3 text-base text-cream ring-1 ring-line ring-inset'

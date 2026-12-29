@@ -1,23 +1,9 @@
-import { ATLAS } from '../content/atlas'
-import type { AtlasTrack } from '../content/atlas'
+import type { AtlasPrompt } from './atlasPrompt'
+export { makeAtlasPrompt, placeText, type AtlasPrompt } from './atlasPrompt'
 import { INSTRUMENTS } from '../content/band'
-import { bearing, countryAt, countryName, distanceToCountry, shareBorder, windOf } from './geo'
+import { bearing, countryAt, distanceToCountry, shareBorder, windOf } from './geo'
 import type { LngLat, Wind } from './geo'
-import { createRng } from './rng'
 import { MAX_SKILL, attemptPoints, scoreGeoDistance } from './scoring'
-
-export interface AtlasPrompt {
-  skill: 'atlas'
-  /** The seed: regenerating from it gives the identical prompt. */
-  id: string
-  track: AtlasTrack
-}
-
-export const makeAtlasPrompt = (seed: string): AtlasPrompt => ({
-  skill: 'atlas',
-  id: seed,
-  track: createRng(seed).pick(ATLAS),
-})
 
 /** Four pins, so each of the three clues can still be used. */
 export const ATLAS_TRIES = 4
@@ -81,9 +67,4 @@ export function clues({ track }: AtlasPrompt): { name: string; text: string }[] 
     { name: 'Meter', text: `${track.meter}. ${FEEL[feel]}` },
     { name: 'Lead instrument', text: `${INSTRUMENTS[track.band.melody].name}.` },
   ]
-}
-
-export const placeText = ({ regionLabel, originCountryIso }: AtlasTrack) => {
-  const country = countryName(originCountryIso)
-  return regionLabel === country ? country : `${regionLabel}, ${country}`
 }

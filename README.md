@@ -14,7 +14,7 @@ Toneling is a browser game for training your ear and discovering where tunes com
 
 | Mode | What you do |
 | --- | --- |
-| Key Wheel | Find a tune's tonal home on the circle of fifths. |
+| Key Wheel | Find a tune's tonal home on the circle of fifths. Tap a key or use the arrow keys to hear a short chord. The next preview replaces it automatically. |
 | Rhythm Tap-Back | Listen and tap a pattern back, with timing feedback and rhythm syllables. |
 | Sequence & Contour | Follow a melody's direction or identify its scale degrees. |
 | Stem Unmask | Start with drums, identify the pulse and key, and bring the band in. |
@@ -168,6 +168,12 @@ To try it on a phone in the same network, use `npm run dev -- --host` and open t
 | `npm test` | Unit tests |
 | `npm run typecheck` | TypeScript check |
 | `npm run build` | Type check and production build into `dist/` |
+
+### Browser release check
+
+After a production build, run `node scripts/check-browser.mjs` with Chrome installed. The optional check needs `playwright-core` (tested with 1.65.1). Install it locally with `npm install --no-save --package-lock=false playwright-core@1.65.1` or point `PLAYWRIGHT_CORE` at an existing absolute package directory. The script starts and stops its own Vite preview, uses a fresh guest profile and blocks external requests. It checks the Web Audio signal, route cleanup, horizontal overflow and guest persistence. See [device validation](docs/device-validation.md) for physical playback and account checks.
+
+The map, Firestore and secondary screens load on demand. Deploy the entire `dist` directory together, including hashed chunks. Retain previous assets while older tabs are open when the host supports it.
 
 ## Optional accounts
 

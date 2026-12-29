@@ -1,7 +1,7 @@
 import { useDailyMode } from './DailyMode'
 import { useState } from 'react'
 import { engine } from '../audio/engine'
-import { keyScore, tonicChordScore } from '../audio/scores'
+import { keyScore, tonicChordNotes } from '../audio/scores'
 import { usePlayer } from '../audio/usePlayer'
 import { CircleOfFifths } from '../components/CircleOfFifths'
 import { Guide } from '../components/Toneling'
@@ -20,7 +20,7 @@ const TRIES = 3
 export function KeyRound({ prompt, onScored }: RoundProps<KeyPrompt>) {
   const daily = useDailyMode()
   const { cadence } = useSave().settings
-  const { play, stop, playing } = usePlayer<'phrase' | 'chord'>()
+  const { play, stop, playing } = usePlayer<'phrase'>()
   const [heard, setHeard] = useState(false)
   const [selected, setSelected] = useState<MusicalKey | null>(null)
   const [guesses, setGuesses] = useState<MusicalKey[]>([])
@@ -38,7 +38,7 @@ export function KeyRound({ prompt, onScored }: RoundProps<KeyPrompt>) {
   function select(key: MusicalKey) {
     setSelected(key)
     // Hearing the tonic chord makes this playable without perfect pitch.
-    if (playing !== 'phrase') play('chord', tonicChordScore(key))
+    if (playing !== 'phrase') engine.audition(tonicChordNotes(key))
   }
 
   function check() {

@@ -1,3 +1,4 @@
+import { createChordPreview } from './chordPreview'
 import { STEMS } from '../content/band'
 import type { StemId } from '../types/track'
 import type { BandPlayer } from './bandPlayer'
@@ -28,6 +29,7 @@ export const createToneAdapter: AdapterFactory = async (context, output) => {
   setContext(toneContext)
   const Tone = await import('tone')
 
+  const preview = createChordPreview(context, output)
   const transport = Tone.getTransport()
   const draw = Tone.getDraw()
   // By default Draw drops callbacks over 250 ms late, which would lose the end-of-playback signal.
@@ -115,6 +117,7 @@ export const createToneAdapter: AdapterFactory = async (context, output) => {
   let stoppedAt = 0
 
   function stop() {
+    preview.stop()
     if (!finish) return
     const resolve = finish
     finish = null
@@ -173,6 +176,8 @@ export const createToneAdapter: AdapterFactory = async (context, output) => {
           stoppedAt = Math.max(context.currentTime, time) + 0.005
           transport.stop(stoppedAt)
           transport.cancel(0)
+          // A missed release must not leave a sustained voice behind after playback.
+          for (const synth of Object.values(poly)) synth.releaseAll(stoppedAt)
           resolve(true)
         }, time)
       }, ticks(score.lengthBeats))
@@ -207,9 +212,7 @@ export const createToneAdapter: AdapterFactory = async (context, output) => {
         chimeSynth.triggerAttackRelease(hz(midi), 0.15, now + i * 0.09, 0.6),
       )
     },
-    audition(midi) {
-      chimeSynth.triggerAttackRelease(midi.map(hz), 0.9, context.currentTime + 0.02, 0.8)
-    },
+    audition: preview.play,
     dispose() {
       stop()
       bandPlayer?.dispose()

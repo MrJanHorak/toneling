@@ -1,5 +1,5 @@
 import { doc, getDocFromServer, increment, runTransaction, type Timestamp } from 'firebase/firestore'
-import { db } from './firebase'
+import { db } from './database'
 
 export const labels = { love: 'Loved it', think: 'Made me think', practice: 'Great practice' }
 export type Reaction = keyof typeof labels

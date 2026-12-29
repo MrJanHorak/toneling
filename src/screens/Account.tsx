@@ -7,7 +7,7 @@ import { auth, sessionReady } from '../account/firebase'
 import { Toneling } from '../components/Toneling'
 import { Button, Segmented, Tape } from '../components/ui'
 import { AccountProgress } from './AccountProgress'
-import { field } from './Assigned'
+import { field } from '../components/ui'
 
 export function AccountBarrier({ children }: { children: React.ReactNode }) {
   const account = useAccount()
@@ -87,7 +87,11 @@ export function Account() {
     } finally { setBusy(false) }
   }
 
-  if (!auth || account.phase === 'disabled') return <main className="p-5">Accounts are not configured yet. Guest practice is available.</main>
+  if (!auth || account.phase === 'disabled') return <main className="flex flex-col gap-4 p-5">
+    <Tape as="h1" className="self-start text-3xl">Account</Tape>
+    <p>Accounts are not configured yet. Guest practice is available.</p>
+    <a className="underline" href="#/">Practice as a guest</a>
+  </main>
   const authClient = auth
   if (account.user) return (
     <AccountPanel title="Your account" wide>

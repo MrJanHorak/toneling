@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import { SharingLabel } from './ChallengeLibrary'
 
-vi.mock('../account/firebase', () => ({ db: null }))
+vi.mock('../account/database', () => ({ db: null }))
 
 it('distinguishes a private draft from an unavailable status and a listed challenge', () => {
   const label = (status: Parameters<typeof SharingLabel>[0]['status']) =>

@@ -9,7 +9,7 @@ import { useMemo, useState } from 'react'
 import { ScoreRows } from '../components/ShareCard'
 import { ShareText } from '../components/ShareText'
 import { ChallengeArt } from '../components/ChallengeArt'
-import { Button, Tape, formatPoints } from '../components/ui'
+import { Button, Tape, field, formatPoints } from '../components/ui'
 import { assignmentPrompts, choiceOf, decodeAssignment } from '../game/assignment'
 import type { Assignment } from '../game/assignment'
 import type { ChallengePrompt } from '../game/customMusic'
@@ -24,8 +24,6 @@ const customNames = {
   melody: 'Written melody', rhythm: 'Written rhythm', 'odd-melody': 'Melody odd-one-out',
   'odd-rhythm': 'Rhythm odd-one-out', tempo: 'Guess the Tempo', tuner: 'Tune the Melody', sing: 'Sing It Back',
 }
-
-export const field = 'min-h-11 w-full min-w-0 rounded-lg bg-raised px-3 text-base text-cream ring-1 ring-line ring-inset'
 
 function Summary({ code, listingId, title, prompts, totals, first, best }: { listingId?: string; code: string; first: number[]; best: number; title: string; prompts: readonly ChallengePrompt[]; totals: readonly number[] }) {
   const [name, setName] = useState('')

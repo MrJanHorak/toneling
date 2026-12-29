@@ -1,7 +1,7 @@
 import { Tape } from '../components/ui'
 import { ATLAS } from '../content/atlas'
 import { CATALOG, GROOVE_SOURCE } from '../content/catalog'
-import { placeText } from '../game/atlas'
+import { placeText } from '../game/atlasPrompt'
 
 const link = 'text-cream underline decoration-line underline-offset-4 hover:decoration-cream'
 

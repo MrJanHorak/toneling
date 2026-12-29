@@ -1,4 +1,4 @@
-import { makeAtlasPrompt } from './atlas'
+import { makeAtlasPrompt } from './atlasPrompt'
 import { makeOddPrompt } from './odd'
 import type { OddKind } from './odd'
 import {

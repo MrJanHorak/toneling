@@ -1,4 +1,4 @@
-import { makeAtlasPrompt } from './atlas'
+import { makeAtlasPrompt } from './atlasPrompt'
 import { makeKeyPrompt, makeRhythmPrompt, makeSequencePrompt } from './prompts'
 import type { Prompt } from './prompts'
 

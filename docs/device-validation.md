@@ -2,10 +2,19 @@
 
 Record the app commit, date, browser version, device, input and output for each session. Use a separate browser profile or local origin for tests that would change a player's progress.
 
+## Release checks for the key wheel
+
+1. From Key Wheel, tap neighboring major and minor keys rapidly. Try holding an arrow key, then release it. The last preview should end within 1.2 seconds, with no lingering chord.
+2. Play a complete tune, compare several keys and start the tune again while a chord sounds. Stop midway. Repeat with Chords first off. Check that no previous pitch returns.
+3. Switch to Community during a chord and use Back. Confirm that audio stops, only one screen is visible and the next preview plays normally. Repeat in Stem Unmask with the band playing. A preview should leave the band running.
+4. On a real phone, repeat with speakers and headphones, then switch apps or lock the device during a preview. Check playback after resuming.
+
 ## Results so far
 
 | Environment | Checked | Result | Still to check |
 | --- | --- | --- | --- |
+| Windows, headless Chrome 159.0.8154.113, local production build, 2026-12-28 | Key Wheel, keyboard, touch emulation and navigation | Measured a nonzero Web Audio signal and zero tail peaks after 24 touch selections, 36 keyboard moves, full playback, 24 rapid clicks following an interrupted tune, and navigation away during a chord. Fixed duplicate route keys that left the old practice screen mounted. | Confirm perceived sound, Bluetooth latency and app interruption on real hardware. |
+| Same browser, widths 320, 390 and 1280 CSS pixels | 19 routes, all creator modes at 320 px and guest persistence | One main screen per route with no horizontal page overflow. A favorite and collection survived reload. | Check physical mobile controls, actual accounts, cross-device saves and production hosting. |
 | Windows desktop, Chrome, local development server | Audio unlock, learning-path overview, first lesson navigation and playback state | The path and first lesson opened; pressing play enabled the answer controls. This was an interface smoke test; audible output was not independently measured. | Complete rounds, verify progress after reload, test interruption, microphone, keyboard, and timing. Browser version and output device were not recorded. |
 | Windows desktop, Chrome, isolated private session | Audio unlock, first lesson, answer feedback and score | A two-attempt contour round showed feedback and a 450/1,000 result, matching the lesson goal's scale. The session used a separate local server and private storage. Audible output and device latency were not independently measured. | Complete qualifying rounds, verify progress after reload, test interruption, microphone, keyboard, and timing. Browser version and output device were not recorded. |
 | Windows desktop, Chrome 159.0.8154.113, private session, localhost; 2026-12-26 | USB microphone permission and tab hide | With one-time permission, the DGM20 USB microphone entered clap mode and Chrome showed its microphone-in-use indicator. Switching to another tab closed the input; on return the app offered tap mode again. | Actual clap detection, calibration, singing, denied permission and unplugging were not exercised. Output device and timing were not measured. |

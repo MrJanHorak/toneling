@@ -35,11 +35,17 @@ The next release should let a player discover a challenge, improve a score and s
 
 - Signed-in players can leave one positive reaction per published listing. Creators can check totals on demand. Verify the updated rules before enabling the new client. Include stale per-player selections in future account cleanup work.
 
+## Release readiness pass
+
+- Capped wheel previews at 1.2 seconds on the audio clock and fixed route cleanup. Run the production [browser check](README.md#browser-release-check) after audio, navigation or layout changes.
+- Reduced the initial JavaScript entry from about 1,336 kB to 595 kB by loading Firestore, the map and secondary screens on demand. The entry still exceeds the 500 kB build warning. Check cold loads on slower devices and include deferred files in deployment.
+- A gallery with fewer than 40 published items now computes its bonus from the first query. A full first page with recent submissions can still require a second query of up to 40 earlier listings. Verify usage under representative traffic before launch.
+
 ## Before wider release
 
 1. Run the [release checklist](docs/device-validation.md) on real devices and in a test Firebase project. Check audio, keyboard navigation, first-result sharing, review, withdrawal and sign-out. The emulator covers rules only.
 2. Deploy the updated sharing rules before the client. Verify mixed status reads in a test project, then limit submission volume and design feedback for declined submissions.
-3. Validate recovery across devices, review initial bundle size and version question generation for long-lived classroom links.
+3. Validate recovery across devices, measure real-device loading times and version question generation for long-lived classroom links.
 
 ## Later milestones
 
