@@ -94,7 +94,14 @@ try {
     await page.setViewportSize({ width, height: 480 })
     await button('How Community works').tap()
     const guide = page.getByRole('dialog', { name: 'How Community works' })
-    await guide.getByText('Check or withdraw a submission').tap()
+    const topics = guide.locator('details')
+    assert.equal(await topics.count(), 6)
+    for (const topic of await topics.all()) {
+      const summary = topic.locator('summary')
+      assert.equal(await summary.locator('svg').count(), 2)
+      if (!(await topic.evaluate(el => el.open))) await summary.tap()
+      assert.ok(await topic.locator('div').isVisible())
+    }
     assert.ok(await guide.getByText(/Existing links still work/).isVisible())
     assert.ok(await guide.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientHeight <= innerHeight))
     await guide.getByRole('button', { name: 'Close' }).tap()
