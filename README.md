@@ -107,6 +107,21 @@ A shared challenge keeps the first scored run for sharing. Play again saves a se
 4. Reviewers open **Community → Moderator review**, play each submission, check its title and contents for personal information, appropriateness, rights and playability, then approve or remove it. A second reviewer is needed for a reviewer's own work. Check the requested alias and any remix source as well. Public listings contain the playable code, publication time, permissions, optional alias and optional source listing ID. Account emails and user IDs stay private.
 5. Signed-in players can flag a listing for review. Reviewers can dismiss a report or remove the listing. Authors can withdraw from the saved library before deleting the private copy. Withdrawal removes discovery. Previously distributed links remain playable.
 
+### Creator badges
+
+![A pencil, stacked records, remix arrows and a crown](docs/creator-badges.png)
+
+Sign in and open **My badges → Creator badges** or **Saved challenges → Check creator badges**. Your private page checks your submissions against the current public listings, including anonymous work. Choose **Check more submissions** to include another 20 or **Refresh creator badges** to start over after a review or withdrawal.
+
+| Badge | Requirement |
+| --- | --- |
+| Debut | Have one published challenge. |
+| Set list | Have three published challenges with distinct playable codes. |
+| Reimagined | Publish a remix linked to its original. Allowing others to remix your own challenge is separate. |
+| Featured today | Have your publication selected as the daily bonus on your local date. Permission alone makes a challenge eligible. |
+
+These badges reflect current publications. They can change after withdrawals or moderation. Featured today resets with the daily selection. Creator status is checked online and stays outside player backups. No public alias is required.
+
 ### Creator pages and remixes
 
 In **Create → Saved challenges**, choose **Share with Community**. Each submission starts with three independent choices turned off.

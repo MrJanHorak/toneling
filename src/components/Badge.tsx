@@ -16,6 +16,10 @@ const symbols = [
   <path d="M28 30h36L43 63h-9l17-26H28Z" fill={paper} />,
   <g><rect x="28" y="30" width="36" height="32" rx="5" fill={paper} /><path d="M28 40h36M37 26v8m18-8v8M39 50l5 5 10-10" /></g>,
   <g><path d="M34 32H25q0 14 13 14m20-14h9q0 14-13 14M46 51v12m-10 0h20" /><path d="M33 27h26q0 25-13 25T33 27Z" fill={paper} /></g>,
+  <g><path d="M28 62l4-14 23-23 11 11-23 23Z" fill={paper} /><path d="M32 48l11 11M50 30l11 11M38 54l17-17" /><path d="M47 63h18" /></g>,
+  <g><path d="M24 53l22 11 22-11M24 45l22 11 22-11" /><path d="M24 37l22-11 22 11-22 11Z" fill={paper} /></g>,
+  <g><path d="M24 32h6q9 0 17 13t14 13h6m-7-7 7 7-7 7M24 58h6q6 0 11-7m10-12q5-7 10-7h6m-7-7 7 7-7 7" strokeWidth="4" /></g>,
+  <g><path d="M24 35l12 8 10-18 10 18 12-8-6 25H30Z" fill={paper} /><path d="M30 53h32" /><circle cx="46" cy="44" r="3" fill={ink} /></g>,
 ]
 
 export function Badge({ index, earned = true, className = 'w-20' }: { index: number; earned?: boolean; className?: string }) {

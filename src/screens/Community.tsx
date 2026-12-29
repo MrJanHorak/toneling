@@ -11,7 +11,7 @@ import { Button } from '../components/ui'
 import { useEffect, useState } from 'react'
 import { decodeAssignment, roundCount } from '../game/assignment'
 import { bonus, suggestions, requiresMic, starters } from '../game/community'
-import { localDay } from '../game/daily'
+import { useLocalDay } from '../useLocalDay'
 import { updateSave, useSave } from '../state/store'
 import { sum } from '../state/save'
 import { Favorite } from '../components/Favorite'
@@ -47,7 +47,7 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
   const [query, setQuery] = useState('')
   const [noMic, setNoMic] = useState(false)
   const uid = useAccount().user?.uid
-  const day = localDay()
+  const day = useLocalDay()
   const [page, setPage] = useState<ListingPage>({ rows: [] })
   const [ready, setReady] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -165,6 +165,7 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
         <p>Follow up to 20 creators from their public pages. Only you can see your list. Search and filters cover loaded sets. Choose Load more challenges to check older listings.</p>
         <p>Use Add to collection to group challenges in your own order. Open Collections to play the next unfinished set or share a copy. Anyone with the link can play all its sets, even private ones.</p>
         <p>Choose a creator’s alias to see their public sets. Remix appears when they allow copies in the editor. Sign in before editing if you want to save your copy. Direct links carry the playable challenge. Public listings also link back to the original.</p>
+        <p>Once a reviewer approves your work, open <a className="underline" href="#/creator-badges">Creator badges</a> to see which badges you’ve earned. Anonymous challenges count too.</p>
         <p>To publish, sign in before creating, save your challenge, then choose Share with Community. A reviewer checks it before it appears. Use Refresh sharing status in Saved challenges to check the decision. You can withdraw it later. Anyone who already has the link can still play.</p>
       </div>
     </details>

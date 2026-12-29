@@ -1,3 +1,4 @@
+import type { Listing } from '../account/community'
 import { LESSON_GOAL } from '../game/path'
 import { themes, weekly } from '../game/weekly'
 import type { SaveData } from './save'
@@ -17,4 +18,17 @@ export function badgeBook(save: SaveData) {
       { title: 'Full house', goal: 'Collect every weekly pin', value: titles.size, target: themes.length },
     ],
   }
+}
+
+// Separate from portable player achievements. These reflect currently live work.
+export function creatorRecognition(rows: Listing[], pick?: Listing) {
+  const count = new Set(rows.map(row => row.code)).size
+  const featured = pick && rows.find(row => row.daily && row.id === pick.id && row.code === pick.code)
+  const awards = [
+    { title: 'Debut', goal: 'Publish a challenge', earned: count > 0 },
+    { title: 'Set list', goal: 'Publish three different challenges', earned: count >= 3 },
+    { title: 'Reimagined', goal: 'Publish a remix', earned: rows.some(row => !!row.source) },
+    { title: 'Featured today', goal: 'Have a challenge selected as today’s daily bonus', earned: !!featured },
+  ]
+  return { count, featured, awards }
 }

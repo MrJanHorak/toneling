@@ -1,34 +1,21 @@
 import { appLink } from '../components/ShareCard'
 import { ShareText } from '../components/ShareText'
-import { useEffect, useState } from 'react'
+import { useLocalDay } from '../useLocalDay'
 import { Badge } from '../components/Badge'
 import { ChallengeArt } from '../components/ChallengeArt'
 import { Tape } from '../components/ui'
-import { localDay } from '../game/daily'
 import { themes, weekly } from '../game/weekly'
 import { badgeBook } from '../state/badges'
 import { useSave } from '../state/store'
 
-function useWeek() {
-  const [day, setDay] = useState(() => localDay())
-  useEffect(() => {
-    const check = () => setDay(localDay())
-    const timer = window.setInterval(check, 60000)
-    document.addEventListener('visibilitychange', check)
-    return () => {
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', check)
-    }
-  }, [])
-  return weekly(day)
-}
+
 
 const pinIndex = (title: string) => themes.findIndex(theme => theme.title === title)
 const date = (day: string) => new Date(day).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' })
 
 export function WeeklyChallenge({ onShelf = false }: { onShelf?: boolean }) {
   const save = useSave()
-  const week = useWeek()
+  const week = weekly(useLocalDay())
   const earned = save.weeks.includes(week.monday)
   const run = save.assignments.find(a => a.code === week.code)
   const played = (run?.replay ?? run?.totals)?.length ?? 0
@@ -61,7 +48,7 @@ export function WeeklyChallenge({ onShelf = false }: { onShelf?: boolean }) {
 
 export function WeeklyReward({ code, preview = false }: { code: string; preview?: boolean }) {
   const save = useSave()
-  const week = useWeek()
+  const week = weekly(useLocalDay())
   const monday = /^1\.week(\d{4})(\d{2})(\d{2})\./.exec(code)
   if (!monday) return null
   const start = monday.slice(1).join('-')
@@ -87,6 +74,7 @@ export function Badges() {
   return <main className="flex flex-col gap-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Tape as="h1" className="text-3xl">My badges</Tape>
+      <a className="underline" href="#/creator-badges">Creator badges</a>
       <a className="underline" href="#/community">Back to Community</a>
     </div>
     <p className="text-lg font-bold">{earned} of {weeklyPins.length + achievements.length} earned · {save.weeks.length} {save.weeks.length === 1 ? 'week' : 'weeks'} completed</p>

@@ -27,6 +27,10 @@ The next release should let a player discover a challenge, improve a score and s
 
 - Players can share a three-round studio set, collect six rotating weekly pins and earn six achievement medals. The event uses local Monday-to-Sunday dates. Creator prompts follow the same themes. Player submissions still go through the existing review and consent process.
 
+## Creator recognition
+
+- Four private creator badges reflect live approvals, published remixes and the current daily bonus. The creator page checks owned submissions in pages of 20 against approved listing IDs and playable codes. There is no historical record of past daily selections.
+
 ## Before wider release
 
 1. Run the [release checklist](docs/device-validation.md) on real devices and in a test Firebase project. Check audio, keyboard navigation, first-result sharing, review, withdrawal and sign-out. The emulator covers rules only.

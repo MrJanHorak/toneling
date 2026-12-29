@@ -176,6 +176,12 @@ try {
   await denied(setDoc(publication, { ...credit, remix: false }))
   await denied(setDoc(publication, { ...credit, handle: 'fake' }))
   await setDoc(publication, credit)
+  const owned = await getDocs(query(collection(alice, 'submissions'), where('uid', '==', 'alice'), limit(20)))
+  assert.ok(owned.docs.some(d => d.id === id))
+  await denied(getDocs(query(collection(bob, 'submissions'), where('uid', '==', 'alice'), limit(20))))
+  const approved = await getDocs(query(collection(alice, 'community'),
+    where(documentId(), 'in', owned.docs.map(d => d.id)), limit(20)))
+  assert.ok(approved.docs.some(d => d.id === id))
   const profile = await getDocs(query(collection(guest, 'community'), where('handle', '==', credit.handle), limit(40)))
   assert.equal(profile.size, 1)
   const followed = await getDocs(query(collection(guest, 'community'), where('handle', 'in', [credit.handle, 'another']), limit(40)))

@@ -101,6 +101,17 @@ export async function submissions(uid: string, ids: string[]) {
   return result
 }
 
+/** Only match public listings to this account's submissions. A title, playable
+ * code or public alias by itself never establishes ownership. */
+export async function creatorWorks(uid: string, after?: QueryDocumentSnapshot) {
+  const base = query(collection(database(), 'submissions'), where('uid', '==', uid), limit(LIBRARY_PAGE))
+  const { docs } = await getDocsFromServer(after ? query(base, startAfter(after)) : base)
+  const owned = new Map(docs.map(d => [d.id, d.get('code')]))
+  const live = await matching('community', [...owned.keys()])
+  const rows = decodeListings(live).filter(item => owned.get(item.id) === item.code)
+  return { rows, cursor: docs.length === LIBRARY_PAGE ? docs.at(-1) : undefined }
+}
+
 export async function submit(uid: string, item: Listing) {
   const { id, code, daily, handle } = item
   const store = database()

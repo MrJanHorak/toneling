@@ -1,3 +1,4 @@
+import { CreatorBadges, CreatorProgress } from './CreatorBadges'
 import { Badges, WeeklyReward } from './Badges'
 import { weekly } from '../game/weekly'
 import { localDay } from '../game/daily'
@@ -109,4 +110,17 @@ it('rewards different weeks of the same theme without duplicating pins', () => {
   save.weeks = ['2026-12-28', '2026-11-16', '2026-10-05', '2026-08-24']
   vi.mocked(useSave).mockReturnValue(save)
   expect(renderToStaticMarkup(createElement(Badges))).toContain('2 of 12 earned · 4 weeks completed')
+})
+
+it('separates private creator recognition from the public gallery and player badges', () => {
+  const guest = renderToStaticMarkup(createElement(CreatorBadges))
+  expect(guest).toContain('Sign in to check')
+  expect(guest).not.toContain('Earned')
+  const listing = { id: 'owned', code: starters[0]!, daily: true }
+  const render = (checked: boolean, pick?: typeof listing) => renderToStaticMarkup(
+    createElement(CreatorProgress, { rows: [listing], pick, checked, cursor: undefined }))
+  expect(render(false)).toContain('Bonus unavailable')
+  expect(render(true)).not.toContain('Play today')
+  expect(render(true, listing)).toContain('#/a/' + listing.code)
+  expect(render(true, listing)).toContain('1 of 3')
 })
