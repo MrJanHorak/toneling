@@ -12,7 +12,7 @@ it('shows progress and a way to earn each locked item', () => {
   save.skills.rhythm.rounds = 4
   vi.mocked(useSave).mockReturnValue(save)
   const html = renderToStaticMarkup(createElement(Wardrobe))
-  expect(html).toContain('1 of 6 accessories unlocked')
+  expect(html).toContain('1 of 10 accessories unlocked')
   expect(html).toContain('Locked · 4/10')
   expect(html).toContain('#/rhythm')
   expect(html).toContain('Wear Studio headphones')

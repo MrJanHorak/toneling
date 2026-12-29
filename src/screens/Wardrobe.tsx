@@ -8,6 +8,7 @@ import { updateSave, useSave } from '../state/store'
 import { canWear, looks, lookIds, wear } from '../state/wardrobe'
 import type { SaveData } from '../state/save'
 
+const weeklyLink = ['#/community', 'See this week’s challenge']
 const destinations = {
   headphones: ['#/', 'Choose a skill'],
   scarf: ['#/community', 'Browse challenges'],
@@ -15,6 +16,7 @@ const destinations = {
   cap: ['#/', 'Explore skills'],
   beanie: ['#/rhythm', 'Practice rhythm'],
   crown: ['#/daily', 'Daily Practice'],
+  frost: weeklyLink, bloom: weeklyLink, sun: weeklyLink, leaf: weeklyLink,
 }
 
 function progress(save: SaveData) {

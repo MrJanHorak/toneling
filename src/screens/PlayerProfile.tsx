@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
 import { creatorName, reserveUsername, validHandle } from '../account/community'
-import { Toneling } from '../components/Toneling'
+import { PlayerPortrait, PortraitCaption, swatches } from '../components/PlayerPortrait'
+import { SharedPortrait } from './SharedPortrait'
 import { Button, field } from '../components/ui'
-import { portraitColors, type PortraitColor } from '../state/save'
+import { earnedStyle, frames, portraitColors, portraitOf, profileBadges, titles, type Style } from '../state/profile'
 import { updateSave, useSave } from '../state/store'
 import { canWear, lookIds, looks, wear } from '../state/wardrobe'
 
-const swatches: Record<PortraitColor, string> = {
-  gold: 'bg-key', coral: 'bg-rhythm', mint: 'bg-sequence', sky: 'bg-tuner', lilac: 'bg-odd',
-}
-
 export function PlayerProfile({ uid }: { uid: string }) {
   const save = useSave()
+  const preview = portraitOf(save)
+  const badges = profileBadges(save)
+  function style(key: keyof Style, value: string | number) {
+    updateSave(current => ({ ...current, style: earnedStyle(current, { ...current.style, [key]: value }) }))
+  }
   const [name, setName] = useState<string | null>()
   const [draft, setDraft] = useState('')
   const [confirm, setConfirm] = useState(false)
@@ -43,14 +45,10 @@ export function PlayerProfile({ uid }: { uid: string }) {
 
   return <section aria-label="Your profile" className="grid gap-4 rounded-2xl border border-line bg-desk p-4">
     <div className="flex items-center gap-2 sm:gap-4">
-      <div className={'relative isolate grid size-20 shrink-0 min-[380px]:size-24 sm:size-28 place-items-center rounded-full ' + swatches[save.portrait]}>
-        <div className="absolute inset-1 -z-10 rounded-full border border-white/30 bg-desk/65" />
-        <span aria-hidden="true" className="absolute top-4 left-4 text-tape">&#10022;</span>
-        <Toneling mood="happy" className="w-3/4" />
-      </div>
+      <PlayerPortrait value={preview} />
       <div className="min-w-0 flex-1">
         <h2 className="font-tape text-2xl sm:text-3xl text-tape wrap-anywhere">{name ? '@' + name : 'My Toneling'}</h2>
-        <p className="text-sm text-muted">Your portrait is private.</p>
+        <PortraitCaption value={preview} />
         <div className="flex flex-wrap" role="group" aria-label="Portrait color">
           {portraitColors.map(color => <button key={color} type="button" aria-label={color} title={color}
             aria-pressed={save.portrait === color} className="grid min-h-11 w-1/5 max-w-11 place-items-center rounded-full"
@@ -62,7 +60,7 @@ export function PlayerProfile({ uid }: { uid: string }) {
         </div>
       </div>
     </div>
-    <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
+    <div className="grid gap-3 sm:grid-cols-2">
       <label className="grid min-w-0 grow basis-full gap-1 text-sm text-muted sm:basis-auto">Accessory
         <select className={field} value={save.look} onChange={event => {
           const look = event.target.value
@@ -71,6 +69,29 @@ export function PlayerProfile({ uid }: { uid: string }) {
           {lookIds.filter(id => canWear(save, id)).map(id => <option key={id} value={id}>{looks[id].name}</option>)}
         </select>
       </label>
+      {(['frame', 'title'] as const).map(key => <label key={key} className="grid min-w-0 gap-1 text-sm text-muted">
+        {key === 'frame' ? 'Portrait frame' : 'Creator title'}
+        <select className={field + ' min-w-0 w-full'} value={preview[key]} onChange={e => style(key, e.target.value)}>
+          {Object.entries(key === 'frame' ? frames : titles).map(([id, option]) =>
+            <option key={id} value={id} disabled={!option.earned(save)}>{option.label}{!option.earned(save) && ' (locked)'}</option>)}
+        </select>
+      </label>)}
+      <label className="grid min-w-0 gap-1 text-sm text-muted">Featured badge
+        <select className={field + ' min-w-0 w-full'} value={preview.badge} onChange={e => style('badge', Number(e.target.value))}>
+          <option value={-1}>No badge</option>
+          {badges.map((badge, i) => badge.earned && <option key={i} value={i}>{badge.title}</option>)}
+        </select>
+      </label>
+    </div>
+    <details className="rounded-xl bg-panel px-3 text-sm">
+      <summary className="cursor-pointer py-3 font-semibold text-tape">How to unlock more styles</summary>
+      <ul className="grid gap-2 pb-3">
+        {[...Object.values(frames), ...Object.values(titles)].filter(item => item.goal).map(item =>
+          <li key={item.label}><strong className="text-key">{item.label}</strong> &middot; {item.earned(save) ? 'Unlocked' : item.goal}</li>)}
+        <li>Finish weekly challenges in different seasons to earn accessories. Feature any earned weekly pin or achievement medal.</li>
+      </ul>
+    </details>
+    <div className="flex flex-wrap gap-x-4">
       <a className="inline-flex min-h-11 items-center font-semibold text-key underline" href="#/wardrobe">Open wardrobe</a>
       <a className="inline-flex min-h-11 items-center underline" href="#/badges">My badges</a>
     </div>
@@ -80,9 +101,10 @@ export function PlayerProfile({ uid }: { uid: string }) {
         : name === null ? <Button onClick={() => { setName(undefined); setAttempt(n => n + 1) }}>Retry loading username</Button>
         : name ? <>
           <p>Your username appears on each new Community listing. Your email stays private.</p>
+          <SharedPortrait key={name} handle={name} preview={preview} />
           <a href={'#/creator/' + name} className="inline-flex min-h-11 items-center font-semibold underline">View public creator page</a>
         </> : <>
-          <p>Only needed to publish. Choose a nickname without personal details. It will appear on every new Community listing.</p>
+          <p>Choose a username to publish challenges or a portrait. Choose a nickname without personal details. It will appear on every new Community listing.</p>
           <label className="grid gap-1">Username
             <input className={field + ' w-full min-w-0'} autoComplete="off" autoCapitalize="none" spellCheck={false}
               maxLength={20} placeholder="e.g. beat_fox" value={draft} disabled={busy || confirm}

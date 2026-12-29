@@ -26,7 +26,7 @@ const topics = [
       <circle cx="55" cy="39" r="25" fill={paper} />
       <path d="m55 19 6 13 14 2-10 10 2 14-12-7-13 7 3-14-11-10 15-2Z" fill={gold} />
     </g>,
-    body: <>Finish three rounds by Sunday. Any score counts. Weekly challenges and daily bonuses leave your Daily Practice streak unchanged.</>,
+    body: <>Finish three rounds by Sunday for a pin. Your first qualifying week each season also unlocks an accessory. Any score counts. Weekly challenges and daily bonuses leave your Daily Practice streak unchanged.</>,
   },
   {
     title: 'Make your own',

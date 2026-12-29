@@ -12,7 +12,24 @@ service cloud.firestore {
       allow get: if isOwner(uid);
     }
 
-    // The public profile consists only of approved listings bearing this alias.
+    // Public snapshots contain cosmetic IDs only. Progress stays in the private save.
+    match /portraits/{handle} {
+      function ownsName() {
+        return request.auth != null
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)/private/creator).data.handle == handle;
+      }
+      function validPortrait(p) {
+        return p.keys().hasOnly(['portrait', 'look', 'frame', 'title', 'badge'])
+          && p.portrait in ['gold', 'coral', 'mint', 'sky', 'lilac']
+          && p.look in ['classic', 'headphones', 'scarf', 'beret', 'cap', 'beanie', 'crown', 'frost', 'bloom', 'sun', 'leaf']
+          && p.frame in ['plain', 'vinyl', 'stars', 'encore']
+          && p.title in ['none', 'melody', 'rhythm', 'key', 'atlas']
+          && p.badge is int && p.badge >= -1 && p.badge < 12;
+      }
+      allow get: if true;
+      allow create, update: if ownsName() && validPortrait(request.resource.data);
+      allow delete: if ownsName();
+    }
     // Both sides of the private reservation are immutable and created together.
     match /users/{uid}/private/creator {
       allow get: if isOwner(uid);

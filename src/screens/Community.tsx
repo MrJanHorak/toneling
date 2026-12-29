@@ -1,3 +1,4 @@
+import { SharedPortrait } from './SharedPortrait'
 import { CommunityGuide } from './CommunityGuide'
 import { ReactToChallenge } from '../components/Reactions'
 import { WeeklyChallenge } from './Badges'
@@ -153,6 +154,7 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
       {(scoped || view !== 'Explore') && <a href="#/challenge" className="underline">Create a challenge</a>}
     </div>
     {!scoped && view === 'Explore' && <WeeklyChallenge />}
+    {creator && <SharedPortrait key={creator} handle={creator} />}
     {scoped && <div className="flex flex-wrap items-center gap-3">
       <a href="#/community" className="underline">Back to Community</a>
       {creator && <p>Public challenges by this creator</p>}

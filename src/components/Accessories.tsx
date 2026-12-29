@@ -8,6 +8,28 @@ const ink = '#23201a'
 
 export const accessories = {
   classic: null,
+  frost: <g stroke={ink} strokeWidth="3" strokeLinejoin="round">
+    <path d="M12 71C-2 16 64 1 85 53" fill="none" strokeWidth="10" />
+    <path d="M12 71C-2 16 64 1 85 53" fill="none" stroke="#6cc6ee" strokeWidth="5" />
+    {[[13, 75], [87, 59]].map(([x,y]) => <g key={x} transform={`translate(${x} ${y})`}>
+      <ellipse rx="12" ry="15" fill="#a6b8ff" />
+      <path d="M0-9V9M-7-4 7 4M-7 4 7-4" stroke={paper} strokeLinecap="round" />
+    </g>)}
+  </g>,
+  bloom: <g transform="translate(26 44)" stroke={ink} strokeWidth="2.5">
+    <path d="M4 1Q5-21 29-18Q27 0 4 1" fill="#b9d968" />
+    {Array.from({ length: 5 }, (_, i) => <ellipse key={i} transform={`rotate(${i * 72})`} cy="-10" rx="8" ry="11" fill="#f29ac4" />)}
+    <circle r="7" fill="#ffda60" />
+  </g>,
+  sun: <g transform="rotate(-9 51 65)" stroke={ink} strokeWidth="4" strokeLinejoin="round">
+    <path d="M15 60h73M21 60q7 26 26 5v-5m8 0v5q18 21 26-5" fill="#443769" />
+    <path d="m30 68 5-5m30 5 5-5" stroke={paper} strokeWidth="3" />
+  </g>,
+  leaf: <g transform="translate(56 94) rotate(-10)" stroke={ink} strokeWidth="2.5" strokeLinejoin="round">
+    <path d="M0 0-19-12l1 7-10 2 7 6-2 8L0 3l23 8-2-8 7-6-10-2 1-7Z" fill="#ed7950" />
+    <path d="M-16-1 0 2 16-1" stroke="#ffd879" />
+    <rect x="-6" y="-6" width="12" height="14" rx="4" fill="#ffda60" />
+  </g>,
   headphones: <g stroke={ink} strokeWidth="4">
     <path d="M14 73C2 21 66 8 85 57" fill="none" strokeWidth="9" />
     <path d="M14 73C2 21 66 8 85 57" fill="none" stroke={paper} strokeWidth="3" />

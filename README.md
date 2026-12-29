@@ -39,7 +39,7 @@ Under **Create → Mode**, choose **Write a rhythm** or **Write a melody**. Star
 
 ## Dress Toneling
 
-Open **Dress Toneling** on Home or in your signed-in Account. Preview each accessory, follow a link to practice, then choose **Wear** to equip one item. **Classic** restores the original illustrations. Your choice stays private and has no effect on scoring.
+Open **Dress Toneling** on Home or **Open wardrobe** in Account. Preview each accessory, follow a link to practice, then choose **Wear** to equip one item. **Classic** restores the original illustrations. Your choice has no effect on scoring. It only appears on your creator page if you publish your portrait.
 
 ![Toneling wearing headphones, a scarf, a beret, a cap, a beanie and a crown](docs/toneling-wardrobe.png)
 
@@ -51,6 +51,12 @@ Open **Dress Toneling** on Home or in your signed-in Account. Preview each acces
 | Road crew cap | Record scores in five different skills. A single round can test more than one skill. |
 | Beat beanie | Record ten rhythm rounds. |
 | Encore crown | Reach a three-day Daily Practice streak. Your best streak counts. |
+| Snowfall earmuffs | Finish a weekly challenge starting in December, January or February. |
+| Blossom clip | Finish a weekly challenge starting in March, April or May. |
+| Sunset shades | Finish a weekly challenge starting in June, July or August. |
+| Maple bow tie | Finish a weekly challenge starting in September, October or November. |
+
+The Monday that starts the week determines the season. Past qualifying weeks count. You can wear earned accessories throughout the year.
 
 Existing records count when you first open the wardrobe. Older saves can grant the scarf if a completed challenge is still in Recent. Once earned it stays with your progress even when the challenge leaves Recent.
 
@@ -132,7 +138,11 @@ The app reads choices and totals on demand. Each change updates a private choice
 
 ### Creator pages and remixes
 
-In **Account**, personalize your Toneling with a portrait color and any unlocked accessory. These choices sync with your progress and are included in backups. Your portrait stays private.
+Open **Account** to preview your Toneling. Pick a color and accessory, then choose a frame, creator title and featured badge. Open **How to unlock more styles** for goals. Complete a shared challenge for Vinyl, reach a three-day streak for Starlight or finish four different weeks for Encore. Score five rounds in a skill to earn its title. Feature one earned weekly pin or achievement medal. These choices sync with your progress and travel in your backup.
+
+**Publish portrait** shares the five visible choices on your creator page. Your account email, scores, streak and full badge collection stay private. Changes remain private until you choose **Update public portrait**. Use **Hide portrait** to remove the public copy without changing your local look or your challenges. Restoring a backup does not change the public copy.
+
+Deploy the portrait rules before enabling sharing. The public document is keyed by username. Only its owner can write or delete it. Rules limit the fields to known cosmetic choices and deny collection listing. Unlocks are based on portable player progress, so they are cosmetic and do not verify skill or confer permissions.
 
 To publish, choose a permanent username in **Account**. Use 3 to 20 lowercase letters, digits or underscores, starting with a letter. Avoid personal details. Existing creator names are kept. Usernames belong to accounts and cannot be transferred through backups.
 

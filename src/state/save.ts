@@ -1,3 +1,4 @@
+import { basicStyle, earnedStyle, portraitColors, type PortraitColor, type Style } from './profile'
 import { creditWeek, parseWeeks } from '../game/weekly'
 import { canWear, type Look } from './wardrobe'
 import { parseFollowing, parseCollections, type Collection } from './discovery'
@@ -26,12 +27,10 @@ export interface Tally {
 /** A miss has to be made good this many times. */
 export const COMEBACKS = 2
 
-export const portraitColors = ['gold', 'coral', 'mint', 'sky', 'lilac'] as const
-export type PortraitColor = typeof portraitColors[number]
-
 export interface SaveData {
   version: 1
   weeks: string[]
+  style: Style
   portrait: PortraitColor
   look: Look
   finishedChallenge: boolean
@@ -82,6 +81,7 @@ const bySkill = <T,>(value: (skill: ScoredSkill) => T) =>
 export const defaultSave = (): SaveData => ({
   version: 1,
   weeks: [],
+  style: { ...basicStyle },
   portrait: 'gold',
   look: 'classic',
   finishedChallenge: false,
@@ -160,6 +160,7 @@ export function parseSave(text: string | null): SaveData {
   const save: SaveData = {
     version: 1,
     weeks: parseWeeks(raw.weeks),
+    style: { ...basicStyle },
     portrait: oneOf(raw.portrait, portraitColors, d.portrait),
     look: 'classic',
     finishedChallenge: raw.finishedChallenge === true,
@@ -212,6 +213,7 @@ export function parseSave(text: string | null): SaveData {
   }
   // Old saves have only Recent. Keep the unlock when that list rolls over.
   save.finishedChallenge ||= save.assignments.some(completed)
+  save.style = earnedStyle(save, raw.style)
   if (canWear(save, raw.look)) save.look = raw.look
   return save
 }

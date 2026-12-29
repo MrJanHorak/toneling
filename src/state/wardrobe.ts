@@ -1,6 +1,19 @@
 import { LESSON_GOAL } from '../game/path'
 import type { SaveData } from './save'
 
+// Weekly credit is keyed by the Monday that started the challenge.
+const seasons = ['frost', 'bloom', 'sun', 'leaf'] as const
+export function seasonalLook(monday: string) {
+  return seasons[Math.floor((Number(monday.slice(5, 7)) % 12) / 3)]!
+}
+
+function seasonal(name: string, months: string, season: typeof seasons[number]) {
+  return {
+    name, goal: 'Finish a weekly challenge starting in ' + months, target: 1,
+    count: (save: SaveData) => Number(save.weeks.some(day => seasonalLook(day) === season)),
+  }
+}
+
 export const looks = {
   classic: { name: 'Classic', goal: 'Your original Toneling', target: 0, count: () => 0 },
   headphones: { name: 'Studio headphones', goal: 'Score your first skill', target: 1, count: skillsPlayed },
@@ -13,6 +26,10 @@ export const looks = {
     count: (save: SaveData) => save.skills.rhythm.rounds },
   crown: { name: 'Encore crown', goal: 'Reach a three-day Daily Practice streak', target: 3,
     count: (save: SaveData) => save.streak.best },
+  frost: seasonal('Snowfall earmuffs', 'December to February', 'frost'),
+  bloom: seasonal('Blossom clip', 'March to May', 'bloom'),
+  sun: seasonal('Sunset shades', 'June to August', 'sun'),
+  leaf: seasonal('Maple bow tie', 'September to November', 'leaf'),
 }
 
 function skillsPlayed(save: SaveData) {

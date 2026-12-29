@@ -64,6 +64,21 @@ try {
   const publicData = { code, daily: true, handle: 'echo_1', createdAt: serverTimestamp() }
   await denied(setDoc(sub, { ...publicData, uid: 'alice' }))
   await reserve(alice, 'alice', 'echo_1')
+  const portrait = doc(alice, 'portraits', 'echo_1')
+  const publicLook = { portrait: 'mint', look: 'frost', frame: 'stars', title: 'rhythm', badge: 6 }
+  await denied(setDoc(doc(guest, 'portraits', 'echo_1'), publicLook))
+  await denied(setDoc(doc(bob, 'portraits', 'echo_1'), publicLook))
+  await denied(setDoc(doc(alice, 'portraits', 'other'), publicLook))
+  await setDoc(portrait, publicLook)
+  assert.deepEqual((await getDoc(doc(guest, 'portraits', 'echo_1'))).data(), publicLook)
+  await denied(getDocs(collection(guest, 'portraits')))
+  for (const change of [{ uid: 'alice' }, { title: 'free text' }, { frame: 'bad' }, { look: 'bad' }, { badge: 12 }, { badge: 2.5 }]) {
+    await denied(setDoc(portrait, { ...publicLook, ...change }))
+  }
+  await setDoc(portrait, { ...publicLook, badge: -1 })
+  await denied(deleteDoc(doc(bob, 'portraits', 'echo_1')))
+  await deleteDoc(portrait)
+  assert.equal((await getDoc(doc(guest, 'portraits', 'echo_1'))).exists(), false)
   await denied(setDoc(sub, { ...publicData, uid: 'alice', handle: '' }))
   await denied(setDoc(sub, { code, daily: true, uid: 'alice', createdAt: serverTimestamp() }))
   const blank = doc(alice, ...library, 'blank')

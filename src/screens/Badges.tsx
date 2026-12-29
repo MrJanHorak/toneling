@@ -5,6 +5,7 @@ import { Badge } from '../components/Badge'
 import { ChallengeArt } from '../components/ChallengeArt'
 import { Tape } from '../components/ui'
 import { themes, weekly } from '../game/weekly'
+import { canWear, looks, seasonalLook } from '../state/wardrobe'
 import { badgeBook } from '../state/badges'
 import { useSave } from '../state/store'
 
@@ -17,6 +18,8 @@ export function WeeklyChallenge({ onShelf = false }: { onShelf?: boolean }) {
   const save = useSave()
   const week = weekly(useLocalDay())
   const earned = save.weeks.includes(week.monday)
+  const accessory = seasonalLook(week.monday)
+  const reward = looks[accessory].name
   const run = save.assignments.find(a => a.code === week.code)
   const played = (run?.replay ?? run?.totals)?.length ?? 0
   return <section className="rounded-2xl bg-panel p-4 ring-1 ring-sequence/50">
@@ -29,7 +32,7 @@ export function WeeklyChallenge({ onShelf = false }: { onShelf?: boolean }) {
         <p className="text-sm font-semibold text-sequence">Weekly challenge · {date(week.monday)} – {date(week.sunday)}</p>
         <h2 className="font-tape text-3xl">{week.title}</h2>
         <p className="text-sm">{earned ? 'Pin earned! A fresh challenge arrives Monday.' :
-          'Finish all three rounds by Sunday to earn this pin. Any score counts.'}</p>
+          <>Finish all three rounds by Sunday to earn this pin{!canWear(save, accessory) && <> and unlock <a className="font-semibold text-key underline" href="#/wardrobe">{reward}</a></>}. Any score counts.</>}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-4">
           <a className="inline-flex min-h-11 items-center rounded-lg bg-sequence px-4 font-bold text-ink" href={'#/a/' + week.code}>
             {played === 3 ? 'Results & replay' : played ? 'Continue · ' + played + '/3' : 'Play weekly challenge'}
