@@ -135,7 +135,7 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad, source }: {
       {loadState === 'ready' && challenges.length === 0 && <p>No saved challenges yet.</p>}
       {loadState === 'ready' && challenges.length > 0 && <div className="flex flex-wrap items-center gap-2">
         <Button disabled={busy} variant="quiet" onClick={() => void load(false)}>Refresh sharing status</Button>
-        <a className="inline-flex min-h-11 items-center underline" href="#/creator-badges">Check creator badges</a>
+        <a className="inline-flex min-h-11 items-center underline" href="#/creator-badges">Creator badges and reactions</a>
         {!submitted && <p role="alert">Sharing status unavailable. Refresh to check before sharing or removing a challenge.</p>}
       </div>}
       {notice && <p role="status">{notice}</p>}

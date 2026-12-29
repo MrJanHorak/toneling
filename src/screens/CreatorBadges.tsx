@@ -1,3 +1,4 @@
+import { CreatorFeedback } from '../components/Reactions'
 import { useEffect, useState } from 'react'
 import { useAccount } from '../account/account'
 import { creatorWorks, listings, type Listing } from '../account/community'
@@ -65,6 +66,7 @@ function CreatorShelf({ uid, day }: { uid: string; day: string }) {
         refresh(n => n + 1)
       }}>Refresh creator badges</Button>
     </div>
+    {page && page.rows.length > 0 && <CreatorFeedback rows={page.rows} />}
   </>
 }
 

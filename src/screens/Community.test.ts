@@ -1,3 +1,4 @@
+import { FeedbackTotals } from '../components/Reactions'
 import { CreatorBadges, CreatorProgress } from './CreatorBadges'
 import { Badges, WeeklyReward } from './Badges'
 import { weekly } from '../game/weekly'
@@ -47,6 +48,8 @@ it('opens a replay from a completed challenge and labels the shared score', () =
   const render = () => renderToStaticMarkup(createElement(Assigned, { code }))
   vi.mocked(useSave).mockReturnValue(first)
   expect(render()).toContain('Play again')
+  expect(render()).not.toContain('Sign in to react')
+  expect(renderToStaticMarkup(createElement(Assigned, { code, listingId: 'abc' }))).toContain('Sign in to react')
   const practice = replayChallenge(first, code)
   vi.mocked(useSave).mockReturnValue(practice)
   expect(render()).toContain('Playing again')
@@ -123,4 +126,9 @@ it('separates private creator recognition from the public gallery and player bad
   expect(render(true)).not.toContain('Play today')
   expect(render(true, listing)).toContain('#/a/' + listing.code)
   expect(render(true, listing)).toContain('1 of 3')
+})
+
+it('shows all three creator totals including categories with no reactions', () => {
+  const html = renderToStaticMarkup(createElement(FeedbackTotals, { totals: { love: 7, think: 0, practice: 2 } }))
+  for (const label of ['Loved it', 'Made me think', 'Great practice', '>7<', '>0<', '>2<']) expect(html).toContain(label)
 })

@@ -122,6 +122,14 @@ Sign in and open **My badges → Creator badges** or **Saved challenges → Chec
 
 These badges reflect current publications. They can change after withdrawals or moderation. Featured today resets with the daily selection. Creator status is checked online and stays outside player backups. No public alias is required.
 
+### Player reactions
+
+Sign in and open **React to this challenge** on a published Community card or the results screen reached from that card. Pick **Loved it**, **Made me think** or **Great practice**. Choose another to switch, or use **Remove reaction**. Each account gets one reaction per live publication. Creators cannot react to their own listings. Studio sets and standalone classroom links have no reactions.
+
+Creators can open **My badges → Creator badges → Player reactions** and choose **Show totals** for a publication. Use **Refresh totals** for updated counts or **Check more submissions** for older work. The gallery has no public counts, rankings or voter names.
+
+The app reads choices and totals on demand. Each change updates a private choice in `users/{uid}/reactions/{id}` and counts in `feedback/{id}` in one transaction. The rules check each change against the current publication timestamp and the previous choice. Withdrawal or moderator removal deletes the totals. A private choice can remain in the player’s account after withdrawal and is ignored on republication. Reactions are separate from portable progress backups.
+
 ### Creator pages and remixes
 
 In **Create → Saved challenges**, choose **Share with Community**. Each submission starts with three independent choices turned off.
@@ -142,7 +150,7 @@ The gallery loads 40 listings at a time. Under **Create → Saved challenges**, 
 
 **Moderator review** opens separate Submissions and Reports queues. Each loads 20 items at a time, newest first. Open a challenge in a separate tab to play it. Use **Approve** to publish, **Remove** to take down the listing and submission together, or **Dismiss report** to close a report without changing a listing. None of these actions deletes the creator’s private copy. If a creator already withdrew a reported challenge, dismiss the remaining report.
 
-**Deployment order** — publish the updated Firestore rules before rolling out this client. The previous rules can reject mixed status checks on private and submitted items. Verify each role in a test project using the [release checks](docs/device-validation.md). No backfill is needed. The first credited submission creates private handle reservations in `handles/{handle}` and `users/{uid}/private/creator` together. Public pages query approved listings by alias.
+**Deployment order** — publish the updated Firestore rules before rolling out this client. This client includes feedback deletion during withdrawal, which older rules reject. After reactions start, older clients must reload the updated app to withdraw listings with feedback. Test publishing, reactions and withdrawal together before rollout. Verify each role in a test project using the [release checks](docs/device-validation.md). No backfill is needed. The first credited submission creates private handle reservations in `handles/{handle}` and `users/{uid}/private/creator` together. Public pages query approved listings by alias.
 
 ## Run it
 

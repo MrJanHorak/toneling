@@ -1,3 +1,4 @@
+import { ReactToChallenge } from '../components/Reactions'
 import { WeeklyChallenge } from './Badges'
 import { ChallengeArt, RoundStrip } from '../components/ChallengeArt'
 import { Collect } from './Collections'
@@ -134,12 +135,13 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
       <p className="text-sm text-muted">{count} {count === 1 ? 'round' : 'rounds'} · ~{count} min{requiresMic(code) && ' · Microphone required'}</p>
       {record && complete && <p>Best {formatPoints(record.best ?? sum(record.totals))} / {formatPoints(count * 5000)}</p>}
       <div className="mt-auto flex flex-wrap items-center gap-2">
-        <a className="inline-flex min-h-11 items-center rounded-lg bg-(--accent) px-4 font-bold text-ink hover:brightness-110" href={'#/a/' + code}>{played.length === count ? 'Results & replay' : played.length ? 'Continue' : record?.replay ? 'Play again' : 'Play'}</a>
+        <a className="inline-flex min-h-11 items-center rounded-lg bg-(--accent) px-4 font-bold text-ink hover:brightness-110" href={listing ? '#/play/' + listing.id + '/' + code : '#/a/' + code}>{played.length === count ? 'Results & replay' : played.length ? 'Continue' : record?.replay ? 'Play again' : 'Play'}</a>
         <Favorite code={code} />
         {listing?.remix && <a className="inline-flex min-h-11 items-center underline" href={'#/remix/' + listing.id}>Remix</a>}
-        {listing && (uid ? <Button variant="quiet" onClick={() => void flag(listing.id)}>Report</Button>
-          : <a href="#/account" className="underline">Sign in to report</a>)}
+        {listing && uid && <Button variant="quiet" onClick={() => void flag(listing.id)}>Report</Button>}
+        {listing && !uid && <a href="#/account" className="underline">Sign in to react or report</a>}
       </div>
+      {listing && uid && <ReactToChallenge target={listing} />}
       <Collect code={code} />
     </article>]
   })
@@ -165,6 +167,7 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
         <p>Follow up to 20 creators from their public pages. Only you can see your list. Search and filters cover loaded sets. Choose Load more challenges to check older listings.</p>
         <p>Use Add to collection to group challenges in your own order. Open Collections to play the next unfinished set or share a copy. Anyone with the link can play all its sets, even private ones.</p>
         <p>Choose a creator’s alias to see their public sets. Remix appears when they allow copies in the editor. Sign in before editing if you want to save your copy. Direct links carry the playable challenge. Public listings also link back to the original.</p>
+        <p>Sign in and choose React to this challenge on a published card or its results page. Choose one reaction, then change or remove it whenever you like. Creators see counts without names under Creator badges.</p>
         <p>Once a reviewer approves your work, open <a className="underline" href="#/creator-badges">Creator badges</a> to see which badges you’ve earned. Anonymous challenges count too.</p>
         <p>To publish, sign in before creating, save your challenge, then choose Share with Community. A reviewer checks it before it appears. Use Refresh sharing status in Saved challenges to check the decision. You can withdraw it later. Anyone who already has the link can still play.</p>
       </div>

@@ -1,11 +1,11 @@
 import { validHandle } from '../state/discovery'
 import { bonusCutoff, selectBonus } from '../game/community'
-import { documentId, type QueryDocumentSnapshot, startAfter, deleteDoc, collection, doc, getDocFromServer, getDocsFromServer, limit, orderBy, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
+import { type Timestamp, documentId, type QueryDocumentSnapshot, startAfter, deleteDoc, collection, doc, getDocFromServer, getDocsFromServer, limit, orderBy, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from './firebase'
 import { decodeAssignment } from '../game/assignment'
 
 export interface Credit { handle?: string; source?: string; remix?: boolean }
-export interface Listing extends Credit { id: string; code: string; daily: boolean }
+export interface Listing extends Credit { publishedAt?: Timestamp; id: string; code: string; daily: boolean }
 export { validHandle } from '../state/discovery'
 export const validId = (id: string) => /^[a-zA-Z0-9_-]{1,128}$/.test(id)
 
@@ -37,7 +37,7 @@ export async function original(id: string): Promise<Listing | null> {
   const snapshot = await getDocFromServer(doc(database(), 'community', id))
   const data = snapshot.data()
   if (!data || typeof data.code !== 'string' || !decodeAssignment(data.code)) return null
-  return { id, code: data.code, daily: data.daily === true, ...credit(data) }
+  return { id, publishedAt: data.createdAt, code: data.code, daily: data.daily === true, ...credit(data) }
 }
 
 function database() {
@@ -56,7 +56,7 @@ const PAGE_SIZE = 40
 function decodeListings(docs: QueryDocumentSnapshot[]): Listing[] {
   return docs.flatMap(d => {
     const { code, daily } = d.data()
-    return typeof code === 'string' && decodeAssignment(code) ? [{ id: d.id, code, daily: daily === true, ...credit(d.data()) }] : []
+    return typeof code === 'string' && decodeAssignment(code) ? [{ id: d.id, publishedAt: d.get('createdAt'), code, daily: daily === true, ...credit(d.data()) }] : []
   })
 }
 
@@ -132,6 +132,7 @@ export async function submit(uid: string, item: Listing) {
 export async function withdraw(id: string, removeReport = false) {
   const store = database()
   const batch = writeBatch(store)
+  batch.delete(doc(store, 'feedback', id))
   batch.delete(doc(store, 'community', id))
   batch.delete(doc(store, 'submissions', id))
   if (removeReport) batch.delete(doc(store, 'reports', id))

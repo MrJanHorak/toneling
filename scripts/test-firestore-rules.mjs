@@ -1,7 +1,7 @@
 // Run only against the local Firestore emulator; mock tokens are rejected by production.
 import assert from 'node:assert/strict'
 import { initializeApp, deleteApp } from 'firebase/app'
-import { documentId, startAfter, where, writeBatch, limit, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, orderBy, query, runTransaction, serverTimestamp, setDoc, terminate } from 'firebase/firestore'
+import { increment, documentId, startAfter, where, writeBatch, limit, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, orderBy, query, runTransaction, serverTimestamp, setDoc, terminate } from 'firebase/firestore'
 
 const host = process.env.FIRESTORE_EMULATOR_HOST
 if (!host) throw new Error('Start the Firestore emulator before running this test')
@@ -22,6 +22,7 @@ try {
   const alice = client('alice-test', 'alice')
   const bob = client('bob-test', 'bob')
   const guest = client('guest-test')
+  const carol = client('carol-test', 'carol')
   const path = ['users', 'alice', 'private', 'progress']
   const own = doc(alice, ...path)
   await denied(getDoc(doc(guest, ...path)))
@@ -116,15 +117,69 @@ try {
   await getDocs(collection(reviewer, 'reports'))
   await deleteDoc(doc(reviewer, 'reports', id))
   await getDocs(query(collection(alice, 'submissions'), where('uid', '==', 'alice')))
+  // Reactions are account-private. Only a creator can read the totals.
+  const totals = doc(alice, 'feedback', id)
+  const vote = doc(bob, 'users', 'bob', 'reactions', id)
+  const react = (client, uid, choice, love, think, practice, publishedAt = createdAt) => {
+    const change = writeBatch(client)
+    const ref = doc(client, 'users', uid, 'reactions', id)
+    if (choice) change.set(ref, { choice, publishedAt })
+    else change.delete(ref)
+    change.set(doc(client, 'feedback', id), {
+      love: increment(love), think: increment(think), practice: increment(practice),
+    }, { merge: true })
+    return change.commit()
+  }
+  await denied(react(guest, 'bob', 'love', 1, 0, 0))
+  await denied(react(alice, 'alice', 'love', 1, 0, 0))
+  await denied(react(bob, 'alice', 'love', 1, 0, 0))
+  await denied(react(bob, 'bob', 'invalid', 0, 0, 0))
+  await denied(react(bob, 'bob', 'love', 2, 0, 0))
+  await denied(setDoc(vote, { choice: 'love', publishedAt: createdAt }))
+  await denied(setDoc(doc(bob, 'feedback', id), { love: 1, think: 0, practice: 0 }))
+  await react(bob, 'bob', 'love', 1, 0, 0)
+  assert.equal((await getDoc(vote)).get('choice'), 'love')
+  await denied(getDoc(doc(alice, 'users', 'bob', 'reactions', id)))
+  await denied(getDoc(doc(bob, 'feedback', id)))
+  await denied(getDoc(doc(guest, 'feedback', id)))
+  await denied(getDocs(collection(alice, 'feedback')))
+  await denied(react(bob, 'bob', 'love', 1, 0, 0))
+  await denied(react(bob, 'bob', 'think', 0, 1, 0))
+  await react(bob, 'bob', 'think', -1, 1, 0)
+  assert.deepEqual((await getDoc(totals)).data(), { love: 0, think: 1, practice: 0 })
+  // Another player can react concurrently without reading creator totals.
+  const carolVote = doc(carol, 'users', 'carol', 'reactions', id)
+  await Promise.all([
+    runTransaction(carol, async tx => {
+      assert.equal((await tx.get(carolVote)).exists(), false)
+      tx.set(carolVote, { choice: 'love', publishedAt: createdAt })
+      tx.set(doc(carol, 'feedback', id), {
+        love: increment(1), think: increment(0), practice: increment(0),
+      }, { merge: true })
+    }),
+    react(bob, 'bob', 'practice', 0, -1, 1),
+  ])
+  assert.deepEqual((await getDoc(totals)).data(), { love: 1, think: 0, practice: 1 })
+  await react(carol, 'carol', '', -1, 0, 0)
+  await react(bob, 'bob', 'think', 0, 1, -1)
+  await denied(deleteDoc(vote))
+  await react(bob, 'bob', '', 0, -1, 0)
+  assert.equal((await getDoc(vote)).exists(), false)
+  await react(bob, 'bob', 'practice', 0, 0, 1)
+  await denied(deleteDoc(totals))
+  await denied(deleteDoc(listing))
   const batch = writeBatch(alice)
+  batch.delete(totals)
   batch.delete(listing)
   batch.delete(sub)
   await batch.commit()
   assert.equal((await getDoc(listing)).exists(), false)
+  await denied(react(bob, 'bob', 'think', 0, 1, 0))
   await setDoc(sub, { ...publicData, uid: 'alice' })
   assert.equal((await getDocs(mine)).size, 1)
   assert.equal((await getDocs(visible)).size, 0)
   const pending = writeBatch(alice)
+  pending.delete(doc(alice, 'feedback', id))
   pending.delete(listing)
   pending.delete(sub)
   await pending.commit()
@@ -176,6 +231,11 @@ try {
   await denied(setDoc(publication, { ...credit, remix: false }))
   await denied(setDoc(publication, { ...credit, handle: 'fake' }))
   await setDoc(publication, credit)
+  assert.equal((await getDoc(totals)).exists(), false)
+  await denied(react(bob, 'bob', 'love', 1, 0, 0))
+  const newVersion = (await getDoc(listing)).get('createdAt')
+  await react(bob, 'bob', 'love', 1, 0, 0, newVersion)
+  assert.deepEqual((await getDoc(totals)).data(), { love: 1, think: 0, practice: 0 })
   const owned = await getDocs(query(collection(alice, 'submissions'), where('uid', '==', 'alice'), limit(20)))
   assert.ok(owned.docs.some(d => d.id === id))
   await denied(getDocs(query(collection(bob, 'submissions'), where('uid', '==', 'alice'), limit(20))))
@@ -201,10 +261,14 @@ try {
   await denied(setDoc(remixListing, { ...remixData, source: '' }))
   await setDoc(remixListing, remixData)
   await deleteDoc(remixListing)
-  await deleteDoc(listing)
+  const removeLive = writeBatch(reviewer)
+  removeLive.delete(doc(reviewer, 'feedback', id))
+  removeLive.delete(publication)
+  await removeLive.commit()
+  await deleteDoc(vote)
   await denied(setDoc(remixListing, remixData))
   await denied(setDoc(doc(bob, 'users', 'bob', 'challenges', 'late'), adapted))
-  console.log('Firestore rules: progress, library, moderation, daily consent, page limits, withdrawals, creator reservations and remix attribution passed')
+  console.log('Firestore rules: progress, library, moderation, daily consent, page limits, withdrawals, creator reservations, reactions and remix attribution passed')
 } finally {
   await Promise.all(apps.map(async ({ app, db }) => { await terminate(db); await deleteApp(app) }))
 }

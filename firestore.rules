@@ -65,7 +65,51 @@ service cloud.firestore {
         && request.resource.data.code == submission(id).code
         && request.resource.data.daily == submission(id).daily
         && request.resource.data.createdAt == request.time;
-      allow delete: if moderator() || isOwner(submission(id).uid);
+      allow delete: if (moderator() || isOwner(submission(id).uid))
+        && !existsAfter(/databases/$(database)/documents/feedback/$(id));
+    }
+
+    // A private selection and the creator's totals must change together.
+    function reactionDelta(before, after, kind) {
+      return (after == kind ? 1 : 0) - (before == kind ? 1 : 0);
+    }
+    function correctTotal(old, next, before, after, kind) {
+      return next[kind] is int && next[kind] >= 0
+        && next[kind] == old.get(kind, 0) + reactionDelta(before, after, kind);
+    }
+    function validReaction(id) {
+      let uid = request.auth.uid;
+      let listing = /databases/$(database)/documents/community/$(id);
+      let version = get(listing).data.createdAt;
+      let vote = /databases/$(database)/documents/users/$(uid)/reactions/$(id);
+      let totals = /databases/$(database)/documents/feedback/$(id);
+      let before = exists(vote) && get(vote).data.publishedAt == version ? get(vote).data.choice : '';
+      let after = existsAfter(vote) ? getAfter(vote).data.choice : '';
+      let old = exists(totals) ? get(totals).data : {};
+      let next = getAfter(totals).data;
+      return uid != submission(id).uid && existsAfter(listing)
+        && before != after && next.keys().hasOnly(['love', 'think', 'practice'])
+        && correctTotal(old, next, before, after, 'love')
+        && correctTotal(old, next, before, after, 'think')
+        && correctTotal(old, next, before, after, 'practice');
+    }
+    match /users/{uid}/reactions/{id} {
+      allow get: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['choice', 'publishedAt'])
+        && request.resource.data.choice in ['love', 'think', 'practice']
+        && request.resource.data.publishedAt == get(/databases/$(database)/documents/community/$(id)).data.createdAt
+        && validReaction(id);
+      allow delete: if isOwner(uid) && (
+        !exists(/databases/$(database)/documents/community/$(id))
+        || resource.data.publishedAt != get(/databases/$(database)/documents/community/$(id)).data.createdAt
+        || validReaction(id));
+    }
+    match /feedback/{id} {
+      allow get: if isOwner(submission(id).uid) && exists(/databases/$(database)/documents/community/$(id));
+      allow create, update: if request.auth != null && validReaction(id);
+      allow delete: if (moderator() || isOwner(submission(id).uid))
+        && !existsAfter(/databases/$(database)/documents/community/$(id));
     }
     match /reports/{id} {
       allow create: if request.auth != null && exists(/databases/$(database)/documents/community/$(id))

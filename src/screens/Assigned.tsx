@@ -1,3 +1,4 @@
+import { ReactToChallenge } from '../components/Reactions'
 import { WeeklyReward } from './Badges'
 import { localDay } from '../game/daily'
 import { Collect, NextSet } from './Collections'
@@ -26,7 +27,7 @@ const customNames = {
 
 export const field = 'min-h-11 w-full min-w-0 rounded-lg bg-raised px-3 text-base text-cream ring-1 ring-line ring-inset'
 
-function Summary({ code, title, prompts, totals, first, best }: { code: string; first: number[]; best: number; title: string; prompts: readonly ChallengePrompt[]; totals: readonly number[] }) {
+function Summary({ code, listingId, title, prompts, totals, first, best }: { listingId?: string; code: string; first: number[]; best: number; title: string; prompts: readonly ChallengePrompt[]; totals: readonly number[] }) {
   const [name, setName] = useState('')
   return (
     <section className="flex flex-col items-center gap-6 rounded-2xl bg-panel p-5 sm:p-10">
@@ -41,6 +42,7 @@ function Summary({ code, title, prompts, totals, first, best }: { code: string; 
         {first !== totals && <p>First attempt {formatPoints(sum(first))}</p>}
         <p className="text-sm text-muted">Practice replays update your best. Your shared result and skill records stay the same.</p>
         <Button variant="primary" onClick={() => updateSave(data => replayChallenge(data, code))}>Play again</Button>
+        {listingId && <ReactToChallenge target={{ id: listingId, code }} />}
         <Favorite code={code} />
         <Collect code={code} />
         <NextSet code={code} />
@@ -61,7 +63,7 @@ function Summary({ code, title, prompts, totals, first, best }: { code: string; 
   )
 }
 
-function Play({ code, assignment }: { code: string; assignment: Assignment }) {
+function Play({ code, listingId, assignment }: { listingId?: string; code: string; assignment: Assignment }) {
   const save = useSave()
   const prompts = useMemo(() => assignmentPrompts(assignment), [assignment])
   const first = assignmentTotals(save, code)
@@ -117,15 +119,15 @@ function Play({ code, assignment }: { code: string; assignment: Assignment }) {
         updateSave((data) => withAssignmentRound(withRound(data, result), code, result.total, localDay()))
         return true
       }}
-      summary={<Summary code={code} first={first} best={record?.best ?? sum(first)} title={assignment.title} prompts={prompts} totals={totals} />}
+      summary={<Summary listingId={listingId} code={code} first={first} best={record?.best ?? sum(first)} title={assignment.title} prompts={prompts} totals={totals} />}
     />
   )
 }
 
 /** A shared challenge. Everything about it is in the link. */
-export function Assigned({ code }: { code: string }) {
+export function Assigned({ code, listingId }: { code: string; listingId?: string }) {
   const assignment = useMemo(() => decodeAssignment(code), [code])
-  if (assignment) return <Play code={code} assignment={assignment} />
+  if (assignment) return <Play listingId={listingId} code={code} assignment={assignment} />
   return (
     <main className="flex flex-col gap-5">
       <Tape as="h1" className="self-start text-3xl">That link is broken</Tape>

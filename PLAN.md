@@ -31,6 +31,10 @@ The next release should let a player discover a challenge, improve a score and s
 
 - Four private creator badges reflect live approvals, published remixes and the current daily bonus. The creator page checks owned submissions in pages of 20 against approved listing IDs and playable codes. There is no historical record of past daily selections.
 
+## Player reactions
+
+- Signed-in players can leave one positive reaction per published listing. Creators can check totals on demand. Verify the updated rules before enabling the new client. Include stale per-player selections in future account cleanup work.
+
 ## Before wider release
 
 1. Run the [release checklist](docs/device-validation.md) on real devices and in a test Firebase project. Check audio, keyboard navigation, first-result sharing, review, withdrawal and sign-out. The emulator covers rules only.
