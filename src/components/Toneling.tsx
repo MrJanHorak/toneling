@@ -1,6 +1,6 @@
 import { useContext, type ReactNode } from 'react'
 import { accessories, Outfit } from './Accessories'
-import type { Look } from '../state/wardrobe'
+import { selected, pieces, type Look } from '../state/wardrobe'
 
 export type Mood = 'asleep' | 'ready' | 'listening' | 'thinking' | 'happy' | 'encouraging'
 
@@ -24,6 +24,7 @@ export function Toneling({ mood, className = '' }: { mood: Mood; className?: str
 
 export function NoteHead({ mood, fallback = 'classic' }: { mood: Mood; fallback?: Look }) {
   const look = useContext(Outfit)
+  const worn = pieces(look === 'classic' ? fallback : look)
   const closed = mood === 'asleep' || mood === 'happy'
   const gaze = mood === 'thinking' ? { x: 2, y: -3 } : { x: 0, y: 0 }
   return (
@@ -33,7 +34,7 @@ export function NoteHead({ mood, fallback = 'classic' }: { mood: Mood; fallback?
       <path d="M84 8c2 15 21 15 17 36c-2 -11 -10 -14 -17 -16z" fill="#ff8061" />
       <ellipse cx="51" cy="72" rx="39" ry="29" transform="rotate(-16 51 72)" fill="#f2b544" />
       <ellipse cx="38" cy="56" rx="13" ry="5" transform="rotate(-28 38 56)" fill="#fbdc9a" />
-      {closed ? (
+      {worn.eyes ? null : closed ? (
         <path
           d={mood === 'happy' ? 'M30 68q5 -7 10 0M57 64q5 -7 10 0' : 'M30 66q5 5 10 0M57 62q5 5 10 0'}
           fill="none" stroke="#23201a" strokeWidth="3.500" strokeLinecap="round"
@@ -51,7 +52,10 @@ export function NoteHead({ mood, fallback = 'classic' }: { mood: Mood; fallback?
         fill={mood === 'happy' || mood === 'listening' ? '#23201a' : 'none'}
         stroke="#23201a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
       />
-      {accessories[look === 'classic' ? fallback : look]}
+      {selected(worn).map(id =>
+        <g key={id} data-accessory={id} transform={id === 'bloom' && worn.head ? 'translate(2 0) scale(.8)' : undefined}>
+          {accessories[id]}
+        </g>)}
     </g>
   )
 }

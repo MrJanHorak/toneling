@@ -46,7 +46,7 @@ export function SharedPortrait({ handle, preview }: { handle: string; preview?: 
           <PlayerPortrait value={live} />
           <div><p className="font-semibold text-sequence">Currently public</p><PortraitCaption value={live} /></div>
         </div>}
-        <p>{live ? 'Your edits stay private until you update this portrait.' : 'Your look is private. Publish to show your color, accessory, frame, title and badge to anyone visiting your creator page.'}</p>
+        <p>{live ? 'Your edits stay private until you update this portrait.' : 'Your look is private. Publish to show your color, outfit, frame, title and badge to anyone visiting your creator page.'}</p>
         <div className="flex flex-wrap gap-2">
           {!current && <Button disabled={busy} variant="primary" onClick={() => void change(preview)}>
             {live ? 'Update public portrait' : 'Publish portrait'}

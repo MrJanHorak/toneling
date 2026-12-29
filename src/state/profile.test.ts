@@ -44,3 +44,12 @@ it('uses the starting Monday for each seasonal reward and keeps earned looks ava
   expect(canWear(save, 'frost')).toBe(true)
   expect(earnedStyle(save, { frame: 'encore', badge: 10 })).toEqual({ frame: 'encore', title: 'none', badge: 10 })
 })
+
+it('round trips a layered public portrait and rejects extra or misplaced fields', () => {
+  const look = { head: 'cap', neck: 'leaf', ears: 'frost' } as const
+  const portrait = portraitOf({ ...defaultSave(), look })
+  expect(readPortrait({ ...portrait })).toEqual(portrait)
+  for (const bad of [{ ...look, uid: 'private' }, { ...look, ears: 'sun' }, { head: 'cap' }, ['leaf', 'sun']]) {
+    expect(readPortrait({ ...portrait, look: bad })).toBeNull()
+  }
+})

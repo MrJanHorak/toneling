@@ -1,7 +1,7 @@
 import { createContext } from 'react'
-import type { Look } from '../state/wardrobe'
+import type { Look, OutfitLook } from '../state/wardrobe'
 
-export const Outfit = createContext<Look>('classic')
+export const Outfit = createContext<OutfitLook>('classic')
 
 const paper = '#fff1ce'
 const ink = '#23201a'

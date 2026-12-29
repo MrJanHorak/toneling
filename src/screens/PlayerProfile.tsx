@@ -5,7 +5,7 @@ import { SharedPortrait } from './SharedPortrait'
 import { Button, field } from '../components/ui'
 import { earnedStyle, frames, portraitColors, portraitOf, profileBadges, titles, type Style } from '../state/profile'
 import { updateSave, useSave } from '../state/store'
-import { canWear, lookIds, looks, wear } from '../state/wardrobe'
+import { canWear, itemsFor, layers, layerIds, looks, pieces, removeLayer, wear } from '../state/wardrobe'
 
 export function PlayerProfile({ uid }: { uid: string }) {
   const save = useSave()
@@ -61,14 +61,19 @@ export function PlayerProfile({ uid }: { uid: string }) {
       </div>
     </div>
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className="grid min-w-0 grow basis-full gap-1 text-sm text-muted sm:basis-auto">Accessory
-        <select className={field} value={save.look} onChange={event => {
-          const look = event.target.value
-          updateSave(current => canWear(current, look) ? wear(current, look) : current)
-        }}>
-          {lookIds.filter(id => canWear(save, id)).map(id => <option key={id} value={id}>{looks[id].name}</option>)}
-        </select>
-      </label>
+      {layerIds.map(layer => {
+        const available = itemsFor(layer).filter(id => canWear(save, id))
+        if (!available.length) return null
+        return <label key={layer} className="grid min-w-0 gap-1 text-sm text-muted">{layers[layer]}
+          <select className={field + ' min-w-0 w-full'} value={pieces(save.look)[layer] ?? ''} onChange={event => {
+            const item = available.find(id => id === event.target.value)
+            updateSave(current => item ? wear(current, item) : removeLayer(current, layer))
+          }}>
+            <option value="">None</option>
+            {available.map(id => <option key={id} value={id}>{looks[id].name}</option>)}
+          </select>
+        </label>
+      })}
       {(['frame', 'title'] as const).map(key => <label key={key} className="grid min-w-0 gap-1 text-sm text-muted">
         {key === 'frame' ? 'Portrait frame' : 'Creator title'}
         <select className={field + ' min-w-0 w-full'} value={preview[key]} onChange={e => style(key, e.target.value)}>

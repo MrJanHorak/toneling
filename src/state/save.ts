@@ -1,6 +1,6 @@
 import { basicStyle, earnedStyle, portraitColors, type PortraitColor, type Style } from './profile'
 import { creditWeek, parseWeeks } from '../game/weekly'
-import { canWear, type Look } from './wardrobe'
+import { restoreLook, type OutfitLook } from './wardrobe'
 import { parseFollowing, parseCollections, type Collection } from './discovery'
 import { decodeAssignment, roundCount } from '../game/assignment'
 import { LESSONS, LESSON_GOAL, LESSON_PASS } from '../game/path'
@@ -32,7 +32,7 @@ export interface SaveData {
   weeks: string[]
   style: Style
   portrait: PortraitColor
-  look: Look
+  look: OutfitLook
   finishedChallenge: boolean
   settings: Settings
   /** Player's tap latency in ms, or null until calibrated. */
@@ -214,7 +214,7 @@ export function parseSave(text: string | null): SaveData {
   // Old saves have only Recent. Keep the unlock when that list rolls over.
   save.finishedChallenge ||= save.assignments.some(completed)
   save.style = earnedStyle(save, raw.style)
-  if (canWear(save, raw.look)) save.look = raw.look
+  save.look = restoreLook(save, raw.look)
   return save
 }
 

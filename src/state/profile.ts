@@ -1,6 +1,6 @@
 import { badgeBook } from './badges'
 import type { SaveData } from './save'
-import { lookIds, type Look } from './wardrobe'
+import { compact, pieces, validLook, type OutfitLook } from './wardrobe'
 
 export const portraitColors = ['gold', 'coral', 'mint', 'sky', 'lilac'] as const
 export type PortraitColor = typeof portraitColors[number]
@@ -27,7 +27,7 @@ export interface Style {
 }
 
 export const basicStyle: Style = { frame: 'plain', title: 'none', badge: -1 }
-export interface Portrait extends Style { portrait: PortraitColor; look: Look }
+export interface Portrait extends Style { portrait: PortraitColor; look: OutfitLook }
 
 // Index order matches the existing pin and medal artwork.
 export function profileBadges(save: SaveData) {
@@ -55,9 +55,9 @@ export function portraitOf(save: SaveData): Portrait {
 
 export function readPortrait(data: Record<string, unknown>): Portrait | null {
   const { portrait, look, frame, title, badge } = data as Partial<Portrait>
-  if (!portrait || !portraitColors.includes(portrait) || !look || !lookIds.includes(look)
+  if (!portrait || !portraitColors.includes(portrait) || !validLook(look)
     || typeof frame !== 'string' || !Object.hasOwn(frames, frame)
     || typeof title !== 'string' || !Object.hasOwn(titles, title)
     || typeof badge !== 'number' || !Number.isInteger(badge) || badge < -1 || badge >= 12) return null
-  return { portrait, look, frame, title, badge }
+  return { portrait, look: compact(pieces(look)), frame, title, badge }
 }

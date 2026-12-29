@@ -18,10 +18,19 @@ service cloud.firestore {
         return request.auth != null
           && get(/databases/$(database)/documents/users/$(request.auth.uid)/private/creator).data.handle == handle;
       }
+      function validOutfit(o) {
+        return (o is string && o in ['classic', 'headphones', 'scarf', 'beret', 'cap', 'beanie', 'crown', 'frost', 'bloom', 'sun', 'leaf'])
+          || (o is map && o.size() >= 2 && o.keys().hasOnly(['ears', 'head', 'eyes', 'neck', 'clip'])
+            && o.get('ears', 'headphones') in ['headphones', 'frost']
+            && o.get('head', 'cap') in ['cap', 'beret', 'beanie', 'crown']
+            && o.get('eyes', 'sun') == 'sun'
+            && o.get('neck', 'scarf') in ['scarf', 'leaf']
+            && o.get('clip', 'bloom') == 'bloom');
+      }
       function validPortrait(p) {
         return p.keys().hasOnly(['portrait', 'look', 'frame', 'title', 'badge'])
           && p.portrait in ['gold', 'coral', 'mint', 'sky', 'lilac']
-          && p.look in ['classic', 'headphones', 'scarf', 'beret', 'cap', 'beanie', 'crown', 'frost', 'bloom', 'sun', 'leaf']
+          && validOutfit(p.look)
           && p.frame in ['plain', 'vinyl', 'stars', 'encore']
           && p.title in ['none', 'melody', 'rhythm', 'key', 'atlas']
           && p.badge is int && p.badge >= -1 && p.badge < 12;

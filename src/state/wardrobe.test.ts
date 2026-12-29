@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { LESSON_GOAL, LESSONS } from '../game/path'
 import { readBackup } from './backup'
 import { defaultSave, parseSave, withAssignmentRound } from './save'
-import { canWear, lookIds, wear } from './wardrobe'
+import { canWear, lookIds, removeLayer, wear } from './wardrobe'
 
 it('uses existing bests and skill records without changing the score', () => {
   const save = defaultSave()
@@ -40,4 +40,26 @@ it('restores portrait colors, defaults older backups and rejects invalid choices
   expect(readBackup(JSON.stringify(legacy)).portrait).toBe(portrait)
   expect(readBackup(JSON.stringify({ ...legacy, portrait: 'mint' })).portrait).toBe('mint')
   expect(() => readBackup(JSON.stringify({ ...legacy, portrait: 'bad' }))).toThrow()
+})
+
+it('layers five pieces, swaps only competing items and supports individual removal', () => {
+  const save = defaultSave()
+  save.streak.best = 3
+  save.skills.rhythm.rounds = 10
+  save.finishedChallenge = true
+  save.weeks = ['2027-09-06', '2027-06-07', '2027-03-01', '2026-12-28']
+  let dressed = save
+  for (const id of ['headphones', 'crown', 'scarf', 'sun', 'bloom'] as const) dressed = wear(dressed, id)
+  expect(dressed.look).toEqual({ ears: 'headphones', head: 'crown', neck: 'scarf', eyes: 'sun', clip: 'bloom' })
+  expect(readBackup(JSON.stringify(dressed))).toEqual(dressed)
+  const changed = wear(wear(wear(dressed, 'frost'), 'beanie'), 'leaf')
+  expect(removeLayer(changed, 'eyes').look).toEqual({ ears: 'frost', head: 'beanie', neck: 'leaf', clip: 'bloom' })
+  expect(wear(changed, 'classic')).toEqual(save)
+  expect(removeLayer(wear(wear(save, 'scarf'), 'headphones'), 'ears').look).toBe('scarf')
+})
+
+it('keeps earned pieces when another layer is locked and rejects the damaged backup', () => {
+  const data = JSON.stringify({ ...defaultSave(), finishedChallenge: true, look: { neck: 'scarf', head: 'crown' } })
+  expect(parseSave(data).look).toBe('scarf')
+  expect(() => readBackup(data)).toThrow()
 })

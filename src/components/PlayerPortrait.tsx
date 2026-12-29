@@ -1,6 +1,6 @@
 import { type Portrait, type PortraitColor, titles, profileBadges } from '../state/profile'
 import { defaultSave } from '../state/save'
-import { looks } from '../state/wardrobe'
+import { outfitName } from '../state/wardrobe'
 import { Outfit } from './Accessories'
 import { Badge } from './Badge'
 import { Toneling } from './Toneling'
@@ -37,6 +37,6 @@ export function PlayerPortrait({ value }: { value: Portrait }) {
 export function PortraitCaption({ value }: { value: Portrait }) {
   return <div className="text-sm">
     {value.title !== 'none' && <p className="font-semibold text-key">{titles[value.title].label}</p>}
-    <p className="text-muted">{value.badge >= 0 ? badges[value.badge]?.title : looks[value.look].name}</p>
+    <p className="text-muted">{value.badge >= 0 ? badges[value.badge]?.title : outfitName(value.look)}</p>
   </div>
 }

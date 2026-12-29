@@ -45,6 +45,65 @@ export function canWear(save: SaveData, id: unknown): id is Look {
   return look.count(save) >= look.target
 }
 
+export const layers = { ears: 'Earwear', head: 'Hats & crowns', eyes: 'Eyewear', neck: 'Neckwear', clip: 'Clips' }
+export type Layer = keyof typeof layers
+export const layerIds = Object.keys(layers) as Layer[]
+type Item = Exclude<Look, 'classic'>
+export const slot: Record<Item, Layer> = {
+  headphones: 'ears', frost: 'ears', beret: 'head', cap: 'head', beanie: 'head', crown: 'head',
+  sun: 'eyes', scarf: 'neck', leaf: 'neck', bloom: 'clip',
+}
+export const itemsFor = (layer: Layer) => lookIds.filter((id): id is Item => id !== 'classic' && slot[id] === layer)
+
+// Preserve the original wire format for Classic and single items.
+type Pieces = Partial<Record<Layer, Item>>
+export type OutfitLook = Look | Pieces
+export function pieces(look: OutfitLook): Pieces {
+  if (typeof look !== 'string') return look
+  return look === 'classic' ? {} : { [slot[look]]: look }
+}
+
+export function selected(look: OutfitLook) {
+  const worn = pieces(look)
+  return layerIds.flatMap(layer => worn[layer] ?? [])
+}
+
+export function outfitName(look: OutfitLook) {
+  return selected(look).map(id => looks[id].name).join(', ') || looks.classic.name
+}
+
+export function validLook(value: unknown): value is OutfitLook {
+  if (typeof value === 'string') return Object.hasOwn(looks, value)
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const entries = Object.entries(value)
+  return entries.length >= 2 && entries.every(([key, id]) =>
+    typeof id === 'string' && Object.hasOwn(slot, id) && slot[id as Item] === key)
+}
+
+export function compact(worn: Pieces): OutfitLook {
+  const items = selected(worn)
+  if (items.length < 2) return items[0] ?? 'classic'
+  return Object.fromEntries(items.map(id => [slot[id], id]))
+}
+
+export function restoreLook(save: SaveData, value: unknown): OutfitLook {
+  if (!validLook(value)) return 'classic'
+  const worn: Pieces = {}
+  for (const id of selected(value)) if (canWear(save, id)) worn[slot[id]] = id
+  return compact(worn)
+}
+
+export function withItem(look: OutfitLook, id: Item) {
+  return compact({ ...pieces(look), [slot[id]]: id })
+}
+
+export function removeLayer(save: SaveData, layer: Layer): SaveData {
+  const worn = { ...pieces(save.look) }
+  delete worn[layer]
+  return { ...save, look: compact(worn) }
+}
+
 export function wear(save: SaveData, id: Look): SaveData {
-  return canWear(save, id) ? { ...save, look: id } : save
+  if (!canWear(save, id)) return save
+  return { ...save, look: id === 'classic' ? id : withItem(save.look, id) }
 }

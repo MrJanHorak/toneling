@@ -5,7 +5,7 @@ import { Outfit } from '../components/Accessories'
 import { Toneling } from '../components/Toneling'
 import { Button, Tape } from '../components/ui'
 import { updateSave, useSave } from '../state/store'
-import { canWear, looks, lookIds, wear } from '../state/wardrobe'
+import { canWear, itemsFor, layerIds, layers, looks, lookIds, pieces, removeLayer, selected, slot, wear, withItem } from '../state/wardrobe'
 import type { SaveData } from '../state/save'
 
 const weeklyLink = ['#/community', 'See this week’s challenge']
@@ -69,36 +69,50 @@ export function Wardrobe() {
       <Tape as="h1" className="text-3xl">Toneling’s wardrobe</Tape>
       <a href="#/" className="underline">Back to practice</a>
     </div>
-    <section className="flex items-center gap-4 rounded-2xl bg-panel p-4">
-      <Toneling mood="happy" className="w-1/4 max-w-28 shrink-0" />
-      <div>
-        <p role="status" className="text-xl font-bold">{looks[save.look].name} · {progress(save)}</p>
-        <p className="mt-1 text-sm text-muted">Pick one look at a time. It stays with your progress. Your scores and shared links stay the same.</p>
+    <section className="grid grid-cols-[34%_1fr] items-center gap-3 rounded-2xl border border-sequence/40 sm:grid-cols-[9rem_1fr] bg-panel p-4">
+      <Toneling mood="happy" className="w-full sm:row-span-2" />
+      <div className="grow">
+        <p className="text-sm font-semibold text-sequence">{progress(save)}</p>
+        <h2 className="font-tape text-2xl text-tape">Your outfit</h2>
+        <p className="text-sm text-muted">Mix up to five items. Picking another from the same group swaps just that piece.</p>
+      </div>
+      <div role="status" className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1">
+        {save.look === 'classic' ? <span>Classic</span> : <>
+          {selected(save.look).map(id => <button key={id} className="min-h-11 rounded-xl bg-raised px-2 text-xs sm:text-sm font-bold hover:text-key"
+            aria-label={'Take off ' + looks[id].name}
+            onClick={() => updateSave(data => removeLayer(data, slot[id]))}>
+            {looks[id].name} <span aria-hidden="true" className="ml-1 text-key">&times;</span>
+          </button>)}
+          <Button variant="quiet" onClick={() => updateSave(data => wear(data, 'classic'))}>Reset to Classic</Button>
+        </>}
       </div>
     </section>
-    <div className="grid gap-4 sm:grid-cols-2">
-      {lookIds.map(id => {
-        const item = looks[id]
-        const active = save.look === id
-        const unlocked = canWear(save, id)
-        const destination = id !== 'classic' && destinations[id]
-        return <section key={id} className={'flex items-center gap-3 rounded-2xl bg-panel p-4 ' + (active ? 'ring-2 ring-key' : '')}>
-          <Outfit.Provider value={id}>
-            <Toneling mood={active ? 'happy' : 'ready'} className="w-1/3 max-w-24 shrink-0" />
-          </Outfit.Provider>
-          <div className="min-w-0 grow">
-            <h2 className="text-lg font-bold">{item.name}</h2>
-            <p className="mb-2 text-sm text-muted">{item.goal}</p>
-            {unlocked ? <Button variant={active ? 'primary' : 'secondary'} aria-pressed={active}
-              aria-label={'Wear ' + item.name} disabled={active} onClick={() => updateSave(data => wear(data, id))}>
-              {active ? 'Wearing' : 'Wear'}
-            </Button> : destination && <>
-              <p className="text-sm">Locked · {item.count(save)}/{item.target}</p>
-              <a href={destination[0]} className="inline-flex min-h-11 items-center underline">{destination[1]}</a>
+    {layerIds.map(layer => <section key={layer} className="grid gap-3">
+      <h2 className="font-tape text-2xl text-tape">{layers[layer]}</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {itemsFor(layer).map(id => {
+          const item = looks[id]
+          const active = pieces(save.look)[layer] === id
+          const destination = destinations[id]
+          return <article key={id} className={'flex items-center gap-3 rounded-2xl bg-panel p-4 ' + (active ? 'ring-2 ring-key' : '')}>
+            <Outfit.Provider value={withItem(save.look, id)}>
+              <Toneling mood={active ? 'happy' : 'ready'} className="w-1/3 max-w-24 shrink-0" />
+            </Outfit.Provider>
+            <div className="min-w-0 grow">
+              <h3 className="text-lg font-bold">{item.name}</h3>
+              <p className="mb-2 text-sm text-muted">{item.goal}</p>
+              {canWear(save, id) ? <Button variant={active ? 'primary' : 'secondary'}
+                aria-label={(active ? 'Remove ' : 'Wear ') + item.name}
+                onClick={() => updateSave(data => active ? removeLayer(data, layer) : wear(data, id))}>
+                {active ? 'Remove' : 'Wear'}
+              </Button> : <>
+                <p className="text-sm">Locked · {item.count(save)}/{item.target}</p>
+                <a href={destination[0]} className="inline-flex min-h-11 items-center underline">{destination[1]}</a>
             </>}
-          </div>
-        </section>
-      })}
-    </div>
+            </div>
+          </article>
+        })}
+      </div>
+    </section>)}
   </main>
 }

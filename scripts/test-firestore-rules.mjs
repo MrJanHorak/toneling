@@ -71,6 +71,13 @@ try {
   await denied(setDoc(doc(alice, 'portraits', 'other'), publicLook))
   await setDoc(portrait, publicLook)
   assert.deepEqual((await getDoc(doc(guest, 'portraits', 'echo_1'))).data(), publicLook)
+  const layered = { ...publicLook, look: { ears: 'frost', head: 'cap', eyes: 'sun', neck: 'scarf', clip: 'bloom' } }
+  await setDoc(portrait, layered)
+  assert.deepEqual((await getDoc(doc(guest, 'portraits', 'echo_1'))).data(), layered)
+  await denied(setDoc(doc(bob, 'portraits', 'echo_1'), layered))
+  for (const look of [{ head: 'cap', ears: 'crown' }, { head: 'cap', uid: 'alice' }, { neck: 'scarf' }, ['sun', 'leaf']]) {
+    await denied(setDoc(portrait, { ...publicLook, look }))
+  }
   await denied(getDocs(collection(guest, 'portraits')))
   for (const change of [{ uid: 'alice' }, { title: 'free text' }, { frame: 'bad' }, { look: 'bad' }, { badge: 12 }, { badge: 2.5 }]) {
     await denied(setDoc(portrait, { ...publicLook, ...change }))

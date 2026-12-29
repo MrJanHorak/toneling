@@ -39,7 +39,7 @@ Under **Create → Mode**, choose **Write a rhythm** or **Write a melody**. Star
 
 ## Dress Toneling
 
-Open **Dress Toneling** on Home or **Open wardrobe** in Account. Preview each accessory, follow a link to practice, then choose **Wear** to equip one item. **Classic** restores the original illustrations. Your choice has no effect on scoring. It only appears on your creator page if you publish your portrait.
+Open **Dress Toneling** on Home or **Open wardrobe** in Account. Choose **Wear** to combine up to five unlocked pieces, one each for ears, head, eyes, neck and clip. Each card previews the item with the rest of your outfit. A hat replaces another hat, while headphones and a scarf stay put. Tap an equipped item or choose **Remove** to take it off. **Reset to Classic** clears the outfit and keeps your unlocks. Your choice has no effect on scoring. It only appears on your creator page if you publish your portrait.
 
 ![Toneling wearing headphones, a scarf, a beret, a cap, a beanie and a crown](docs/toneling-wardrobe.png)
 
@@ -168,7 +168,7 @@ The app reads choices and totals on demand. Each change updates a private choice
 
 ### Creator pages and remixes
 
-Open **Account** to preview your Toneling. Pick a color and accessory, then choose a frame, creator title and featured badge. Open **How to unlock more styles** for goals. Complete a shared challenge for Vinyl, reach a three-day streak for Starlight or finish four different weeks for Encore. Score five rounds in a skill to earn its title. Feature one earned weekly pin or achievement medal. These choices sync with your progress and travel in your backup.
+Open **Account** to preview your Toneling. Pick a color and mix unlocked accessories, then choose a frame, creator title and featured badge. Open **How to unlock more styles** for goals. Complete a shared challenge for Vinyl, reach a three-day streak for Starlight or finish four different weeks for Encore. Score five rounds in a skill to earn its title. Feature one earned weekly pin or achievement medal. These choices sync with your progress and travel in your backup.
 
 **Publish portrait** shares the five visible choices on your creator page. Your account email, scores, streak and full badge collection stay private. Changes remain private until you choose **Update public portrait**. Use **Hide portrait** to remove the public copy without changing your local look or your challenges. Restoring a backup does not change the public copy.
 
