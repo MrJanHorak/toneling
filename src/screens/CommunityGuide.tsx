@@ -1,5 +1,5 @@
 import { NoteHead } from '../components/Toneling'
-import { GuideDialog } from '../components/GuideDialog'
+import { GuideDialog, GuideTopic } from '../components/GuideDialog'
 
 const paper = '#fff1ce'
 const ink = '#16191b'
@@ -88,21 +88,13 @@ export function CommunityGuide() {
     trigger={<><span aria-hidden="true" className="grid size-7 place-items-center rounded-full border border-current">?</span><span className="max-[360px]:sr-only">Guide</span></>}>
     <div className="grid gap-2">
       {topics.map(({ title, color, art, body }, index) => (
-        <details key={title} open={index === 0}
-          className={'group rounded-xl border border-line bg-desk/60 open:border-current/60 open:bg-desk ' + color}>
-          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-white/5 [&::-webkit-details-marker]:hidden">
-            <svg aria-hidden="true" viewBox="0 0 112 100" className="w-12 shrink-0 min-[370px]:w-14">
-              <ellipse cx="55" cy="51" rx="50" ry="40" fill="currentColor" opacity=".15" transform="rotate(-15 55 51)" />
-              <g stroke={ink} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none">{art}</g>
-              <path fill={paper} d="m12 6 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" />
-            </svg>
-            <span className="flex-1 font-tape text-xl leading-tight text-balance">{title}</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="mr-1 size-5 shrink-0 group-open:rotate-180 motion-safe:transition-transform">
-              <path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </summary>
-          <div className="px-4 pt-1 pb-4 text-sm leading-relaxed text-cream">{body}</div>
-        </details>
+        <GuideTopic key={title} title={title} color={color} initiallyOpen={index === 0} icon={
+          <svg aria-hidden="true" viewBox="0 0 112 100" className="w-12 shrink-0 min-[370px]:w-14">
+            <ellipse cx="55" cy="51" rx="50" ry="40" fill="currentColor" opacity=".15" transform="rotate(-15 55 51)" />
+            <g stroke={ink} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none">{art}</g>
+            <path fill={paper} d="m12 6 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" />
+          </svg>
+        }>{body}</GuideTopic>
       ))}
     </div>
   </GuideDialog>

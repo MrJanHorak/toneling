@@ -70,6 +70,15 @@ const props = {
   </>,
 } satisfies Record<Skill | 'studio' | 'trophy', React.ReactNode>
 
+/** Use the same instrument markings as challenge cards, enlarged for the guide. */
+export function ModeIcon({ kind }: { kind: Skill | 'studio' }) {
+  return <svg aria-hidden="true" viewBox="78 28 90 100" className="w-12 shrink-0">
+    <circle cx="123" cy="78" r="44" fill="currentColor" opacity={kind === 'sequence' ? .66 : .17} />
+    <g fill="none" stroke={ink} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">{props[kind]}</g>
+    <path fill="currentColor" d="m93 36 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" />
+  </svg>
+}
+
 export function ChallengeArt({ kind, className = '' }: { kind: keyof typeof props; className?: string }) {
   return <svg aria-hidden="true" viewBox="0 0 174 132" className={className}
     style={accent(kind === 'studio' ? 'sequence' : kind === 'trophy' ? 'tempo' : kind)}>

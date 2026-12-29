@@ -27,3 +27,29 @@ export function GuideDialog({ title, trigger, className, children }: {
     </dialog>
   </>
 }
+
+export function GuideTopic({ title, icon, color, initiallyOpen = false, children }: {
+  title: string
+  icon: ReactNode
+  color: string
+  initiallyOpen?: boolean
+  children: ReactNode
+}) {
+  return (
+    <details open={initiallyOpen}
+      onToggle={event => {
+        const topic = event.currentTarget
+        if (topic.open && topic.contains(document.activeElement)) topic.scrollIntoView({ block: 'nearest' })
+      }}
+      className={'group rounded-xl border border-line bg-desk/60 open:border-current/60 open:bg-desk ' + color}>
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-white/5 [&::-webkit-details-marker]:hidden">
+        {icon}
+        <span className="flex-1 font-tape text-xl leading-tight text-balance">{title}</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="mr-1 size-5 shrink-0 group-open:rotate-180 motion-safe:transition-transform">
+          <path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </summary>
+      <div className="px-4 pt-1 pb-4 text-sm leading-relaxed text-cream">{children}</div>
+    </details>
+  )
+}

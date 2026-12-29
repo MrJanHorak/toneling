@@ -114,6 +114,19 @@ try {
       const [heading, overflow] = await page.evaluate(() => [
         document.querySelector('main h1')?.textContent, document.documentElement.scrollWidth - innerWidth,
       ])
+      if (path === 'challenge') {
+        const title = page.getByPlaceholder('Melody and rhythm mix')
+        await title.fill('My first challenge')
+        await button('Mode guide').tap()
+        const modes = page.getByRole('dialog', { name: 'Mode guide' })
+        await modes.getByText('Musical Memory', { exact: true }).waitFor()
+        await modes.getByText('Write your own', { exact: true }).tap()
+        await modes.getByText('Draw other questions', { exact: true }).waitFor()
+        assert.ok(await modes.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientHeight <= innerHeight))
+        await page.keyboard.press('Escape')
+        await modes.waitFor({ state: 'hidden' })
+        assert.equal(await title.inputValue(), 'My first challenge')
+      }
       if (path === 'challenge' && width === 320) {
         const mode = page.locator('main li select').first()
         const modes = await mode.locator('option').evaluateAll(options => options.map(o => o.value))

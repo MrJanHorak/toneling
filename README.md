@@ -85,7 +85,7 @@ The game remembers the most recent 520 completed weeks separately from Recent. G
 
 ### Build a challenge
 
-In **Create**, choose **Mode**, then **Level** for each part. Use the round controls and **Add a part** to mix up to 20 rounds. Try the link with **Try it yourself**. If you want to keep a private copy, sign in before building.
+In **Create**, open **Mode guide** for illustrated examples. Choose **Mode**, then **Level** for each generated part. Use the round controls and **Add a part** to mix up to 20 rounds. Try the link with **Try it yourself**. If you want to keep a private copy, sign in before building.
 
 | Mode | Level | How it works |
 | --- | --- | --- |

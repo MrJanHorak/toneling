@@ -1,3 +1,4 @@
+import { ModeGuide } from './ModeGuide'
 import { ChallengeArt } from '../components/ChallengeArt'
 import { original, type Listing } from '../account/community'
 import { useEffect, useRef, useState } from 'react'
@@ -81,21 +82,13 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
         <Tape as="h1" className="text-3xl">{source ? 'Remix a challenge' : 'Create a challenge'}</Tape>
       </div>
       {source && <p className="rounded-xl bg-panel p-4">You’re editing a separate copy. Change a round or write a new variation. A published remix will link to the <a className="underline" target="_blank" rel="noopener" href={'#/original/' + source}>original challenge</a>. The original must still allow remixes when you save, submit and publish.</p>}
-      <p className="max-w-prose text-pretty">
-        Choose a mode and level for each part, then try it yourself.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <p className="max-w-prose text-pretty">Choose a mode and level for each part, then try it yourself.</p>
+        <ModeGuide />
+      </div>
       {!uid && accountsEnabled && <p className="max-w-prose rounded-xl border-l-4 border-sequence bg-panel p-3 text-sm">
         Guests can build and share a link. <a href="#/account" className="font-bold text-sequence underline">Sign in before editing</a> to save your work or submit it for Community review.</p>}
 
-      <details className="rounded-xl bg-panel px-4 py-2">
-        <summary className="cursor-pointer py-2 font-semibold">Which modes can I choose?</summary>
-        <ul className="mb-3 flex list-disc flex-col gap-2 pl-5">
-          <li><strong>Sequence &amp; Contour</strong> offers Missing Note and Musical Memory. Choose six rounds in one Musical Memory part to grow from three notes to eight.</li>
-          <li><strong>Rhythm Tap-Back</strong> offers Keep the Beat. Players keep the pulse going after the clicks stop.</li>
-          <li><strong>Odd-Sound-Out</strong> offers Chord Detective and Find the Mistake. Players identify a chord or the note that changed.</li>
-        </ul>
-        <p className="mb-2">Choose one under Level, or use Mode to write your own rhythm or melody. Draw other questions changes generated rounds and keeps your written notes and beats.</p>
-      </details>
       <label className="flex max-w-xl flex-col gap-1 text-sm text-muted">
         Title
         <input
