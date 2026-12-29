@@ -1,6 +1,6 @@
 import { LIBRARY_PAGE } from './community'
 import { type QueryDocumentSnapshot, limit, startAfter, collection, doc, getDocsFromServer, orderBy, query, runTransaction, serverTimestamp } from 'firebase/firestore'
-import { decodeAssignment, type Assignment } from '../game/assignment'
+import { namedChallenge, decodeAssignment, type Assignment } from '../game/assignment'
 import { db } from './database'
 
 export interface SavedChallenge {
@@ -29,7 +29,7 @@ export async function listChallenges(uid: string, after?: QueryDocumentSnapshot)
 
 export async function saveChallenge(uid: string, code: string, source = ''): Promise<SavedChallenge> {
   const assignment = decodeAssignment(code)
-  if (!db || !assignment) throw new Error('Cannot save this challenge')
+  if (!db || !assignment || !namedChallenge(assignment.title)) throw new Error('Cannot save this challenge')
   const ref = doc(challengeCollection(uid))
   await runTransaction(db, async (tx) => {
     tx.set(ref, { code, ...(source && { source }), createdAt: serverTimestamp() })

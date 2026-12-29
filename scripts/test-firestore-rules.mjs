@@ -55,7 +55,22 @@ try {
   const id = challenge.id
   const sub = doc(alice, 'submissions', id)
   const listing = doc(alice, 'community', id)
-  const publicData = { code, daily: true, createdAt: serverTimestamp() }
+  async function reserve(client, uid, handle) {
+    const batch = writeBatch(client)
+    batch.set(doc(client, 'users', uid, 'private', 'creator'), { handle })
+    batch.set(doc(client, 'handles', handle), { uid })
+    await batch.commit()
+  }
+  const publicData = { code, daily: true, handle: 'echo_1', createdAt: serverTimestamp() }
+  await denied(setDoc(sub, { ...publicData, uid: 'alice' }))
+  await reserve(alice, 'alice', 'echo_1')
+  await denied(setDoc(sub, { ...publicData, uid: 'alice', handle: '' }))
+  await denied(setDoc(sub, { code, daily: true, uid: 'alice', createdAt: serverTimestamp() }))
+  const blank = doc(alice, ...library, 'blank')
+  const emptyCode = '1.x7f3q2.k2x3.'
+  await setDoc(blank, { ...challengeData, code: emptyCode })
+  await denied(setDoc(doc(alice, 'submissions', 'blank'), { ...publicData, code: emptyCode, uid: 'alice' }))
+  await deleteDoc(blank)
   await denied(setDoc(sub, { ...publicData, uid: 'alice', code: 'wrong' }))
   await setDoc(sub, { ...publicData, uid: 'alice' })
   await denied(getDoc(doc(bob, 'submissions', id)))
@@ -72,8 +87,9 @@ try {
   const ownSubmission = doc(reviewer, 'submissions', ownDraft.id)
   const ownListing = doc(reviewer, 'community', ownDraft.id)
   await setDoc(ownDraft, challengeData)
-  await setDoc(ownSubmission, { ...publicData, uid: 'reviewer' })
-  await denied(setDoc(ownListing, publicData))
+  await reserve(reviewer, 'reviewer', 'staff_one')
+  await setDoc(ownSubmission, { ...publicData, uid: 'reviewer', handle: 'staff_one' })
+  await denied(setDoc(ownListing, { ...publicData, handle: 'staff_one' }))
   await deleteDoc(ownSubmission)
   await deleteDoc(ownDraft)
   const publication = doc(reviewer, 'community', id)
@@ -213,13 +229,9 @@ try {
   await removal.commit()
   assert.ok((await getDoc(doc(alice, ...library, extra[1]))).exists())
   const credit = { ...publicData, handle: 'echo_1', remix: true }
-  const claim = writeBatch(alice)
   const identity = doc(alice, 'users', 'alice', 'private', 'creator')
-  claim.set(identity, { handle: credit.handle })
-  claim.set(doc(alice, 'handles', credit.handle), { uid: 'alice' })
-  claim.set(sub, { ...credit, uid: 'alice' })
   await setDoc(challenge, challengeData)
-  await claim.commit()
+  await setDoc(sub, { ...credit, uid: 'alice' })
   await denied(getDoc(doc(guest, 'handles', credit.handle)))
   await denied(getDoc(doc(bob, 'users', 'alice', 'private', 'creator')))
   await denied(setDoc(identity, { handle: 'new_name' }))
@@ -243,7 +255,7 @@ try {
     where(documentId(), 'in', owned.docs.map(d => d.id)), limit(20)))
   assert.ok(approved.docs.some(d => d.id === id))
   const profile = await getDocs(query(collection(guest, 'community'), where('handle', '==', credit.handle), limit(40)))
-  assert.equal(profile.size, 1)
+  assert.ok(profile.docs.some(d => d.id === id))
   const followed = await getDocs(query(collection(guest, 'community'), where('handle', 'in', [credit.handle, 'another']), limit(40)))
   assert.deepEqual(followed.docs.map(d => d.id), profile.docs.map(d => d.id))
   assert.equal(profile.docs[0].get('uid'), undefined)
@@ -253,7 +265,8 @@ try {
   await denied(setDoc(draft, { ...adapted, code }))
   await setDoc(draft, adapted)
   const remixSub = doc(bob, 'submissions', 'remixed')
-  const remixData = { ...adapted, daily: false }
+  await reserve(bob, 'bob', 'second_creator')
+  const remixData = { ...adapted, daily: false, handle: 'second_creator' }
   await denied(setDoc(remixSub, { ...remixData, uid: 'bob', handle: credit.handle }))
   await denied(setDoc(remixSub, { ...remixData, uid: 'bob', source: '' }))
   await setDoc(remixSub, { ...remixData, uid: 'bob' })

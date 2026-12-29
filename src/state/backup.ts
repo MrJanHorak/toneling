@@ -20,6 +20,7 @@ export function readBackup(text: string): SaveData {
     if (!Object.hasOwn(data, key)) data[key] = []
   }
   const parsed = parseSave(text)
+  if (!Object.hasOwn(data, 'portrait')) data.portrait = 'gold'
   if (!Object.hasOwn(data, 'look')) data.look = 'classic'
   if (!Object.hasOwn(data, 'finishedChallenge')) data.finishedChallenge = parsed.finishedChallenge
   if (!sameData(data, parsed) || JSON.stringify(parsed).length >= 500000) throw Error('Invalid backup')

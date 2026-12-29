@@ -42,8 +42,8 @@ service cloud.firestore {
       allow create: if isOwner(request.resource.data.uid)
         && request.resource.data.keys().hasOnly(['uid','code','daily','createdAt','handle','source','remix'])
         && request.resource.data.get('remix', false) is bool
-        && (request.resource.data.get('handle', '') == '' ||
-          request.resource.data.handle == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)/private/creator).data.handle)
+        && request.resource.data.handle == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)/private/creator).data.handle
+        && request.resource.data.code.matches('^(1[.][^.]+[.][^.]+[.].+|2[.].+)$')
         && request.resource.data.get('source', '') == get(/databases/$(database)/documents/users/$(request.auth.uid)/challenges/$(id)).data.get('source', '')
         && validSource(request.resource.data)
         && request.resource.data.daily is bool
@@ -59,7 +59,8 @@ service cloud.firestore {
       allow create: if moderator() && request.auth.uid != submission(id).uid
         && request.resource.data.keys().hasOnly(['code','daily','createdAt','handle','source','remix'])
         && request.resource.data.get('remix', false) == submission(id).get('remix', false)
-        && request.resource.data.get('handle', '') == submission(id).get('handle', '')
+        && request.resource.data.handle.matches('^[a-z][a-z0-9_]{2,19}$')
+        && request.resource.data.handle == submission(id).handle
         && request.resource.data.get('source', '') == submission(id).get('source', '')
         && validSource(request.resource.data)
         && request.resource.data.code == submission(id).code

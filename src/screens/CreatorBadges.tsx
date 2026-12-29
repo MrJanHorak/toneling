@@ -19,7 +19,7 @@ export function CreatorBadges() {
       <Tape as="h1" className="text-3xl">Creator badges</Tape>
       <a className="underline" href="#/badges">My badges</a>
     </div>
-    <p>Only you can see these badges. They reflect what you have published right now, including challenges you shared anonymously. Withdrawing a listing changes your progress.</p>
+    <p>Only you can see these badges. They reflect what you have published right now, including older anonymous challenges. Withdrawing a listing changes your progress.</p>
     {uid ? <CreatorShelf key={uid + day} uid={uid} day={day} /> :
       <a className="underline" href="#/account">Sign in to check your creator badges</a>}
     <a className="underline" href="#/challenge">Create or manage challenges</a>

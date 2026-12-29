@@ -34,3 +34,10 @@ it('repairs locked and unknown selections and rejects lossy backup imports', () 
     expect(() => readBackup(text)).toThrow()
   }
 })
+
+it('restores portrait colors, defaults older backups and rejects invalid choices', () => {
+  const { portrait, ...legacy } = defaultSave()
+  expect(readBackup(JSON.stringify(legacy)).portrait).toBe(portrait)
+  expect(readBackup(JSON.stringify({ ...legacy, portrait: 'mint' })).portrait).toBe('mint')
+  expect(() => readBackup(JSON.stringify({ ...legacy, portrait: 'bad' }))).toThrow()
+})

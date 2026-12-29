@@ -121,3 +121,8 @@ export function assignmentPrompts({ seed, parts }: Assignment): ChallengePrompt[
     })
   })
 }
+
+// Older links can still be played even when their author left the title blank.
+export function namedChallenge(title: string) {
+  return /[^\s\p{C}\p{M}]/u.test(title) && !/^untitled(?:\s+challenge)?$/i.test(title.trim())
+}

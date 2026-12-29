@@ -6,7 +6,7 @@ import { useAccount } from '../account/account'
 import { ShareText } from '../components/ShareText'
 import { appLink, isPublic } from '../components/ShareCard'
 import { Button, Tape, accent } from '../components/ui'
-import { MAX_ASSIGNED, MAX_TITLE, decodeAssignment, encodeAssignment, roundCount } from '../game/assignment'
+import { MAX_ASSIGNED, MAX_TITLE, namedChallenge, decodeAssignment, encodeAssignment, roundCount } from '../game/assignment'
 import type { Assignment, AssignmentPart } from '../game/assignment'
 import { LEVEL_CHOICES } from '../game/levels'
 import { validCustom, type CustomMusic } from '../game/customMusic'
@@ -50,6 +50,7 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
   ])
   const total = roundCount(parts)
   const code = encodeAssignment({ seed, title, parts })
+  const named = namedChallenge(title)
   const valid = parts.every((part) => !part.custom || validCustom(part.custom)) && code.length <= 1100
   const link = linkFor(code)
 
@@ -69,7 +70,7 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
 
   function loadCopy(assignment: Assignment, origin = '') {
     setSource(origin)
-    setTitle(assignment.title)
+    setTitle(namedChallenge(assignment.title) ? assignment.title : '')
     setSeed(assignment.seed)
     setParts(assignment.parts.map((part, id) => ({ ...part, id })))
     titleInput.current?.focus()
@@ -83,16 +84,16 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
       </div>
       {source && <p className="rounded-xl bg-panel p-4">You’re editing a separate copy. Change a round or write a new variation. A published remix will link to the <a className="underline" target="_blank" rel="noopener" href={'#/original/' + source}>original challenge</a>. The original must still allow remixes when you save, submit and publish.</p>}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <p className="max-w-prose text-pretty">Choose a mode and level for each part, then try it yourself.</p>
+        <p className="max-w-prose text-pretty">Give your challenge a title, choose your rounds, then try it yourself.</p>
         <ModeGuide />
       </div>
       {!uid && accountsEnabled && <p className="max-w-prose rounded-xl border-l-4 border-sequence bg-panel p-3 text-sm">
-        Guests can build and share a link. <a href="#/account" className="font-bold text-sequence underline">Sign in before editing</a> to save your work or submit it for Community review.</p>}
+        Guests can share a link without a username. <a href="#/account" className="font-bold text-sequence underline">Sign in before editing</a> to save your work or submit it for Community review.</p>}
 
       <label className="flex max-w-xl flex-col gap-1 text-sm text-muted">
-        Title
+        Title (required to save or share)
         <input
-          ref={titleInput} className={field} value={title} maxLength={MAX_TITLE} placeholder="Melody and rhythm mix"
+          ref={titleInput} required className={field} value={title} maxLength={MAX_TITLE} placeholder="Melody and rhythm mix"
           onChange={(e) => setTitle(e.target.value)}
         />
       </label>
@@ -164,9 +165,10 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
 
       <section aria-label="Link" className="flex flex-col gap-4 rounded-2xl bg-panel p-5">
         {!valid && <p role="alert" className="text-off">{code.length > 1100 ? 'This challenge is too long for one link. Remove a part or split it into two challenges.' : 'Check the notes, beats and tempo (60–160 BPM).'}</p>}
-        {valid && <output className="rounded-lg bg-desk p-3 text-sm break-all">{link}</output>}
+        {!named && <button type="button" className="min-h-11 text-left font-semibold text-key underline" onClick={() => titleInput.current?.focus()}>Add a title to save or share this challenge</button>}
+        {valid && named && <output className="rounded-lg bg-desk p-3 text-sm break-all">{link}</output>}
         <div className="flex flex-wrap items-start gap-3">
-          {valid && <><div><ShareText label="Copy the link" text={link} /></div>
+          {valid && named && <><div><ShareText label="Copy the link" text={link} /></div>
           <a
             href={link} target="_blank" rel="noopener"
             className="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold underline decoration-line underline-offset-4 hover:decoration-cream"
@@ -180,10 +182,10 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
           </p>
         )}
         <p className="max-w-prose text-sm text-pretty text-muted">
-          Copying the link does not publish your challenge. Anyone who receives it can pass it on. Players can share their first result as a message.
+          Direct links leave out your username and stay off the Community page. Anyone who receives it can pass it on. Players can share their first result as a message.
         </p>
       </section>
-      {uid && <ChallengeLibrary source={source} uid={uid} code={valid ? code : ''} linkFor={linkFor} onLoad={loadCopy} />}
+      {uid && <ChallengeLibrary source={source} uid={uid} code={valid && named ? code : ''} linkFor={linkFor} onLoad={loadCopy} />}
     </main>
   )
 }

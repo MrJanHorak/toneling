@@ -11,7 +11,7 @@ The next release should let a player discover a challenge, improve a score and s
 - Community offers studio sets, paginated approved listings, filters, weekly prompts, skill recommendations and a daily bonus outside streak scoring. New approvals enter a future bonus pool.
 - Publishing requires a saved challenge, explicit submission and independent review. Players can report listings. Creators can withdraw them. Public listings omit account identity.
 - Create includes Missing Note, Musical Memory, Keep the Beat, Chord Detective and Find the Mistake. Each has its own in-game instructions.
-- Optional permanent aliases group credited listings on shareable creator pages. Remixing requires explicit permission. Reviewed copies retain the source listing ID.
+- New listings require a title and a permanent username from Account. Portrait color and unlocked accessories stay private. Remixing requires explicit permission. Reviewed copies retain the source listing ID.
 - Saved challenges show private, pending and published states. Creator libraries and both moderator queues load in pages of 20.
 - Guest and account backups support preview and explicit replacement, including unsaved-progress downloads. Restore keeps device calibration separate.
 

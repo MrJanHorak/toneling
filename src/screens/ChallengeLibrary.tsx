@@ -1,11 +1,11 @@
 import type { QueryDocumentSnapshot } from 'firebase/firestore'
-import { type SubmissionStatus, creatorName, validHandle, submissions, submit, withdraw } from '../account/community'
+import { type SubmissionStatus, creatorName, submissions, submit, withdraw } from '../account/community'
 import { requiresMic } from '../game/community'
 import { useEffect, useState } from 'react'
 import { deleteChallenge, listChallenges, saveChallenge, type SavedChallenge } from '../account/challenges'
 import { ShareText } from '../components/ShareText'
 import { Button, Tape } from '../components/ui'
-import { roundCount, type Assignment } from '../game/assignment'
+import { namedChallenge, roundCount, type Assignment } from '../game/assignment'
 
 export function ChallengeLibrary({ uid, code, linkFor, onLoad, source }: {
   uid: string
@@ -20,9 +20,8 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad, source }: {
   const [submitted, setSubmitted] = useState<Map<string, SubmissionStatus> | null>(null)
   const [cursor, setCursor] = useState<QueryDocumentSnapshot>()
   const [selected, setSelected] = useState('')
-  const [alias, setAlias] = useState('')
-  const [reserved, setReserved] = useState('')
-  const [credit, setCredit] = useState(false)
+  // Undefined while loading, null after a failed lookup, empty when no username is reserved.
+  const [reserved, setReserved] = useState<string | null>()
   const [remix, setRemix] = useState(false)
   const [daily, setDaily] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -32,8 +31,8 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad, source }: {
   useEffect(() => {
     let active = true
     void creatorName(uid).then(name => {
-      if (active && name) { setAlias(name); setReserved(name) }
-    }).catch(() => {})
+      if (active) setReserved(name)
+    }).catch(() => { if (active) setReserved(null) })
     void listChallenges(uid).then(async ({ rows, cursor }) => {
       const sharing = await submissions(uid, rows.map(item => item.id)).catch(() => null)
       if (!active) return
@@ -69,11 +68,10 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad, source }: {
     setError('')
     setNotice('')
     try {
-      const permissions = { handle: credit ? alias : '', remix, daily: daily && !requiresMic(item.code) }
+      const permissions = { handle: reserved ?? '', remix, daily: daily && !requiresMic(item.code) }
       if (remove) await withdraw(item.id)
       else {
         await submit(uid, { ...item, ...permissions })
-        if (credit) setReserved(alias)
       }
       setSubmitted(previous => {
         const updated = new Map(previous)
@@ -84,8 +82,8 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad, source }: {
       setSelected('')
       setNotice(remove ? 'Withdrawn. Existing links still work.' : 'Sent for review. Only approved challenges appear publicly.')
     } catch {
-      setError(item.source ? 'Could not update sharing. Check that the original still allows remixes and your alias is available.'
-        : 'Could not update sharing. Check your connection and refresh status. A new alias may already be taken.')
+      setError(item.source ? 'Check your connection and whether the original still allows remixes.'
+        : 'Could not update sharing. Check your connection and refresh status.')
     } finally { setBusy(false) }
   }
 
@@ -125,7 +123,9 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad, source }: {
           {alreadySaved ? 'Challenge saved' : 'Save this challenge'}
         </Button>
       </div>
-      <p className="text-sm text-muted">Saved challenges start private. Copy a link for friends or choose Share with Community to request a public listing. Refresh to see whether a submission is pending or published. Withdraw it before removing your saved copy.</p>
+      <p className="text-sm text-muted">Your library is private. A link lets friends play. Community listings need review.</p>
+      {reserved === null ? <div role="alert">Could not load your username. <Button onClick={() => setAttempt(n => n + 1)}>Retry</Button></div>
+        : reserved === '' && <a href="#/account" className="font-semibold text-sequence underline">Choose a username in Account to publish challenges</a>}
       {reserved && <a className="w-fit underline" href={'#/creator/' + reserved}>My public page · @{reserved}</a>}
       {loadState === 'loading' && <p role="status">Loading saved challenges…</p>}
       {loadState === 'error' && <div className="flex flex-wrap items-center gap-3">
@@ -150,26 +150,22 @@ export function ChallengeLibrary({ uid, code, linkFor, onLoad, source }: {
               <SharingLabel status={submitted ? submitted.get(challenge.id) : null} />
             </div>
             <div className="flex min-w-0 flex-wrap items-start gap-2">
-              <Button disabled={busy} onClick={() => onLoad(challenge.assignment, challenge.source)}>Load a copy</Button>
-              <ShareText label="Copy link" text={linkFor(challenge.code)} />
+              <Button disabled={busy} onClick={() => onLoad(challenge.assignment, challenge.source)}>{namedChallenge(challenge.assignment.title) ? 'Load a copy' : 'Name a copy'}</Button>
+              {namedChallenge(challenge.assignment.title) && <ShareText compact label="Copy link" text={linkFor(challenge.code)} />}
               {submitted && (submitted.has(challenge.id)
                 ? <Button disabled={busy} onClick={() => void share(challenge, true)}>Withdraw from Community</Button>
-                : <Button disabled={busy} onClick={() => { setSelected(challenge.id); setDaily(false); setCredit(false); setRemix(false); setAlias(reserved) }}>Share with Community</Button>)}
-              {selected === challenge.id && <div className="flex max-w-sm flex-col gap-2 text-sm">
-                <p>After review, anyone can see the title, play and pass on this link. Leave out personal details. Only submit work you can share. Your account name stays private.</p>
-                <label><input type="checkbox" checked={credit} onChange={e => setCredit(e.target.checked)} /> Credit me on my public creator page</label>
-                {credit && <label>Public alias
-                  <input className="mt-1 min-h-11 w-full rounded-lg bg-raised px-2" value={alias} disabled={!!reserved || busy}
-                    maxLength={20} autoComplete="off" onChange={e => setAlias(e.target.value.toLowerCase())} />
-                  {!reserved && <span>Use 3–20 lowercase letters, digits or underscores. Start with a letter. Choose a nickname without personal details. Submitting reserves this alias permanently.</span>}
-                </label>}
-                <label><input type="checkbox" checked={remix} onChange={e => setRemix(e.target.checked)} /> Allow others to edit a copy and submit a credited remix</label>
-                {!requiresMic(challenge.code) && <label><input type="checkbox" checked={daily} onChange={e => setDaily(e.target.checked)} /> Also allow daily bonus selection</label>}
-                <Button disabled={busy || (credit && !validHandle(alias))} onClick={() => void share(challenge, false)}>Submit for review</Button>
-                <Button disabled={busy} variant="quiet" onClick={() => setSelected('')}>Cancel</Button>
-              </div>}
+                : reserved && namedChallenge(challenge.assignment.title) && selected !== challenge.id &&
+                  <Button disabled={busy} onClick={() => { setSelected(challenge.id); setDaily(false); setRemix(false) }}>Share with Community</Button>)}
               <Button variant="quiet" disabled={busy || !submitted || submitted.has(challenge.id)} aria-label={`Remove ${challenge.assignment.title || 'untitled challenge'}`} onClick={() => void remove(challenge)}>Remove</Button>
             </div>
+            {selected === challenge.id && reserved && <div className="flex w-full flex-col gap-3 rounded-xl border border-sequence/50 bg-panel p-4 text-sm">
+              <p className="font-tape text-xl text-sequence wrap-anywhere">Publish as @{reserved}</p>
+              <p>After approval, anyone can see your username and title, play and pass on the link. Leave out personal details. Only submit work you can share.</p>
+              <label><input type="checkbox" checked={remix} onChange={e => setRemix(e.target.checked)} /> Allow others to edit a copy and submit a credited remix</label>
+              {!requiresMic(challenge.code) && <label><input type="checkbox" checked={daily} onChange={e => setDaily(e.target.checked)} /> Also allow daily bonus selection</label>}
+              <Button disabled={busy} onClick={() => void share(challenge, false)}>Submit for review</Button>
+              <Button disabled={busy} variant="quiet" onClick={() => setSelected('')}>Cancel</Button>
+            </div>}
           </li>
         ))}
       </ul>}

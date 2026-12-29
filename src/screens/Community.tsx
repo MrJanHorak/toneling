@@ -186,7 +186,7 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
     {!ready && (following || view === 'Explore') && <p role="status">{scoped || following ? 'Loading challenges…' : 'Daily bonus is loading…'}</p>}
     {ready && loading && <p role="status">Loading community challenges…</p>}
     {cards.length ? <div className="grid gap-4 sm:grid-cols-2">{cards}</div> :
-      ready && !message && <p role="status">{source ? 'This original is no longer available.' : creator && !items.length ? 'No public challenges for this alias.' : aliases?.length === 0 ? 'Open a creator name in Explore and choose Follow.' : query || skill || noMic || (view !== 'Recent' && unplayed) ? 'No matches in the loaded challenges. Try changing the filters.'
+      ready && !message && <p role="status">{source ? 'This original is no longer available.' : creator && !items.length ? 'No public challenges for this username.' : aliases?.length === 0 ? 'Open a creator name in Explore and choose Follow.' : query || skill || noMic || (view !== 'Recent' && unplayed) ? 'No matches in the loaded challenges. Try changing the filters.'
         : view === 'Favorites' ? 'Choose Add to favorites on a challenge to keep its link here.'
         : view === 'Recent' ? 'Finish a round to see the challenge here.' : 'No matching practice sets yet.'}</p>}
     {page.cursor && (following || view === 'Explore' || view === 'For you') && <>

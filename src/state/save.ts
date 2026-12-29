@@ -26,9 +26,13 @@ export interface Tally {
 /** A miss has to be made good this many times. */
 export const COMEBACKS = 2
 
+export const portraitColors = ['gold', 'coral', 'mint', 'sky', 'lilac'] as const
+export type PortraitColor = typeof portraitColors[number]
+
 export interface SaveData {
   version: 1
   weeks: string[]
+  portrait: PortraitColor
   look: Look
   finishedChallenge: boolean
   settings: Settings
@@ -78,6 +82,7 @@ const bySkill = <T,>(value: (skill: ScoredSkill) => T) =>
 export const defaultSave = (): SaveData => ({
   version: 1,
   weeks: [],
+  portrait: 'gold',
   look: 'classic',
   finishedChallenge: false,
   settings: {
@@ -155,6 +160,7 @@ export function parseSave(text: string | null): SaveData {
   const save: SaveData = {
     version: 1,
     weeks: parseWeeks(raw.weeks),
+    portrait: oneOf(raw.portrait, portraitColors, d.portrait),
     look: 'classic',
     finishedChallenge: raw.finishedChallenge === true,
     settings: {

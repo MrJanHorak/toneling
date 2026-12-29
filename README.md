@@ -85,7 +85,7 @@ The game remembers the most recent 520 completed weeks separately from Recent. G
 
 ### Build a challenge
 
-In **Create**, open **Mode guide** for illustrated examples. Choose **Mode**, then **Level** for each generated part. Use the round controls and **Add a part** to mix up to 20 rounds. Try the link with **Try it yourself**. If you want to keep a private copy, sign in before building.
+In **Create**, open **Mode guide** for illustrated examples. Choose **Mode**, then **Level** for each generated part. Use the round controls and **Add a part** to mix up to 20 rounds. Give your challenge a title before saving, sharing or trying its link. For older untitled saves, use **Name a copy**, enter a title and save the copy. Old links still work. If you want to keep a private copy, sign in before building.
 
 | Mode | Level | How it works |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ A shared challenge keeps the first scored run for sharing. Play again saves a se
 1. Configure Firebase as described below and publish the reviewed Firestore rules to the intended project. Existing rules deny community access. Studio sets work without Firebase.
 2. From the Firebase console, an administrator can designate a trusted reviewer by creating a document in the moderators collection with the reviewer's Firebase Auth UID as its document ID. The document's existence grants access. Delete it to revoke access. Clients cannot assign this role.
 3. Save a challenge privately and choose **Share with Community**. Daily bonus eligibility is a separate opt-in. Copying a link alone never lists a challenge. Anyone with the link can play or redistribute it.
-4. Reviewers open **Community → Moderator review**, play each submission, check its title and contents for personal information, appropriateness, rights and playability, then approve or remove it. A second reviewer is needed for a reviewer's own work. Check the requested alias and any remix source as well. Public listings contain the playable code, publication time, permissions, optional alias and optional source listing ID. Account emails and user IDs stay private.
+4. Reviewers open **Community → Moderator review**, play each submission, check its title and contents for personal information, appropriateness, rights and playability, then approve or remove it. A second reviewer is needed for a reviewer's own work. Check the username and any remix source as well. Public listings contain the playable code, publication time, permissions, a username and optional source listing ID. Account emails and user IDs stay private.
 5. Signed-in players can flag a listing for review. Reviewers can dismiss a report or remove the listing. Authors can withdraw from the saved library before deleting the private copy. Withdrawal removes discovery. Previously distributed links remain playable.
 
 ### Creator badges
@@ -120,7 +120,7 @@ Sign in and open **My badges → Creator badges** or **Saved challenges → Chec
 | Reimagined | Publish a remix linked to its original. Allowing others to remix your own challenge is separate. |
 | Featured today | Have your publication selected as the daily bonus on your local date. Permission alone makes a challenge eligible. |
 
-These badges reflect current publications. They can change after withdrawals or moderation. Featured today resets with the daily selection. Creator status is checked online and stays outside player backups. No public alias is required.
+These badges reflect current publications. They can change after withdrawals or moderation. Featured today resets with the daily selection. Creator status is checked online and stays outside player backups. Older anonymous publications still count.
 
 ### Player reactions
 
@@ -132,15 +132,20 @@ The app reads choices and totals on demand. Each change updates a private choice
 
 ### Creator pages and remixes
 
-In **Create → Saved challenges**, choose **Share with Community**. Each submission starts with three independent choices turned off.
+In **Account**, personalize your Toneling with a portrait color and any unlocked accessory. These choices sync with your progress and are included in backups. Your portrait stays private.
+
+To publish, choose a permanent username in **Account**. Use 3 to 20 lowercase letters, digits or underscores, starting with a letter. Avoid personal details. Existing creator names are kept. Usernames belong to accounts and cannot be transferred through backups.
+
+In **Create**, save a titled challenge and choose **Share with Community**. Check the username shown before submitting. Every new public listing credits you automatically. Direct play links contain the challenge without your account identity. Both permissions below start off.
 
 | Choice | What it does |
 | --- | --- |
-| Credit me on my public creator page | Adds your alias after approval. Your first credited submission permanently reserves one alias, even if you withdraw it. Use 3–20 lowercase letters, digits or underscores, starting with a letter. Avoid personal details. |
 | Allow others to edit a copy | Enables **Remix** on this public listing. Anyone can open a copy. Sign in before editing to save or submit it. |
 | Also allow daily bonus selection | Lets the daily bonus consider this listing. Microphone-required challenges are excluded. |
 
-Select **@alias** to browse approved challenges credited to that creator. Use **Share creator page** to send the page link. **My public page** is available in Saved challenges after reserving an alias. Uncredited work stays off that page. Existing submissions remain anonymous with remixing off. To change a listing’s choices, withdraw it and resubmit for review.
+Select **@username** to browse approved challenges by that creator. Use **Share creator page** to send the page link. Existing anonymous listings stay anonymous. Withdraw and resubmit a named challenge for review to add credit or change permissions.
+
+Before release, deploy the updated Firestore rules. Reviewers should remove older pending submissions without names so their creators can resubmit. The rules check username ownership. The editor and reviewer validate decoded titles, including custom challenges whose titles are embedded in encoded data.
 
 **Remix** loads the original rounds and seed into a separate draft. Edit the copy, preview it and save it. The source must still be available and allow remixing when you save, submit and receive approval. Approved remixes link to the original listing, where any public creator credit appears. Withdrawal blocks new remixes and pending approvals. It leaves already published remixes and previously shared playable links intact. The original page then shows an unavailable message. Direct game links contain the playable challenge only. Remix permission controls the built-in editor workflow and cannot prevent manual copying.
 

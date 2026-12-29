@@ -1,6 +1,5 @@
-import { WardrobeLink } from './Wardrobe'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { ProgressBackup } from './ProgressBackup'
-import { useState, type ReactNode } from 'react'
 import { createUserWithEmailAndPassword, GoogleAuthProvider, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth'
 import { chooseStartingProgress, discardUnsyncedAndReload, discardUnsyncedAndSignOut, downloadUnsynced, leaveAccount, retryLoad, retrySync, useAccount } from '../account/account'
 import { auth, sessionReady } from '../account/firebase'
@@ -8,6 +7,8 @@ import { Toneling } from '../components/Toneling'
 import { Button, Segmented, Tape } from '../components/ui'
 import { AccountProgress } from './AccountProgress'
 import { field } from '../components/ui'
+
+const PlayerProfile = lazy(() => import('./PlayerProfile').then(m => ({ default: m.PlayerProfile })))
 
 export function AccountBarrier({ children }: { children: React.ReactNode }) {
   const account = useAccount()
@@ -56,7 +57,7 @@ function AccountPanel({ title, children, wide = false }: { title: string; childr
   return (
     <main className={`mx-auto flex w-full flex-col gap-5 rounded-2xl bg-panel p-5 ring-1 ring-line ring-inset sm:p-8 ${wide ? 'max-w-2xl' : 'max-w-lg'}`}>
       <div className="flex items-center gap-4">
-        <Toneling mood="ready" className="w-16 shrink-0 sm:w-20" />
+        {!wide && <Toneling mood="ready" className="w-16 shrink-0 sm:w-20" />}
         <Tape as="h1" className="text-3xl sm:text-4xl">{title}</Tape>
       </div>
       {children}
@@ -94,7 +95,10 @@ export function Account() {
   </main>
   const authClient = auth
   if (account.user) return (
-    <AccountPanel title="Your account" wide>
+    <AccountPanel title="Your profile" wide>
+      <Suspense fallback={<p>Loading profile...</p>}>
+        <PlayerProfile key={account.user.uid} uid={account.user.uid} />
+      </Suspense>
       <div className="flex flex-col gap-2 rounded-xl bg-desk p-4">
         <p className="wrap-break-word">Signed in as <strong>{account.user.email ?? 'your Google account'}</strong>.</p>
         <p role="status" className="text-sm text-muted">{account.sync === 'saved' ? 'Progress saved to your account.' : account.sync === 'saving' ? 'Saving progress…'
@@ -110,7 +114,6 @@ export function Account() {
         if (window.confirm('Discard the unsaved progress in this tab and sign out? Download a copy first if you want to keep it.')) void act(discardUnsyncedAndSignOut)
       }}>Discard unsaved progress and sign out</Button>}
       <AccountProgress />
-      <WardrobeLink />
       <ProgressBackup key={account.user.uid} />
       <a href="#/challenge" className="inline-flex min-h-11 items-center self-start font-semibold underline decoration-line underline-offset-4 hover:decoration-cream">Create or open a challenge</a>
       <Button className="self-start" disabled={account.sync !== 'saved' || busy} onClick={() => void act(leaveAccount)}>Sign out</Button>

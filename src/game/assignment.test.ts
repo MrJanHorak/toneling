@@ -1,7 +1,7 @@
 import { replayChallenge } from '../state/save'
 import { describe, expect, it } from 'vitest'
 import { assignmentTotals, defaultSave, parseSave, withAssignmentRound } from '../state/save'
-import { MAX_ASSIGNED, assignmentPrompts, decodeAssignment, encodeAssignment } from './assignment'
+import { namedChallenge, MAX_ASSIGNED, assignmentPrompts, decodeAssignment, encodeAssignment } from './assignment'
 import type { Assignment } from './assignment'
 import { LEVEL_CHOICES } from './levels'
 import type { Skill } from './prompts'
@@ -153,4 +153,10 @@ describe('assignment links', () => {
     expect(validCustom({ kind: 'tuner', bpm: 100, notes: [1, 2, 3, 1], lengths: [1, 1, 1, 2], offset: 0 })).toBe(false)
     expect(decodeAssignment(encodeAssignment({ ...authored, parts: [{ ...authored.parts[0]!, skill: 'odd' }] }))).toBeNull()
   })
+})
+
+it('requires a visible title for new saves and shares while keeping old links playable', () => {
+  for (const title of ['', '   ', '\u200B', 'Untitled', ' untitled  CHALLENGE ']) expect(namedChallenge(title)).toBe(false)
+  for (const title of ['Beat 1', 'Klänge', '音楽']) expect(namedChallenge(title)).toBe(true)
+  expect(decodeAssignment('1.x7f3q2.k2x3.')?.title).toBe('')
 })

@@ -116,7 +116,10 @@ try {
       ])
       if (path === 'challenge') {
         const title = page.getByPlaceholder('Melody and rhythm mix')
+        await title.fill('   ')
+        assert.equal(await button('Copy the link').count(), 0)
         await title.fill('My first challenge')
+        await button('Copy the link').waitFor()
         await button('Mode guide').tap()
         const modes = page.getByRole('dialog', { name: 'Mode guide' })
         await modes.getByText('Musical Memory', { exact: true }).waitFor()

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { dismiss, isModerator, publish, reviewQueue, withdraw, type Queue, type ReviewItem } from '../account/community'
 import { Button } from '../components/ui'
-import { decodeAssignment } from '../game/assignment'
+import { decodeAssignment, namedChallenge } from '../game/assignment'
 
 type Page = Awaited<ReturnType<typeof reviewQueue>>
 type Action = 'Approve' | 'Remove' | 'Dismiss report'
@@ -20,7 +20,7 @@ export function Review({ uid, refresh }: { uid: string; refresh: () => void }) {
   return <details className="rounded-xl bg-panel p-4" onToggle={e => setOpen(e.currentTarget.open)}>
     <summary className="cursor-pointer">Moderator review</summary>
     {open && <>
-      <p className="my-3 text-sm">Open a challenge in a new tab to check the public alias, title, content and playability. For a remix, compare the original and check that the credit is correct before approving. Removing a submission also removes its listing. Dismissing a report leaves the listing unchanged.</p>
+      <p className="my-3 text-sm">Open a challenge in a new tab to check the public username, title, content and playability. For a remix, compare the original and check that the credit is correct before approving. Removing a submission also removes its listing. Dismissing a report leaves the listing unchanged.</p>
       <div className="flex flex-wrap gap-2">
         {(['submissions', 'reports'] as const).map(tab =>
           <button key={tab} aria-pressed={queue === tab} className="min-h-11 rounded-lg bg-raised px-3 capitalize aria-pressed:bg-key aria-pressed:text-ink"
@@ -88,7 +88,9 @@ function ReviewList({ uid, queue, refresh }: { uid: string; queue: Queue; refres
         {item.published && 'Published'}
         {queue === 'reports'
           ? <Button disabled={busy} onClick={() => void decide(item, 'Dismiss report')}>Dismiss report</Button>
-          : !item.published && (item.own ? 'Needs another reviewer'
+          : !item.published && (!item.handle || !challenge || !namedChallenge(challenge.title)
+            ? 'Needs a title and username. Remove so the creator can resubmit.'
+            : item.own ? 'Needs another reviewer'
             : <Button disabled={busy || !challenge} onClick={() => void decide(item, 'Approve')}>Approve</Button>)}
         {!item.missing && <Button disabled={busy} onClick={() => void decide(item, 'Remove')}>Remove</Button>}
       </div>

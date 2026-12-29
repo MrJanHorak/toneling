@@ -2,7 +2,7 @@ import { validHandle } from '../state/discovery'
 import { bonusCutoff, selectBonus } from '../game/community'
 import { type Timestamp, documentId, type QueryDocumentSnapshot, startAfter, deleteDoc, collection, doc, getDocFromServer, getDocsFromServer, limit, orderBy, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from './database'
-import { decodeAssignment } from '../game/assignment'
+import { decodeAssignment, namedChallenge } from '../game/assignment'
 
 export interface Credit { handle?: string; source?: string; remix?: boolean }
 export interface Listing extends Credit { publishedAt?: Timestamp; id: string; code: string; daily: boolean }
@@ -115,21 +115,27 @@ export async function creatorWorks(uid: string, after?: QueryDocumentSnapshot) {
   return { rows, cursor: docs.length === LIBRARY_PAGE ? docs.at(-1) : undefined }
 }
 
-export async function submit(uid: string, item: Listing) {
-  const { id, code, daily, handle } = item
+export async function reserveUsername(uid: string, handle: string) {
+  if (!validHandle(handle)) throw Error('Invalid username')
   const store = database()
   const batch = writeBatch(store)
-  if (handle) {
-    if (!validHandle(handle)) throw Error('Invalid alias')
-    const existing = await creatorName(uid)
-    if (existing && existing !== handle) throw Error('Alias changed')
-    if (!existing) {
-      batch.set(doc(store, 'users', uid, 'private', 'creator'), { handle })
-      batch.set(doc(store, 'handles', handle), { uid })
-    }
-  }
-  batch.set(doc(store, 'submissions', id), { uid, code, daily, ...credit(item), createdAt: serverTimestamp() })
+  batch.set(doc(store, 'users', uid, 'private', 'creator'), { handle })
+  batch.set(doc(store, 'handles', handle), { uid })
   await batch.commit()
+}
+
+function checkSubmission({ code, handle }: Listing) {
+  const challenge = decodeAssignment(code)
+  if (!challenge || !namedChallenge(challenge.title) || !handle || !validHandle(handle)) {
+    throw Error('A title and creator username are required')
+  }
+}
+
+export async function submit(uid: string, item: Listing) {
+  checkSubmission(item)
+  const { id, code, daily } = item
+  if (item.handle !== await creatorName(uid)) throw Error('Check your username')
+  await setDoc(doc(database(), 'submissions', id), { uid, code, daily, ...credit(item), createdAt: serverTimestamp() })
 }
 
 export async function withdraw(id: string, removeReport = false) {
@@ -171,7 +177,7 @@ export async function reviewQueue(uid: string, queue: Queue, cursor?: QueryDocum
 
 export function publish(item: Listing) {
   const { id, code, daily } = item
-  if (!decodeAssignment(code)) throw new Error('Invalid challenge')
+  checkSubmission(item)
   return setDoc(doc(database(), 'community', id), { code, daily, ...credit(item), createdAt: serverTimestamp() })
 }
 

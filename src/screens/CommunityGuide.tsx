@@ -40,7 +40,7 @@ const topics = [
       <path d="m85 31 7-7 13 13-7 7Z" fill="currentColor" />
       <path d="m56 60 13 13-17 5Z" fill={paper} />
     </g>,
-    body: <>Guests can create and share a link. To publish, sign in before editing, save your challenge and choose <strong>Share with Community</strong> for review.</>,
+    body: <>Give your challenge a title to share a link. To publish, choose a username in Account, save your challenge and choose <strong>Share with Community</strong> for review.</>,
   },
   {
     title: 'Favorites, Recent and collections',
@@ -65,7 +65,7 @@ const topics = [
       <path d="M55 10h40q8 0 8 8v24q0 8-8 8H78L64 61V50h-9q-8 0-8-8V18q0-8 8-8Z" fill={paper} />
       <path d="M75 42C39 17 71 13 75 25c5-12 35-8 0 17Z" fill={coral} />
     </>,
-    body: <>Choose <strong>Remix</strong> when a creator allows copies. Sign in to react. Creators see counts without names. Approved challenges count toward creator badges, even without a public alias.</>,
+    body: <>Choose <strong>Remix</strong> when a creator allows copies. Sign in to react. Creators see counts without names. Approved challenges count toward creator badges.</>,
   },
   {
     title: 'Check or withdraw a submission',
