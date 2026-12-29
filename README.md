@@ -175,6 +175,12 @@ After a production build, run `node scripts/check-browser.mjs` with Chrome insta
 
 The map, Firestore and secondary screens load on demand. Deploy the entire `dist` directory together, including hashed chunks. Retain previous assets while older tabs are open when the host supports it.
 
+## Netlify production settings
+
+In Netlify, open **Project configuration → Environment variables**. Set the four names from `.env.example` for the Production context and make them available to Builds. Use the Firebase web app configuration from Firebase project settings. Check all four before deploying the first build without inline values. The production prebuild check lists missing names only. Guest-only local builds and previews still work without Firebase.
+
+Vite includes these values in the browser bundle. Keep the browser key restricted to the Firebase APIs the app needs. Review API usage, authentication traffic and Firestore rules before release. Never use a service account, admin credential or unrelated paid API key in a `VITE_` variable. Keep local values in the ignored `.env.local`.
+
 ## Optional accounts
 
 Accounts use Firebase Authentication and Cloud Firestore. Guest play works without Firebase configuration. For a new deployment:
