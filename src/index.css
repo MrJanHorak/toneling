@@ -31,6 +31,17 @@
   --color-off: #ff8061;
 }
 
+/* Keep the tape labels compact while preserving the full tap targets. */
+@media (width < 40rem) {
+  header nav a > span:first-child {
+    padding-inline: clamp(0.1875rem, 6vw - 1rem, 0.625rem);
+    font-size: clamp(1rem, 5vw, 1.25rem);
+  }
+  header nav a:first-child > span {
+    font-size: clamp(1rem, 9vw - 0.8rem, 1.5rem);
+  }
+}
+
 @layer base {
   html {
     background: var(--color-desk);

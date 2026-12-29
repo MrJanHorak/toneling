@@ -33,7 +33,7 @@ function DailyCard({ save }: { save: SaveData }) {
             ? `Finished with ${score} of 25,000. New rounds arrive tomorrow.`
             : totals.length > 0
               ? `${totals.length} of ${DAILY_ROUNDS} rounds done, ${score} points so far.`
-              : 'Five rounds with fewer hints. Listen closely and trust your ear. About five minutes.'}
+              : 'Five rounds in about five minutes. Listen closely and trust your ear.'}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4">
           <a href="#/daily" className={`${linkButton} bg-key px-6 text-ink`}>

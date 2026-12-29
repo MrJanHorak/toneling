@@ -82,11 +82,13 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
       </div>
       {source && <p className="rounded-xl bg-panel p-4">You’re editing a separate copy. Change a round or write a new variation. A published remix will link to the <a className="underline" target="_blank" rel="noopener" href={'#/original/' + source}>original challenge</a>. The original must still allow remixes when you save, submit and publish.</p>}
       <p className="max-w-prose text-pretty">
-        Choose a mode and level for each part. Anyone with the link can play as a guest. Use Try it yourself to check the challenge before sharing.
+        Choose a mode and level for each part, then try it yourself.
       </p>
+      {!uid && accountsEnabled && <p className="max-w-prose rounded-xl border-l-4 border-sequence bg-panel p-3 text-sm">
+        Guests can build and share a link. <a href="#/account" className="font-bold text-sequence underline">Sign in before editing</a> to save your work or submit it for Community review.</p>}
 
       <details className="rounded-xl bg-panel px-4 py-2">
-        <summary className="cursor-pointer py-2 font-semibold">Where are the new challenges?</summary>
+        <summary className="cursor-pointer py-2 font-semibold">Which modes can I choose?</summary>
         <ul className="mb-3 flex list-disc flex-col gap-2 pl-5">
           <li><strong>Sequence &amp; Contour</strong> offers Missing Note and Musical Memory. Choose six rounds in one Musical Memory part to grow from three notes to eight.</li>
           <li><strong>Rhythm Tap-Back</strong> offers Keep the Beat. Players keep the pulse going after the clicks stop.</li>
@@ -188,10 +190,7 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
           Copying the link does not publish your challenge. Anyone who receives it can pass it on. Players can share their first result as a message.
         </p>
       </section>
-      {uid ? <ChallengeLibrary source={source} uid={uid} code={valid ? code : ''} linkFor={linkFor} onLoad={loadCopy} />
-        : accountsEnabled && <p className="text-sm text-muted">
-          <a href="#/account" className="text-cream underline underline-offset-4">Sign in</a> before building a challenge you want to keep in your account.
-        </p>}
+      {uid && <ChallengeLibrary source={source} uid={uid} code={valid ? code : ''} linkFor={linkFor} onLoad={loadCopy} />}
     </main>
   )
 }

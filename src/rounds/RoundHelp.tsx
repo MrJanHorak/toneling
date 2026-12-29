@@ -95,7 +95,7 @@ export function RoundHelp({ prompt }: { prompt: ChallengePrompt }) {
                 ? ['Listen and compare chords on the wheel.', 'You have three tries. A warmth hint appears after two misses.']
                 : instructions(prompt)).map((step) => <li key={step}>{step}</li>)}
           </ol>
-          <p className="text-sm text-muted">{daily ? 'Daily Practice offers fewer hints. You can listen again before answering.' : 'Use the playback controls to listen again before answering.'}</p>
+          <p className="text-sm text-muted">You can listen again before answering.</p>
           <button type="button" onClick={() => dialog.current?.close()}
             className="min-h-11 self-end rounded-lg bg-key px-5 font-semibold text-ink hover:brightness-110">Got it</button>
         </div>

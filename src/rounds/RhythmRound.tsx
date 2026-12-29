@@ -132,7 +132,7 @@ export function RhythmRound({ prompt, onScored, tempo: fixedTempo }: RoundProps<
             <p>
               {clapped
                 ? 'Did your claps feel right? Then the microphone adds delay: press “Calibrate claps” in the next round.'
-                : 'Did your taps feel right? Then your device adds delay: press Calibrate at the top.'}
+                : 'If your taps felt right, open the settings gear and calibrate your tap latency.'}
             </p>
           )}
           {tempo && <p>{tempoFeedback(bpmGuess, bpm, tempo.badge)}</p>}

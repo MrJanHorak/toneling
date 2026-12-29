@@ -1,3 +1,4 @@
+import { GuideDialog } from './GuideDialog'
 import type { SyllableSystem } from '../game/rhythm'
 import type { PitchLabelSystem } from '../game/theory'
 import { updateSettings, useSave } from '../state/store'
@@ -36,28 +37,38 @@ function Select<T extends string>({ label, value, options, onChange }: {
   )
 }
 
-export function SettingsBar({ onCalibrate }: { onCalibrate: () => void }) {
+export function SettingsBar({ soundReady, onCalibrate }: { soundReady: boolean; onCalibrate: () => void }) {
   const { settings, latencyMs } = useSave()
   return (
-    <div role="group" aria-label="Practice settings" className="grid grid-cols-2 gap-2.5 rounded-xl bg-panel px-3 py-2 min-[480px]:grid-cols-[1fr_1.15fr_auto] lg:shrink-0">
-      <Select
-        label="Rhythm syllables"
-        value={settings.syllables}
-        options={SYLLABLES}
-        onChange={(syllables) => updateSettings({ syllables })}
-      />
-      <Select
-        label="Pitch labels"
-        value={settings.pitchLabels}
-        options={PITCH_LABELS}
-        onChange={(pitchLabels) => updateSettings({ pitchLabels })}
-      />
-      <div className={field}>
-        Tap latency
-        <button type="button" className={control} onClick={onCalibrate}>
-          {latencyMs === null ? 'Calibrate' : `${latencyMs} ms`}
-        </button>
+    <GuideDialog title="Practice settings"
+      className="grid size-11 shrink-0 place-items-center rounded-full text-tape hover:bg-raised"
+      trigger={<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+        <path d="M10 2h4l.5 2.4 1.1.5 2.1-1.3 2.7 2.7-1.3 2.1.5 1.1L22 10v4l-2.4.5-.5 1.1 1.3 2.1-2.7 2.7-2.1-1.3-1.1.5L14 22h-4l-.5-2.4-1.1-.5-2.1 1.3-2.7-2.7 1.3-2.1-.5-1.1L2 14v-4l2.4-.5.5-1.1-1.3-2.1 2.7-2.7 2.1 1.3 1.1-.5Z" />
+        <circle cx="12" cy="12" r="3.5" />
+      </svg>}>
+      <div className="grid gap-4">
+        <Select
+          label="Rhythm syllables"
+          value={settings.syllables}
+          options={SYLLABLES}
+          onChange={(syllables) => updateSettings({ syllables })}
+        />
+        <Select
+          label="Pitch labels"
+          value={settings.pitchLabels}
+          options={PITCH_LABELS}
+          onChange={(pitchLabels) => updateSettings({ pitchLabels })}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+          <span>Tap latency{latencyMs !== null && ' · ' + latencyMs + ' ms'}</span>
+          <button type="button" className="min-h-11 rounded-lg bg-key px-4 font-semibold text-ink disabled:opacity-50"
+            disabled={!soundReady} onClick={e => {
+              e.currentTarget.closest('dialog')?.close()
+              onCalibrate()
+            }}>Calibrate</button>
+          {!soundReady && <p className="text-sm text-muted">Turn sound on from Home to calibrate your taps.</p>}
+        </div>
       </div>
-    </div>
+    </GuideDialog>
   )
 }

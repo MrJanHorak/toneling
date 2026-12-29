@@ -62,8 +62,8 @@ function Game() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-5 px-4 pt-4 pb-10 sm:px-6">
-      <header className="flex flex-col gap-3 border-b border-line pb-4 lg:flex-row lg:items-center lg:justify-between">
-        <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <header className="flex items-center justify-between gap-1 border-b border-line pb-3">
+        <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-x-1 gap-y-1 sm:gap-x-3">
           <a href="#/" aria-current={!route ? 'page' : undefined} className="inline-flex min-h-11 items-center hover:brightness-110">
             <Tape className="text-3xl">Toneling</Tape>
           </a>
@@ -73,12 +73,12 @@ function Game() {
           </a>
           <AccountStatus current={route === 'account'} />
         </nav>
-        {soundReady && <SettingsBar
+        <SettingsBar soundReady={soundReady}
           onCalibrate={() => {
             engine.stop()
             setCalibrating(true)
           }}
-        />}
+        />
       </header>
       {status === 'interrupted' && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-raised p-3 pl-4">

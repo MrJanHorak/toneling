@@ -22,7 +22,7 @@ Toneling is a browser game for training your ear and discovering where tunes com
 | Pitch-Shift Tuner | Move an out-of-tune melody back into tune by ear. |
 | Odd-Sound-Out | Find the different sound, chord, rhythm or tune. |
 
-Rhythm syllables and pitch labels are configurable. Optional microphone input supports clapping and singing; it is off until enabled. Clearing browser data or switching devices can remove local progress.
+Open the **Practice settings** gear to change rhythm syllables or pitch labels. Turn sound on to calibrate tap latency. In Community, select **? Guide** beside the heading (just **?** on narrow screens) for a quick guide. Guests can build and share direct links. Sign in before editing to save a challenge or submit it for public review. Optional microphone input supports clapping and singing; it is off until enabled. Clearing browser data or switching devices can remove local progress.
 
 Every round has a **How to play** button with its rules. The dialog follows the selected variation. Daily Practice holds back some hints so you can try again by ear.
 

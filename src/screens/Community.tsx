@@ -1,3 +1,4 @@
+import { CommunityGuide } from './CommunityGuide'
 import { ReactToChallenge } from '../components/Reactions'
 import { WeeklyChallenge } from './Badges'
 import { ChallengeArt, RoundStrip } from '../components/ChallengeArt'
@@ -147,7 +148,8 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
   })
   return <main className="flex flex-col gap-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <Tape as="h1" className="max-w-full text-3xl wrap-break-word">{creator ? '@' + creator : source ? 'Original challenge' : 'Community challenges'}</Tape>
+      <Tape as="h1" className="max-w-full text-2xl wrap-break-word sm:text-3xl">{creator ? '@' + creator : source ? 'Original challenge' : 'Community challenges'}</Tape>
+      {!scoped && <CommunityGuide />}
       {(scoped || view !== 'Explore') && <a href="#/challenge" className="underline">Create a challenge</a>}
     </div>
     {!scoped && view === 'Explore' && <WeeklyChallenge />}
@@ -157,21 +159,7 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
       {creator && (items.length > 0 || save.following.includes(creator)) && <Follow handle={creator} />}
       {creator && items.length > 0 && <ShareText label="Share creator page" text={appLink() + '#/creator/' + creator} />}
     </div>}
-    {!scoped && <><details className="rounded-xl bg-panel px-4 py-2">
-      <summary className="cursor-pointer py-2 font-semibold">How Community works</summary>
-      <div className="mb-2 flex max-w-prose flex-col gap-3">
-        <p>Play as a guest. The daily bonus is extra practice and never changes your five-round Daily Practice score or streak.</p>
-        <p>Weekly challenges run Monday through Sunday on your device. Finish the three rounds to earn a pin. Your Daily Practice streak stays separate. You can still play an older link for practice.</p>
-        <p>Each segment marks one round. Finish a challenge to earn its Complete stamp. A replay starts a fresh row of segments and keeps your stamp while the result is in Recent.</p>
-        <p>Keep up to 40 links in Favorites. Recent tracks your last 60 challenges, including unfinished ones. When a challenge drops out of Recent, its scores go with it. Guest progress stays in this browser.</p>
-        <p>Follow up to 20 creators from their public pages. Only you can see your list. Search and filters cover loaded sets. Choose Load more challenges to check older listings.</p>
-        <p>Use Add to collection to group challenges in your own order. Open Collections to play the next unfinished set or share a copy. Anyone with the link can play all its sets, even private ones.</p>
-        <p>Choose a creator’s alias to see their public sets. Remix appears when they allow copies in the editor. Sign in before editing if you want to save your copy. Direct links carry the playable challenge. Public listings also link back to the original.</p>
-        <p>Sign in and choose React to this challenge on a published card or its results page. Choose one reaction, then change or remove it whenever you like. Creators see counts without names under Creator badges.</p>
-        <p>Once a reviewer approves your work, open <a className="underline" href="#/creator-badges">Creator badges</a> to see which badges you’ve earned. Anonymous challenges count too.</p>
-        <p>To publish, sign in before creating, save your challenge, then choose Share with Community. A reviewer checks it before it appears. Use Refresh sharing status in Saved challenges to check the decision. You can withdraw it later. Anyone who already has the link can still play.</p>
-      </div>
-    </details>
+    {!scoped && <>
     <div className="flex flex-wrap gap-2">
       {(following ? ['Explore'] : ['Explore', 'For you', 'Favorites', 'Recent']).map(v => <button key={v} aria-pressed={view === v}
         className={view === v ? link : field} onClick={() => { if (following) location.hash = '#/community'; else setView(v) }}>{v}</button>)}
