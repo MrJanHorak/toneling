@@ -16,7 +16,7 @@ function sameData(input: unknown, parsed: unknown): boolean {
 export function readBackup(text: string): SaveData {
   const data = JSON.parse(text)
   if (data?.version !== 1) throw Error('Unsupported backup')
-  for (const key of ['favorites', 'following', 'collections']) {
+  for (const key of ['favorites', 'following', 'collections', 'weeks']) {
     if (!Object.hasOwn(data, key)) data[key] = []
   }
   const parsed = parseSave(text)

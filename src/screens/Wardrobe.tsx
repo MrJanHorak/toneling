@@ -1,3 +1,5 @@
+import { Badge } from '../components/Badge'
+import { badgeBook } from '../state/badges'
 import { useState } from 'react'
 import { Outfit } from '../components/Accessories'
 import { Toneling } from '../components/Toneling'
@@ -22,30 +24,40 @@ function progress(save: SaveData) {
 // Compare with the start of this visit, so old unlocks never trigger a celebration on load.
 export function UnlockNotice() {
   const save = useSave()
-  const [initial] = useState(() => lookIds.filter(id => canWear(save, id)))
-  const earned = lookIds.filter(id => !initial.includes(id) && canWear(save, id))
-  const [dismissed, setDismissed] = useState<typeof earned>([])
-  const fresh = earned.filter(id => !dismissed.includes(id))
+  const { achievements, weeklyPins } = badgeBook(save)
+  const earned = [
+    ...lookIds.filter(id => canWear(save, id)).map(id => ({ name: looks[id].name, art:
+      <Outfit.Provider value={id}><Toneling mood="happy" className="w-16" /></Outfit.Provider>, badge: false })),
+    ...achievements.flatMap(({ title, value, target }, index) => value >= target ? [{
+      name: title, art: <Badge index={weeklyPins.length + index} className="w-16" />, badge: true,
+    }] : []),
+  ]
+  const [seen, setSeen] = useState(() => earned.map(item => item.name))
+  const fresh = earned.filter(item => !seen.includes(item.name))
   const latest = fresh.at(-1)
   if (!latest) return null
   return <aside className="flex flex-wrap items-center gap-3 rounded-2xl border border-key bg-panel px-4 py-2">
-    <Outfit.Provider value={latest}>
-      <Toneling mood="happy" className="w-16" />
-    </Outfit.Provider>
+    {latest.art}
     <div className="mr-auto">
-      <p role="status" className="font-bold text-key">Unlocked · {fresh.map(id => looks[id].name).join(', ')}</p>
-      <a className="inline-flex min-h-11 items-center underline" href="#/wardrobe">Dress Toneling</a>
+      <p role="status" className="font-bold text-key">Unlocked · {fresh.map(item => item.name).join(', ')}</p>
+      <div className="flex flex-wrap gap-x-4">
+        {fresh.some(item => item.badge) && <a className="inline-flex min-h-11 items-center underline" href="#/badges">My badges</a>}
+        {fresh.some(item => !item.badge) && <a className="inline-flex min-h-11 items-center underline" href="#/wardrobe">Dress Toneling</a>}
+      </div>
     </div>
-    <Button variant="quiet" onClick={() => setDismissed(earned)}>Dismiss</Button>
+    <Button variant="quiet" onClick={() => setSeen(earned.map(item => item.name))}>Dismiss</Button>
   </aside>
 }
 
 export function WardrobeLink() {
   const save = useSave()
-  return <a href="#/wardrobe" className="inline-flex min-h-11 flex-wrap items-center gap-x-2 text-sm">
-    <span className="font-bold text-key underline">Dress Toneling</span>
-    <span className="text-muted">{progress(save)}</span>
-  </a>
+  return <div className="flex flex-wrap items-center gap-x-4 text-sm">
+    <a href="#/wardrobe" className="inline-flex min-h-11 flex-wrap items-center gap-x-2">
+      <span className="font-bold text-key underline">Dress Toneling</span>
+      <span className="text-muted">{progress(save)}</span>
+    </a>
+    <a className="inline-flex min-h-11 items-center underline" href="#/badges">My badges</a>
+  </div>
 }
 
 export function Wardrobe() {

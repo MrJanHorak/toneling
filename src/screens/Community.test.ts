@@ -1,3 +1,7 @@
+import { Badges, WeeklyReward } from './Badges'
+import { weekly } from '../game/weekly'
+import { localDay } from '../game/daily'
+import { readBackup } from '../state/backup'
 import { Collections, NextSet } from './Collections'
 import { collectionPath } from '../state/discovery'
 import { createElement } from 'react'
@@ -83,4 +87,26 @@ it('shows round progress and keeps the completion stamp during a replay', () => 
   expect(practice).toContain('Replay 0/3')
   expect(practice).toContain('✓ Complete')
   expect(practice).toContain('aria-hidden="true"')
+})
+
+it('shows weekly progress, preserves earned badges and identifies practice links', () => {
+  const week = weekly(localDay())
+  const one = withAssignmentRound(defaultSave(), week.code, 0, localDay())
+  vi.mocked(useSave).mockReturnValue(one)
+  const gallery = renderToStaticMarkup(createElement(Community))
+  expect(gallery).toContain('#/a/' + week.code)
+  expect(gallery).toContain('Continue · 1/3')
+  const finished = withAssignmentRound(withAssignmentRound(one, week.code, 0, localDay()), week.code, 0, localDay())
+  vi.mocked(useSave).mockReturnValue(readBackup(JSON.stringify(finished)))
+  expect(renderToStaticMarkup(createElement(Badges))).toContain('2 of 12 earned')
+  expect(renderToStaticMarkup(createElement(WeeklyReward, { code: week.code }))).toContain('pin earned')
+  const old = weekly(new Date(Date.parse(week.monday) - 604800000).toISOString().slice(0, 10))
+  expect(renderToStaticMarkup(createElement(Assigned, { code: old.code }))).toContain('practice only')
+})
+
+it('rewards different weeks of the same theme without duplicating pins', () => {
+  const save = defaultSave()
+  save.weeks = ['2026-12-28', '2026-11-16', '2026-10-05', '2026-08-24']
+  vi.mocked(useSave).mockReturnValue(save)
+  expect(renderToStaticMarkup(createElement(Badges))).toContain('2 of 12 earned · 4 weeks completed')
 })

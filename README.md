@@ -71,6 +71,18 @@ The daily bonus is separate from Daily Practice. It never affects streaks or dai
 
 Daily Practice keeps the five original rounds. Key and map warmth feedback starts after two misses. Daily melody attempts mark mistakes without indicating pitch direction or offering the skeleton. Free practice retains its teaching hints.
 
+### Weekly challenge and badges
+
+![Six weekly pins and six achievement medals](docs/toneling-badges.png)
+
+Every Monday, **Community** offers a new three-round studio challenge and a matching prompt for creators. Everyone playing that week gets the same set. **Share challenge** sends the playable link without sharing your score or badges.
+
+- Finish by Sunday on your device to earn a pin at any score. This is extra practice and leaves your Daily Practice streak alone.
+- The six themes repeat with new rounds. Each week counts once, even when you replay. The same theme earns one pin in your collection. Older links still work for practice.
+- Open **My badges** from Home, Community or Account to see progress toward six pins and six achievement medals. Medals recognize your first completed challenge, all eight scored skills, three completed lessons, a seven-day best streak, four different weeks and a full pin collection.
+
+The game remembers the most recent 520 completed weeks separately from Recent. Guest badges stay in this browser. Signed-in badges follow your account. Older backups start with an empty weekly history and receive medals for existing progress.
+
 ### Build a challenge
 
 In **Create**, choose **Mode**, then **Level** for each part. Use the round controls and **Add a part** to mix up to 20 rounds. Try the link with **Try it yourself**. If you want to keep a private copy, sign in before building.
@@ -148,7 +160,7 @@ The account and rules flow still needs live-project and real-device testing. Fir
 
 ## Back up and restore progress
 
-Guests can open **Back up or restore guest progress** at the bottom of Home. Signed-in players use **Account → Back up or restore account progress**. Download the JSON file and keep it private. It includes settings, practice and lesson records, streaks, recent challenge links, results, favorites, followed aliases, collections and wardrobe progress. Saved creator challenges and publication status stay in your library. Tap and clap calibration stay on the current device.
+Guests can open **Back up or restore guest progress** at the bottom of Home. Signed-in players use **Account → Back up or restore account progress**. Download the JSON file and keep it private. It includes settings, practice and lesson records, streaks, recent challenge links, results, favorites, followed aliases, collections, completed weeks and wardrobe progress. Saved creator challenges and publication status stay in your library. Tap and clap calibration stay on the current device.
 
 1. Choose a trusted Toneling progress file or an unsaved-progress download (up to 2 MB). Review the current and backup summaries. Selecting a file changes nothing.
 2. Choose **Cancel** to keep the current progress. To restore, choose **Replace guest progress** or **Replace account progress**. This replaces progress without merging. The app starts a download of the previous progress first. Keep a separate backup if your browser blocks downloads.

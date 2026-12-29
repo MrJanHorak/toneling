@@ -1,3 +1,4 @@
+import { creditWeek, parseWeeks } from '../game/weekly'
 import { canWear, type Look } from './wardrobe'
 import { parseFollowing, parseCollections, type Collection } from './discovery'
 import { decodeAssignment, roundCount } from '../game/assignment'
@@ -27,6 +28,7 @@ export const COMEBACKS = 2
 
 export interface SaveData {
   version: 1
+  weeks: string[]
   look: Look
   finishedChallenge: boolean
   settings: Settings
@@ -75,6 +77,7 @@ const bySkill = <T,>(value: (skill: ScoredSkill) => T) =>
 
 export const defaultSave = (): SaveData => ({
   version: 1,
+  weeks: [],
   look: 'classic',
   finishedChallenge: false,
   settings: {
@@ -151,6 +154,7 @@ export function parseSave(text: string | null): SaveData {
   })
   const save: SaveData = {
     version: 1,
+    weeks: parseWeeks(raw.weeks),
     look: 'classic',
     finishedChallenge: raw.finishedChallenge === true,
     settings: {
@@ -269,10 +273,11 @@ function completed(entry: AssignmentProgress) {
   return !!item && entry.totals.length === roundCount(item.parts)
 }
 
-export function withAssignmentRound(data: SaveData, code: string, total: number): SaveData {
+export function withAssignmentRound(data: SaveData, code: string, total: number, day?: string): SaveData {
   const entry = { code, totals: [...assignmentTotals(data, code), total] }
   return {
     ...data, finishedChallenge: data.finishedChallenge || completed(entry),
+    weeks: day && completed(entry) ? creditWeek(data.weeks, code, day) : data.weeks,
     assignments: [entry, ...data.assignments.filter((a) => a.code !== code)].slice(0, ASSIGNMENTS),
   }
 }
@@ -299,7 +304,7 @@ export function dueSpots(data: SaveData, kind: SpotKind): string[] {
 
 export const sum = (scores: readonly number[]) => scores.reduce((a, b) => a + b, 0)
 
-export function replayChallenge(data: SaveData, code: string, score?: number): SaveData {
+export function replayChallenge(data: SaveData, code: string, score?: number, day?: string): SaveData {
   const entry = data.assignments.find(a => a.code === code)
   const assignment = decodeAssignment(code)
   if (!entry || !assignment || entry.totals.length !== roundCount(assignment.parts)) return data
@@ -307,5 +312,6 @@ export function replayChallenge(data: SaveData, code: string, score?: number): S
   if (score !== undefined && (!entry.replay || previous.length >= entry.totals.length)) return data
   const replay = score === undefined ? [] : [...previous, score]
   const best = Math.max(entry.best ?? sum(entry.totals), replay.length === entry.totals.length ? sum(replay) : 0)
-  return { ...data, assignments: [{ ...entry, best, replay }, ...data.assignments.filter(a => a.code !== code)] }
+  const weeks = day && replay.length === entry.totals.length ? creditWeek(data.weeks, code, day) : data.weeks
+  return { ...data, weeks, assignments: [{ ...entry, best, replay }, ...data.assignments.filter(a => a.code !== code)] }
 }

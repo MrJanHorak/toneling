@@ -1,3 +1,4 @@
+import { WeeklyChallenge } from './Badges'
 import { ChallengeArt, RoundStrip } from '../components/ChallengeArt'
 import { Collect } from './Collections'
 import { MAX_FOLLOWING } from '../state/discovery'
@@ -9,7 +10,7 @@ import { useAccount } from '../account/account'
 import { Button } from '../components/ui'
 import { useEffect, useState } from 'react'
 import { decodeAssignment, roundCount } from '../game/assignment'
-import { bonus, suggestions, requiresMic, starters, weeklyTheme } from '../game/community'
+import { bonus, suggestions, requiresMic, starters } from '../game/community'
 import { localDay } from '../game/daily'
 import { updateSave, useSave } from '../state/store'
 import { sum } from '../state/save'
@@ -147,14 +148,7 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
       <Tape as="h1" className="max-w-full text-3xl wrap-break-word">{creator ? '@' + creator : source ? 'Original challenge' : 'Community challenges'}</Tape>
       {(scoped || view !== 'Explore') && <a href="#/challenge" className="underline">Create a challenge</a>}
     </div>
-    {!scoped && view === 'Explore' && <section className="flex items-center gap-3 rounded-2xl bg-panel px-4 py-3 sm:gap-6">
-      <ChallengeArt kind="studio" className="w-1/4 max-w-36 shrink-0" />
-      <div>
-        <h2 className="font-tape text-2xl text-sequence">This week’s creator prompt</h2>
-        <p className="text-pretty sm:text-lg">{weeklyTheme(day)}</p>
-        <a className="inline-flex min-h-11 items-center font-semibold underline" href="#/challenge">Create a challenge →</a>
-      </div>
-    </section>}
+    {!scoped && view === 'Explore' && <WeeklyChallenge />}
     {scoped && <div className="flex flex-wrap items-center gap-3">
       <a href="#/community" className="underline">Back to Community</a>
       {creator && <p>Public challenges by this creator</p>}
@@ -165,6 +159,7 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
       <summary className="cursor-pointer py-2 font-semibold">How Community works</summary>
       <div className="mb-2 flex max-w-prose flex-col gap-3">
         <p>Play as a guest. The daily bonus is extra practice and never changes your five-round Daily Practice score or streak.</p>
+        <p>Weekly challenges run Monday through Sunday on your device. Finish the three rounds to earn a pin. Your Daily Practice streak stays separate. You can still play an older link for practice.</p>
         <p>Each segment marks one round. Finish a challenge to earn its Complete stamp. A replay starts a fresh row of segments and keeps your stamp while the result is in Recent.</p>
         <p>Keep up to 40 links in Favorites. Recent tracks your last 60 challenges, including unfinished ones. When a challenge drops out of Recent, its scores go with it. Guest progress stays in this browser.</p>
         <p>Follow up to 20 creators from their public pages. Only you can see your list. Search and filters cover loaded sets. Choose Load more challenges to check older listings.</p>

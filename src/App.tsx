@@ -1,3 +1,4 @@
+import { Badges } from './screens/Badges'
 import { Outfit } from './components/Accessories'
 import { UnlockNotice, Wardrobe } from './screens/Wardrobe'
 import { useSave } from './state/store'
@@ -40,7 +41,7 @@ function Game() {
   const community = collections || route === 'community' || route === 'following' || !!creator || !!original
   const challengeBuilder = route === 'challenge' || route === 'teach' || !!remix
   const soundReady = status === 'ready' || status === 'interrupted'
-  const showPowerOn = !soundReady && route !== 'account' && route !== 'wardrobe' && !challengeBuilder && !community
+  const showPowerOn = !soundReady && route !== 'account' && route !== 'badges' && route !== 'wardrobe' && !challengeBuilder && !community
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-5 px-4 pt-4 pb-10 sm:px-6">
@@ -70,6 +71,7 @@ function Game() {
       )}
       <Outfit.Provider value={look}>
         {showPowerOn ? <PowerOn status={status} />
+          : route === 'badges' ? <Badges />
           : route === 'wardrobe' ? <Wardrobe />
           : route === 'daily' ? <Daily />
           : route === 'account' ? <Account />

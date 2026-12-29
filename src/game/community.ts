@@ -1,3 +1,4 @@
+import { weekly } from './weekly'
 import { spotKindOf } from './make'
 import { dueSpots, type SaveData } from '../state/save'
 import { decodeAssignment, roundCount } from './assignment'
@@ -27,17 +28,7 @@ export function requiresMic(code: string) {
   return !!decodeAssignment(code)?.parts.some(p => p.custom?.kind === 'sing')
 }
 
-const themes = [
-  'Write a melody using only three notes.',
-  'Build a rhythm with an unexpected rest.',
-  'Create a three-round warm-up for beginners.',
-  'Change just one note and see who notices.',
-  'Build a rhythm challenge in 6/8.',
-  'Make a melody that sounds like a question.',
-]
-
-export const weeklyTheme = (day: string) =>
-  themes[Math.floor(Math.abs(daysBetween('2020-01-06', day)) / 7) % themes.length]!
+export const weeklyTheme = (day: string) => weekly(day).prompt
 
 export function recommended(code: string, save: SaveData) {
   return decodeAssignment(code)?.parts.some(part => {

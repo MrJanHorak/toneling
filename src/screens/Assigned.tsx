@@ -1,3 +1,5 @@
+import { WeeklyReward } from './Badges'
+import { localDay } from '../game/daily'
 import { Collect, NextSet } from './Collections'
 import { requiresMic } from '../game/community'
 import { Favorite } from '../components/Favorite'
@@ -34,6 +36,7 @@ function Summary({ code, title, prompts, totals, first, best }: { code: string; 
           <span className="text-5xl font-bold">{formatPoints(totals.reduce((a, b) => a + b, 0))}</span>
           <span className="text-muted"> / {formatPoints(prompts.length * MAX_ROUND)}</span>
         </p>
+        {code.startsWith('1.week') && <WeeklyReward code={code} />}
         <p>{first === totals ? 'First attempt' : 'Practice replay'} · Personal best {formatPoints(best)}</p>
         {first !== totals && <p>First attempt {formatPoints(sum(first))}</p>}
         <p className="text-sm text-muted">Practice replays update your best. Your shared result and skill records stay the same.</p>
@@ -77,6 +80,7 @@ function Play({ code, assignment }: { code: string; assignment: Assignment }) {
             <p className="text-pretty">
               This challenge has {prompts.length} {prompts.length === 1 ? 'round' : 'rounds'}. Finish a round to save your place. Your first result is the one you can share. Replay afterward to improve your personal best.
             </p>
+            {code.startsWith('1.week') && <WeeklyReward code={code} preview />}
             {requiresMic(code) && <p className="font-semibold">You’ll need a microphone for Sing It Back.</p>}
             <Favorite code={code} />
             <Collect code={code} />
@@ -106,11 +110,11 @@ function Play({ code, assignment }: { code: string; assignment: Assignment }) {
       onScored={(result, index) => {
         if (record?.replay) {
           if (getSave().assignments.find(a => a.code === code)?.replay?.length !== index) return false
-          updateSave(data => replayChallenge(data, code, result.total))
+          updateSave(data => replayChallenge(data, code, result.total, localDay()))
           return true
         }
         if (assignmentTotals(getSave(), code).length !== index) return false
-        updateSave((data) => withAssignmentRound(withRound(data, result), code, result.total))
+        updateSave((data) => withAssignmentRound(withRound(data, result), code, result.total, localDay()))
         return true
       }}
       summary={<Summary code={code} first={first} best={record?.best ?? sum(first)} title={assignment.title} prompts={prompts} totals={totals} />}

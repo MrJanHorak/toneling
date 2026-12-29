@@ -52,7 +52,7 @@ export function ProgressBackup() {
   return <details className="rounded-xl bg-panel p-4 ring-1 ring-line">
     <summary className="cursor-pointer font-semibold">Back up or restore {target} progress</summary>
     <div className="mt-4 flex flex-col items-start gap-3">
-      <p>Includes settings, lesson and practice progress, wardrobe, favorites, follows, collections and recent challenge links. Keep the file private. Your creator library and device calibration stay separate. Restore only files you trust.</p>
+      <p>Includes settings, lesson and practice progress, wardrobe, weekly badges, favorites, follows, collections and recent challenge links. Keep the file private. Your creator library and device calibration stay separate. Restore only files you trust.</p>
       <Button onClick={() => downloadProgress(save, filename)}>Download progress</Button>
       {synced ? <label className="flex w-full flex-col gap-2">
         Preview a backup or an unsaved progress download
