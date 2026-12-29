@@ -1,3 +1,4 @@
+import { isFive } from './pitchFive'
 import { computeDifficulty } from './difficulty'
 import { createRng } from './rng'
 import { minIoiBeats, onsetBeats } from './rhythm'
@@ -12,6 +13,7 @@ export const melodyKeys: MusicalKey[] = Array.from({ length: 24 }, (_, i) => ({
 }))
 
 export type CustomMusic =
+  | { kind: 'five'; pitches: number[] }
   | { kind: 'rhythm'; bpm: number; beats: number[] }
   | { kind: 'melody'; bpm: number; notes: number[]; lengths: number[]; scale?: number; rests?: number[] }
   | { kind: 'odd-rhythm'; bpm: number; beats: number[]; changedBeat: number; changedMask: number }
@@ -21,6 +23,7 @@ export type CustomMusic =
   | { kind: 'sing'; bpm: number; notes: number[]; lengths: number[]; scale?: number; rests?: number[] }
 
 export type CreatedPrompt =
+  | { skill: 'sequence'; custom: 'five'; id: string; pitches: number[] }
   | { skill: 'rhythm'; custom: 'tempo'; id: string; bpm: number; rhythm: RhythmPrompt }
   | { skill: 'tuner'; custom: 'tuner'; id: string; bpm: number; offset: number; melody: SequencePrompt }
   | { skill: 'sequence'; custom: 'sing'; id: string; bpm: number; melody: SequencePrompt }
@@ -37,6 +40,7 @@ const melody = (notes: unknown, lengths: unknown): notes is number[] =>
 export function validCustom(value: unknown): value is CustomMusic {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const music = value as Record<string, unknown>
+  if (music.kind === 'five') return isFive(music.pitches)
   if (!integer(music.bpm, 60, 160)) return false
   if (music.scale !== undefined && !integer(music.scale, 0, melodyKeys.length - 1)) return false
   if (music.rests !== undefined && (!Array.isArray(music.notes) || !Array.isArray(music.rests)
@@ -58,6 +62,7 @@ export function validCustom(value: unknown): value is CustomMusic {
 }
 
 export function customPrompt(music: CustomMusic, id: string): RhythmPrompt | SequencePrompt | OddPrompt | CreatedPrompt {
+  if (music.kind === 'five') return { skill: 'sequence', custom: 'five', id, pitches: music.pitches }
   const { bpm } = music
   if (music.kind === 'tempo') {
     const rhythm = customPrompt({ ...music, kind: 'rhythm' }, id)

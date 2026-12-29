@@ -10,6 +10,7 @@ import { UnmaskRound } from './UnmaskRound'
 import { RoundHelp } from './RoundHelp'
 import { CreatedSingRound, CreatedTempoRound, CreatedTunerRound } from './CreatedRound'
 
+const PitchFiveRound = lazy(() => import('./PitchFiveRound').then(m => ({ default: m.PitchFiveRound })))
 const AtlasRound = lazy(() => import('./AtlasRound').then(m => ({ default: m.AtlasRound })))
 
 interface Props {
@@ -22,6 +23,7 @@ interface Props {
 function RoundContent({ prompt, onScored, tempo }: Props) {
   if ('custom' in prompt) {
     switch (prompt.custom) {
+      case 'five': return <Suspense fallback={<p>Loading piano...</p>}><PitchFiveRound id={prompt.id} answer={prompt.pitches} onScored={onScored} /></Suspense>
       case 'tempo': return <CreatedTempoRound prompt={prompt} onScored={onScored} />
       case 'tuner': return <CreatedTunerRound prompt={prompt} onScored={onScored} />
       case 'sing': return <CreatedSingRound prompt={prompt} onScored={onScored} />

@@ -7,6 +7,11 @@ import { roundName } from '../screens/skills'
 function instructions(prompt: ChallengePrompt): string[] {
   if ('custom' in prompt) {
     switch (prompt.custom) {
+      case 'five': return [
+        'Listen to five notes and enter them in order. Use the octave buttons to reach every key from A0 to C8. C4 is middle C.',
+        'Tap a slot to replace a note. Compare your guess with the puzzle, then check it. Each answer note counts once, with exact keys matched first.',
+        'Solve in five guesses. Earn 5,000 points on the first try, then 1,000 fewer per extra guess. An unsolved puzzle scores zero.',
+      ]
       case 'tempo': return ['Play the creator’s rhythm and listen for its steady beat.', 'Set the tempo dial and use Hear my tempo to compare.', 'Lock in your guess to reveal the creator’s BPM.']
       case 'tuner': return ['Hear the creator’s melody at its original pitch.', 'Play the shifted melody and move the pitch slider until it matches.', 'Check the tuning. You have up to three tries.']
       case 'sing': return ['Play the creator’s melody and remember the notes in order.', 'Turn on your microphone, press Start singing, and sing each note long enough to register. Leave a short gap between repeated notes.', 'Check your singing after every note is captured. This round scores the note sequence, not timing.']

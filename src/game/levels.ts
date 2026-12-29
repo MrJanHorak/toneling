@@ -63,6 +63,7 @@ export const LEVEL_CHOICES: Record<Skill, readonly LevelChoice[]> = {
   ), { code: 'pulse', label: 'Keep the Beat', levels: { rhythmLevel: 1, meter: 'simple' } }],
   sequence: [
     ...choices('sequenceTier'),
+    { code: 'five', label: 'Pitch Five', levels: {} },
     { code: 'gap', label: 'Missing Note', levels: { sequenceTier: 2 } },
     { code: 'memory', label: 'Musical Memory', levels: { sequenceTier: 2 } },
   ],

@@ -1,3 +1,4 @@
+import { FIVE_COUNT, puzzleCode, puzzleIndex } from '../game/pitchFive'
 import { ReactToChallenge } from '../components/Reactions'
 import { WeeklyReward } from './Badges'
 import { localDay } from '../game/daily'
@@ -20,13 +21,21 @@ import { getSave, updateSave, useSave } from '../state/store'
 import { Run } from './Run'
 import { SKILLS } from './skills'
 
+function bankIndex(code: string) {
+  const seed = code.split('.')[1] ?? ''
+  if (!seed.startsWith('pfive')) return null
+  const index = puzzleIndex(seed, 0)
+  return code === puzzleCode(index) ? index : null
+}
+
 const customNames = {
-  melody: 'Written melody', rhythm: 'Written rhythm', 'odd-melody': 'Melody odd-one-out',
+  five: 'Pitch Five', melody: 'Written melody', rhythm: 'Written rhythm', 'odd-melody': 'Melody odd-one-out',
   'odd-rhythm': 'Rhythm odd-one-out', tempo: 'Guess the Tempo', tuner: 'Tune the Melody', sing: 'Sing It Back',
 }
 
 function Summary({ code, listingId, title, prompts, totals, first, best }: { listingId?: string; code: string; first: number[]; best: number; title: string; prompts: readonly ChallengePrompt[]; totals: readonly number[] }) {
   const [name, setName] = useState('')
+  const puzzle = bankIndex(code)
   return (
     <section className="flex flex-col items-center gap-6 rounded-2xl bg-panel p-5 sm:p-10">
       <ChallengeArt kind="trophy" className="w-40" />
@@ -40,6 +49,8 @@ function Summary({ code, listingId, title, prompts, totals, first, best }: { lis
         {first !== totals && <p>First attempt {formatPoints(sum(first))}</p>}
         <p className="text-sm text-muted">Practice replays update your best. Your shared result and skill records stay the same.</p>
         <Button variant="primary" onClick={() => updateSave(data => replayChallenge(data, code))}>Play again</Button>
+        {puzzle !== null && <a className="inline-flex min-h-11 items-center justify-center rounded-lg bg-raised font-bold"
+          href={'#/a/' + puzzleCode((puzzle + 1) % FIVE_COUNT)}>Next Pitch Five puzzle</a>}
         {listingId && <ReactToChallenge target={{ id: listingId, code }} />}
         <Favorite code={code} />
         <Collect code={code} />
@@ -67,7 +78,7 @@ function Play({ code, listingId, assignment }: { listingId?: string; code: strin
   const first = assignmentTotals(save, code)
   const record = save.assignments.find(a => a.code === code)
   const totals = record?.replay ?? first
-  const [started, setStarted] = useState(first.length >= prompts.length)
+  const [started, setStarted] = useState(first.length >= prompts.length || bankIndex(code) !== null)
   const title = assignment.title || 'Your challenge'
 
   if (!started) {

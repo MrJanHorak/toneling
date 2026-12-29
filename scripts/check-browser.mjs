@@ -161,6 +161,27 @@ try {
   await button('Remove favorite').waitFor()
   await button('Explore').tap()
   console.log('Guest collection and favorite survived reload')
+  const fiveData = { title: 'Five test', seed: 'test', parts: [
+    { skill: 'sequence', level: 'custom', count: 1, custom: { kind: 'five', pitches: [21, 108, 60, 61, 60] } },
+  ] }
+  await page.goto(base + '#/a/2.' + Buffer.from(JSON.stringify(fiveData)).toString('base64url'))
+  await button('Turn sound on').tap()
+  await button('Start').tap()
+  await button('Hear five notes').tap()
+  for (const key of ['Octave 0', 'A0', 'Octave 8', 'C8', 'Octave 4', 'C4', 'C#4', 'D4']) {
+    await button(key).tap()
+  }
+  await button('Check guess').tap()
+  await page.getByText('Guess 2 of 5').waitFor()
+  await page.reload()
+  await button('Turn sound on').tap()
+  await button('Start').tap()
+  await page.getByText('Guess 2 of 5').waitFor()
+  await button('Hear five notes').tap()
+  await button('C4').tap()
+  await button('Check guess').tap()
+  await page.getByText('Solved in 2 of 5').waitFor()
+  console.log('Pitch Five solved across all octaves')
   console.log('Browser issues', errors)
   assert.deepEqual(errors, [])
 } finally {

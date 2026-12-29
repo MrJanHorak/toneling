@@ -1,3 +1,5 @@
+import { FiveEditor } from '../components/FivePiano'
+import { pitchPuzzle } from '../game/pitchFive'
 import { usePlayer } from '../audio/usePlayer'
 import { TapPattern } from './TapPattern'
 import { useState } from 'react'
@@ -9,6 +11,7 @@ import { MAX_NOTES, melodyKeys, customPrompt, validCustom, type CustomMusic } fr
 import { MelodyStaffEditor, staffNames } from './MelodyStaffEditor'
 
 export const starterMusic: Record<CustomMusic['kind'], CustomMusic> = {
+  five: { kind: 'five', pitches: pitchPuzzle(0) },
   rhythm: { kind: 'rhythm', bpm: 96, beats: [1, 5, 3, 5] },
   melody: { kind: 'melody', bpm: 100, notes: [1, 2, 3, 1], lengths: [1, 1, 1, 2] },
   'odd-rhythm': { kind: 'odd-rhythm', bpm: 96, beats: [1, 5, 3, 5], changedBeat: 1, changedMask: 7 },
@@ -21,6 +24,11 @@ export const starterMusic: Record<CustomMusic['kind'], CustomMusic> = {
 const inputStyle = 'min-h-11 rounded-lg bg-raised px-2 text-cream ring-1 ring-line ring-inset'
 
 export function CustomMusicEditor({ value, onChange }: { value: CustomMusic; onChange: (value: CustomMusic) => void }) {
+  if (value.kind === 'five') return <FiveEditor notes={value.pitches} change={pitches => onChange({ kind: 'five', pitches })} />
+  return <MusicEditor value={value} onChange={onChange} />
+}
+
+function MusicEditor({ value, onChange }: { value: Exclude<CustomMusic, { kind: 'five' }>; onChange: (value: CustomMusic) => void }) {
   const { play, playing, stop } = usePlayer<'preview'>()
   const scale = 'notes' in value ? value.scale ?? 0 : 0
   const names = staffNames(scale)
@@ -34,6 +42,7 @@ export function CustomMusicEditor({ value, onChange }: { value: CustomMusic; onC
     const prompt = customPrompt(value, 'preview')
     engine.stop()
     if ('custom' in prompt) {
+      if (prompt.custom === 'five') return
       if (prompt.custom === 'tempo') play('preview', rhythmScore(prompt.rhythm, { withPattern: true }))
       else play('preview', sequenceScore(prompt.melody), prompt.custom === 'tuner' ? { detune: prompt.offset } : undefined)
     } else if (prompt.skill === 'rhythm') play('preview', rhythmScore(prompt, { withPattern: true }))

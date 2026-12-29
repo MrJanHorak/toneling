@@ -29,7 +29,7 @@ describe('assignment links', () => {
     expect(codes).toEqual({
       key: '1 2 3',
       rhythm: '1mixed 1simple 1compound 2mixed 2simple 2compound 3mixed 3simple 3compound pulse',
-      sequence: '0 1 2 3 gap memory',
+      sequence: '0 1 2 3 five gap memory',
       unmask: '1 2 3',
       atlas: '',
       tuner: '1 2 3',

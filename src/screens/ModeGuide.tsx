@@ -10,6 +10,7 @@ const colors: Record<Skill, string> = {
 
 const variations = {
   sequence: <>
+    <p>Choose <strong>Pitch Five</strong> for five guesses on an 88-key piano. For your own puzzle, choose <strong>Pitch Five · Write five notes</strong> under Mode.</p>
     <p><strong>Missing Note</strong> asks players to fill a gap in a melody.</p>
     <p>For <strong>Musical Memory</strong>, set six rounds in one part to grow a melody from three notes to eight.</p>
   </>,

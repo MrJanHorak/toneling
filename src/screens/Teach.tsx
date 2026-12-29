@@ -114,7 +114,7 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
                   const kind = e.target.value.replace(/^custom-/, '')
                   if (e.target.value.startsWith('custom-')) {
                     const custom = structuredClone(starterMusic[kind as CustomMusic['kind']])
-                    change(p.id, { custom, skill: kind === 'rhythm' || kind === 'tempo' ? 'rhythm' : kind === 'melody' || kind === 'sing' ? 'sequence' : kind === 'tuner' ? 'tuner' : 'odd', level: 'custom', count: 1 })
+                    change(p.id, { custom, skill: kind === 'rhythm' || kind === 'tempo' ? 'rhythm' : kind === 'melody' || kind === 'sing' || kind === 'five' ? 'sequence' : kind === 'tuner' ? 'tuner' : 'odd', level: 'custom', count: 1 })
                   } else {
                     const skill = kind as Skill
                     change(p.id, { custom: undefined, skill, level: LEVEL_CHOICES[skill][0]!.code })
@@ -122,6 +122,7 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
                 }}
               >
                 {SKILL_IDS.map((id) => <option key={id} value={id}>{SKILLS[id].name}</option>)}
+                <option value="custom-five">Pitch Five · Write five notes</option>
                 <option value="custom-melody">Write a melody</option>
                 <option value="custom-rhythm">Write a rhythm</option>
                 <option value="custom-odd-melody">Melody odd-one-out</option>

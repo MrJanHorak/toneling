@@ -1,3 +1,4 @@
+import { PitchFiveCard } from './PitchFiveCard'
 import { WardrobeLink } from './Wardrobe'
 import { ChallengeArt } from '../components/ChallengeArt'
 import { useAccount } from '../account/account'
@@ -109,6 +110,7 @@ export function Home() {
   return (
     <main className="flex flex-col gap-4">
       <DailyCard save={save} />
+      <PitchFiveCard />
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-panel p-5">
         <div>
           <Tape as="h2" className="self-start text-2xl">Learning path</Tape>

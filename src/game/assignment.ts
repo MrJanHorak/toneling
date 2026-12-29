@@ -1,3 +1,4 @@
+import { pitchPuzzle, puzzleIndex } from './pitchFive'
 import { listeningQuiz } from './odd'
 import { makeRhythmPrompt, makeSequencePrompt } from './prompts'
 import { createRng } from './rng'
@@ -64,7 +65,7 @@ export function decodeAssignment(code: string): Assignment | null {
       for (const part of parts as AssignmentPart[]) {
         if (!part || typeof part !== 'object' || !Number.isInteger(part.count) || part.count < 1 || part.count > MAX_ASSIGNED) return null
         if (part.custom) {
-        if (part.count !== 1 || part.level !== 'custom' || !validCustom(part.custom) || part.skill !== ({ rhythm: 'rhythm', melody: 'sequence', 'odd-rhythm': 'odd', 'odd-melody': 'odd', tempo: 'rhythm', tuner: 'tuner', sing: 'sequence' }[part.custom.kind])) return null
+        if (part.count !== 1 || part.level !== 'custom' || !validCustom(part.custom) || part.skill !== ({ rhythm: 'rhythm', melody: 'sequence', 'odd-rhythm': 'odd', 'odd-melody': 'odd', tempo: 'rhythm', tuner: 'tuner', sing: 'sequence', five: 'sequence' }[part.custom.kind])) return null
         } else if (!Object.hasOwn(LEVEL_CHOICES, part.skill) || !LEVEL_CHOICES[part.skill].some((choice) => choice.code === part.level)) return null
       }
       if (roundCount(parts) > MAX_ASSIGNED) return null
@@ -108,6 +109,7 @@ export function assignmentPrompts({ seed, parts }: Assignment): ChallengePrompt[
       const id = 'class:' + seed + ':' + index++
       if (part.custom) return customPrompt(part.custom, id)
       if (part.level === 'detect' || part.level === 'mistake') return listeningQuiz(id, part.level === 'detect')
+      if (part.level === 'five') return customPrompt({ kind: 'five', pitches: pitchPuzzle(puzzleIndex(seed, start + n)) }, id)
       if (part.level === 'pulse') return makeRhythmPrompt(id, 1, 'simple', undefined, true)
       if (part.level === 'gap') {
         const prompt = makeSequencePrompt(id, 2)

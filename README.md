@@ -89,6 +89,36 @@ Every Monday, **Community** offers a new three-round studio challenge and a matc
 
 The game remembers the most recent 520 completed weeks separately from Recent. Guest badges stay in this browser. Signed-in badges follow your account. Older backups start with an empty weekly history and receive medals for existing progress.
 
+### Pitch Five
+
+Hear five notes and find the keys in order within five guesses. Open **Pitch Five**
+on Home for today's puzzle or **Browse 1,200 puzzles** to pick a number. Try #1
+for a melodic phrase, #2 for broken chords and #3 for wide jumps. The three styles
+alternate throughout the bank. The daily pick changes at local midnight and cycles
+through all 1,200 puzzles independently of your Daily Practice streak.
+
+Switch octaves to reach every piano key from A0 to C8. C4 is middle C and # means
+sharp. Tap a slot to replace that note. Compare **Hear guess** with **Hear again**
+before you check. Checked guesses survive a reload in the same tab when browser
+storage is available. Each matching note in the answer counts once, with exact keys
+taking priority over matches in a different octave.
+
+| Tile | What to do |
+| --- | --- |
+| Green check | Keep this key in this spot. |
+| Gold horizontal arrow | Move this key to another spot. |
+| Blue vertical arrow | Keep the note name and spot, change the octave. |
+| Purple four-way arrow | Change both the spot and the octave. |
+| Gray cross | No unused match remains for this note name. |
+
+A first-guess solve earns 5,000 points. Each further guess costs 1,000 points.
+After five misses you see the answer and score zero. Replays are for practice.
+
+In **Create**, choose **Sequence & Contour → Pitch Five** for generated rounds
+or **Pitch Five · Write five notes** to compose a puzzle with the same keyboard.
+Preview it before sharing. Challenge links contain the exercise data, so use them
+for practice rather than secure assessment.
+
 ### Build a challenge
 
 In **Create**, open **Mode guide** for illustrated examples. Choose **Mode**, then **Level** for each generated part. Use the round controls and **Add a part** to mix up to 20 rounds. Give your challenge a title before saving, sharing or trying its link. For older untitled saves, use **Name a copy**, enter a title and save the copy. Old links still work. If you want to keep a private copy, sign in before building.
