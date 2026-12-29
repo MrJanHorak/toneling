@@ -1,7 +1,7 @@
 import { DailyMode } from '../rounds/DailyMode'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PastResults, ShareCard } from '../components/ShareCard'
-import { Toneling } from '../components/Toneling'
+import { ChallengeArt } from '../components/ChallengeArt'
 import { placeText, type AtlasPrompt } from '../game/atlas'
 import { dailyPrompts, localDay } from '../game/daily'
 import { activeStreak, dailyTotals, withDailyRound, withRound } from '../state/save'
@@ -14,7 +14,7 @@ function Summary({ result, earlier, finalTune }: { result: DailyResult; earlier:
   useEffect(() => { heading.current?.focus() }, [])
   return (
     <section className="flex flex-col items-center gap-6 rounded-2xl bg-panel p-5 sm:p-10">
-      <Toneling mood="happy" className="w-28" />
+      <ChallengeArt kind="trophy" className="w-40" />
       <h2 ref={heading} tabIndex={-1} className="text-center text-2xl font-semibold">Daily Practice complete</h2>
       <ShareCard result={result} />
       {finalTune && <div className="w-full max-w-md text-sm text-cream/90">

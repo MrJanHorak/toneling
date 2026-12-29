@@ -7,7 +7,7 @@ import { defaultSave, replayChallenge, withAssignmentRound } from '../state/save
 import { useSave } from '../state/store'
 import { Community } from './Community'
 import { Assigned } from './Assigned'
-import { weeklyTheme } from '../game/community'
+import { starters, weeklyTheme } from '../game/community'
 
 vi.mock('../account/account', () => ({ useAccount: () => ({ user: null }) }))
 vi.mock('../account/community', () => ({}))
@@ -66,4 +66,21 @@ it('keeps follows private and separates shared copies from editable collections'
   expect(shared).not.toContain('Delete collection')
   expect(shared).not.toContain('echo')
   expect(renderToStaticMarkup(createElement(Collections, { token: 'bad' }))).toContain('invalid or incomplete')
+})
+
+it('shows round progress and keeps the completion stamp during a replay', () => {
+  const code = starters[0]!
+  const render = (save: ReturnType<typeof defaultSave>) => {
+    vi.mocked(useSave).mockReturnValue(save)
+    return renderToStaticMarkup(createElement(Community)).split('</article>')[0]!
+  }
+  const first = withAssignmentRound(defaultSave(), code, 2500)
+  expect(render(first)).toContain('1/3')
+  expect(render(first)).not.toContain('✓ Complete')
+  const done = withAssignmentRound(withAssignmentRound(first, code, 3000), code, 4000)
+  expect(render(done)).toContain('✓ Complete')
+  const practice = render(replayChallenge(done, code))
+  expect(practice).toContain('Replay 0/3')
+  expect(practice).toContain('✓ Complete')
+  expect(practice).toContain('aria-hidden="true"')
 })

@@ -31,6 +31,7 @@ On December 28, 2026 the local Firestore emulator passed the ownership, moderati
 | Session | Check | Expected result |
 | --- | --- | --- |
 | Guest on a narrow phone | Open Community, favorite a set, filter by skill, then switch to Recent and back. | Navigation stays usable. Favorites persist after reload. For you explains its ordering. Unplayed hides started sets and never blocks Recent. |
+| Mascots and stamps | At 320 px and 200% zoom, open a 20-round challenge with a long title. Check partial progress, completion and a replay. | Play stays reachable. The count and stamp remain legible. The replay starts at zero and keeps the stamp. Decorative mascots are silent in a screen reader. |
 | Following | Follow two public aliases. Open Following, load more and unfollow one. | Only the remaining creator appears. Reload and check account isolation after sign-out. |
 | Collections | Add two sets, reorder, rename and play the first. Open the shared link in a fresh browser, then remove a set in the original. | Continue points to the next set. The recipient sees both sets, their own progress and a choice to save a copy. The original stays independent. |
 | Backup compatibility | Restore an older backup, then export and restore one containing follows and collections. | Older files load with empty lists. New files retain aliases and collection order. |

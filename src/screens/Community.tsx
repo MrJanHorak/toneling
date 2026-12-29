@@ -1,3 +1,4 @@
+import { ChallengeArt, RoundStrip } from '../components/ChallengeArt'
 import { Collect } from './Collections'
 import { MAX_FOLLOWING } from '../state/discovery'
 import { ShareText } from '../components/ShareText'
@@ -13,7 +14,7 @@ import { localDay } from '../game/daily'
 import { updateSave, useSave } from '../state/store'
 import { sum } from '../state/save'
 import { Favorite } from '../components/Favorite'
-import { formatPoints, Tape } from '../components/ui'
+import { accent, formatPoints, Tape } from '../components/ui'
 import { SKILLS, SKILL_IDS } from './skills'
 
 const field = 'min-h-11 rounded-lg bg-raised px-3 text-cream'
@@ -109,17 +110,30 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
     if (view !== 'Recent' && unplayed && record) return []
     const count = roundCount(item.parts)
     const played = record?.replay ?? record?.totals ?? []
-    return [<article key={listing?.id ?? code} className="flex min-w-0 flex-col gap-3 rounded-2xl bg-panel p-5">
-      <p className="text-sm text-muted">{!scoped && code === today && listing?.id === page.pick?.id ? 'Daily bonus · outside your streak' : !listing && starters.includes(code) ? 'Toneling studio' : 'Shared challenge'}</p>
-      <h2 className="text-xl font-bold wrap-break-word">{title}</h2>
+    const daily = !scoped && code === today && listing?.id === page.pick?.id
+    const primary = skills[0]!
+    const complete = record?.totals.length === count
+    return [<article key={listing?.id ?? code} style={accent(primary)}
+      className={'flex min-w-0 flex-col gap-3 rounded-2xl bg-panel p-4 sm:p-5 ' + (daily ? 'ring-2 ring-key' : 'ring-1 ring-line')}>
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 grow">
+          <p className={daily ? 'font-semibold text-key' : 'text-sm font-semibold text-(--accent)'}>
+            {daily ? '★ Daily bonus' : !listing && starters.includes(code) ? 'Toneling studio' : 'Shared challenge'}
+          </p>
+          {daily && <p className="text-sm text-muted">Outside your streak</p>}
+          <h2 className="mt-1 text-xl leading-tight font-bold wrap-anywhere">{title}</h2>
+        </div>
+        <ChallengeArt kind={primary} className="w-1/3 max-w-30 shrink-0" />
+      </div>
+      <RoundStrip count={count} played={played.length} complete={complete} replay={!!record?.replay} />
       {reason && <p className="text-sm">{reason}</p>}
       {listing?.handle && <a className="w-fit underline wrap-break-word" href={'#/creator/' + listing.handle}>@{listing.handle}</a>}
       {listing?.source && <a className="w-fit text-sm underline" href={'#/original/' + listing.source}>Remixed from another challenge ↗</a>}
       <p>{skills.map(s => SKILLS[s].name).join(' · ')}</p>
       <p className="text-sm text-muted">{count} {count === 1 ? 'round' : 'rounds'} · ~{count} min{requiresMic(code) && ' · Microphone required'}</p>
-      {record && record.totals.length === count && <p>Best {formatPoints(record.best ?? sum(record.totals))} / {formatPoints(count * 5000)}</p>}
+      {record && complete && <p>Best {formatPoints(record.best ?? sum(record.totals))} / {formatPoints(count * 5000)}</p>}
       <div className="mt-auto flex flex-wrap items-center gap-2">
-        <a className={link} href={'#/a/' + code}>{played.length === count ? 'Results & replay' : played.length ? 'Continue' : 'Play'}</a>
+        <a className="inline-flex min-h-11 items-center rounded-lg bg-(--accent) px-4 font-bold text-ink hover:brightness-110" href={'#/a/' + code}>{played.length === count ? 'Results & replay' : played.length ? 'Continue' : record?.replay ? 'Play again' : 'Play'}</a>
         <Favorite code={code} />
         {listing?.remix && <a className="inline-flex min-h-11 items-center underline" href={'#/remix/' + listing.id}>Remix</a>}
         {listing && (uid ? <Button variant="quiet" onClick={() => void flag(listing.id)}>Report</Button>
@@ -131,8 +145,16 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
   return <main className="flex flex-col gap-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Tape as="h1" className="max-w-full text-3xl wrap-break-word">{creator ? '@' + creator : source ? 'Original challenge' : 'Community challenges'}</Tape>
-      <a href="#/challenge" className="underline">Create a challenge</a>
+      {(scoped || view !== 'Explore') && <a href="#/challenge" className="underline">Create a challenge</a>}
     </div>
+    {!scoped && view === 'Explore' && <section className="flex items-center gap-3 rounded-2xl bg-panel px-4 py-3 sm:gap-6">
+      <ChallengeArt kind="studio" className="w-1/4 max-w-36 shrink-0" />
+      <div>
+        <h2 className="font-tape text-2xl text-sequence">This week’s creator prompt</h2>
+        <p className="text-pretty sm:text-lg">{weeklyTheme(day)}</p>
+        <a className="inline-flex min-h-11 items-center font-semibold underline" href="#/challenge">Create a challenge →</a>
+      </div>
+    </section>}
     {scoped && <div className="flex flex-wrap items-center gap-3">
       <a href="#/community" className="underline">Back to Community</a>
       {creator && <p>Public challenges by this creator</p>}
@@ -143,6 +165,7 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
       <summary className="cursor-pointer py-2 font-semibold">How Community works</summary>
       <div className="mb-2 flex max-w-prose flex-col gap-3">
         <p>Play as a guest. The daily bonus is extra practice and never changes your five-round Daily Practice score or streak.</p>
+        <p>Each segment marks one round. Finish a challenge to earn its Complete stamp. A replay starts a fresh row of segments and keeps your stamp while the result is in Recent.</p>
         <p>Keep up to 40 links in Favorites. Recent tracks your last 60 challenges, including unfinished ones. When a challenge drops out of Recent, its scores go with it. Guest progress stays in this browser.</p>
         <p>Follow up to 20 creators from their public pages. Only you can see your list. Search and filters cover loaded sets. Choose Load more challenges to check older listings.</p>
         <p>Use Add to collection to group challenges in your own order. Open Collections to play the next unfinished set or share a copy. Anyone with the link can play all its sets, even private ones.</p>
@@ -169,7 +192,7 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
       <label><input type="checkbox" checked={noMic} onChange={e => setNoMic(e.target.checked)} /> No mic needed</label>
       {view !== 'Recent' && <label><input type="checkbox" checked={unplayed} onChange={e => setUnplayed(e.target.checked)} /> Unplayed</label>}
     </div>}
-    {!scoped && view === 'Explore' && <p className="text-cream/90"><strong>This week’s creator prompt</strong> · {weeklyTheme(day)} <a className="underline" href="#/challenge">Create yours</a></p>}
+
     {view === 'For you' && <p>Unfinished challenges come first. Then try Comebacks, creators you follow and skills from your favorites.</p>}
     {message && <p role="status">{message}</p>}
     {!scoped && uid && <Review key={uid} uid={uid} refresh={() => refresh(r => r + 1)} />}

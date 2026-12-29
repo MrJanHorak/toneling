@@ -1,3 +1,4 @@
+import { ChallengeArt } from '../components/ChallengeArt'
 import { original, type Listing } from '../account/community'
 import { useEffect, useRef, useState } from 'react'
 import { useAccount } from '../account/account'
@@ -75,7 +76,10 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
 
   return (
     <main className="flex flex-col gap-5">
-      <Tape as="h1" className="self-start text-3xl">{source ? 'Remix a challenge' : 'Create a challenge'}</Tape>
+      <div className="flex items-center gap-3">
+        <ChallengeArt kind="studio" className="w-1/4 max-w-28 shrink-0" />
+        <Tape as="h1" className="text-3xl">{source ? 'Remix a challenge' : 'Create a challenge'}</Tape>
+      </div>
       {source && <p className="rounded-xl bg-panel p-4">You’re editing a separate copy. Change a round or write a new variation. A published remix will link to the <a className="underline" target="_blank" rel="noopener" href={'#/original/' + source}>original challenge</a>. The original must still allow remixes when you save, submit and publish.</p>}
       <p className="max-w-prose text-pretty">
         Choose a mode and level for each part. Anyone with the link can play as a guest. Use Try it yourself to check the challenge before sharing.

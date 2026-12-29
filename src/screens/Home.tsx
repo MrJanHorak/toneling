@@ -1,3 +1,4 @@
+import { ChallengeArt } from '../components/ChallengeArt'
 import { useAccount } from '../account/account'
 import { ProgressBackup } from './ProgressBackup'
 import { Toneling } from '../components/Toneling'
@@ -22,7 +23,8 @@ function DailyCard({ save }: { save: SaveData }) {
   const score = formatPoints(totals.reduce((a, b) => a + b, 0))
   return (
     <section className="flex flex-col items-center gap-5 rounded-2xl bg-panel p-6 sm:flex-row sm:gap-8 sm:p-8">
-      <Toneling mood={done ? 'happy' : 'ready'} className="w-32 shrink-0 sm:w-40" />
+      {done ? <ChallengeArt kind="trophy" className="w-32 shrink-0 sm:w-40" />
+        : <Toneling mood="ready" className="w-32 shrink-0 sm:w-40" />}
       <div className="flex flex-col items-center gap-3 text-center sm:items-start sm:text-left">
         <Tape as="h1" className="text-3xl sm:text-4xl">Daily Practice</Tape>
         <p className="max-w-prose text-pretty text-cream/90">
@@ -83,7 +85,10 @@ function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
           {tempo !== null && `, tempo ${percent(tempo)}`}
         </p>
       </div>
-      <Tape as="h2" className="self-start text-2xl">{SKILLS[skill].name}</Tape>
+      <div className="flex items-center justify-between gap-2">
+        <Tape as="h2" className="text-2xl">{SKILLS[skill].name}</Tape>
+        <ChallengeArt kind={skill} className="w-1/3 max-w-28 shrink-0" />
+      </div>
       <p className="text-pretty text-cream/90">{SKILLS[skill].pitch}</p>
       {due.length > 0 && (
         <p className="text-sm text-pretty text-muted">

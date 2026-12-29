@@ -39,6 +39,10 @@ Under **Create → Mode**, choose **Write a rhythm** or **Write a melody**. Star
 
 ## Community and repeat play
 
+![Toneling with a turntable, drum, melody steps, magnifier, globe, compass, tuner, mixer and trophy](docs/toneling-mascots.png)
+
+Each challenge shows the mascot for its first skill. The segments track rounds played. Finish every round to earn the **Complete** stamp. It stays visible while you replay, as long as the result remains in Recent.
+
 Open **Community** to browse studio sets, approved submissions, recent challenges and favorites. Search by title, filter by skill, choose **No mic needed** or look for **Unplayed** sets. **Load more challenges** adds up to 40 older listings at a time. Search and filters apply to loaded sets. A weekly creator prompt changes on Monday.
 
 - **For you** puts unfinished challenges first, then prioritizes Comebacks, followed creators and skills from favorites. Suggestions rotate daily within each priority group and explain why they appear.

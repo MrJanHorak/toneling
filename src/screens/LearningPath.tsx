@@ -1,3 +1,4 @@
+import { ChallengeArt } from '../components/ChallengeArt'
 import { useRef, useState } from 'react'
 import { ScoreBar } from '../components/ScoreBar'
 import { Button, Tape, accent } from '../components/ui'
@@ -84,8 +85,13 @@ export function LearningPath({ lessonId }: { lessonId?: string }) {
           const count = save.path[lesson.id] ?? 0
           return (
             <li key={lesson.id} style={accent(lesson.skill)} className="flex flex-col gap-3 rounded-2xl bg-panel p-5">
-              <p className="text-sm text-muted">Lesson {index + 1} · {count >= LESSON_GOAL ? 'Complete' : `${count} of ${LESSON_GOAL} successful rounds`}</p>
-              <h2 className="text-xl font-semibold">{lesson.title}</h2>
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm text-muted">Lesson {index + 1} · {count >= LESSON_GOAL ? 'Complete' : `${count} of ${LESSON_GOAL} successful rounds`}</p>
+                  <h2 className="text-xl font-semibold">{lesson.title}</h2>
+                </div>
+                <ChallengeArt kind={count >= LESSON_GOAL ? 'trophy' : lesson.skill} className="w-1/3 max-w-24 shrink-0" />
+              </div>
               <p className="grow text-pretty text-cream/90">{lesson.aim}</p>
               <a href={`#/path/${lesson.id}`} className="inline-flex min-h-11 items-center self-start rounded-lg bg-(--accent) px-4 font-semibold text-ink hover:brightness-110">{count ? 'Practice again' : 'Start lesson'}</a>
             </li>

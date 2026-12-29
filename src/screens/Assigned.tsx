@@ -5,7 +5,7 @@ import { replayChallenge, sum } from '../state/save'
 import { useMemo, useState } from 'react'
 import { ScoreRows } from '../components/ShareCard'
 import { ShareText } from '../components/ShareText'
-import { Toneling } from '../components/Toneling'
+import { ChallengeArt } from '../components/ChallengeArt'
 import { Button, Tape, formatPoints } from '../components/ui'
 import { assignmentPrompts, choiceOf, decodeAssignment } from '../game/assignment'
 import type { Assignment } from '../game/assignment'
@@ -28,7 +28,7 @@ function Summary({ code, title, prompts, totals, first, best }: { code: string; 
   const [name, setName] = useState('')
   return (
     <section className="flex flex-col items-center gap-6 rounded-2xl bg-panel p-5 sm:p-10">
-      <Toneling mood="happy" className="w-28" />
+      <ChallengeArt kind="trophy" className="w-40" />
       <div className="flex w-full max-w-md flex-col gap-5">
         <p>
           <span className="text-5xl font-bold">{formatPoints(totals.reduce((a, b) => a + b, 0))}</span>
@@ -72,7 +72,7 @@ function Play({ code, assignment }: { code: string; assignment: Assignment }) {
       <main className="flex flex-col gap-5">
         <Tape as="h1" className="max-w-full self-start text-3xl break-words">{title}</Tape>
         <section className="flex flex-col items-center gap-6 rounded-2xl bg-panel p-6 sm:flex-row sm:items-start sm:gap-8 sm:p-8">
-          <Toneling mood="ready" className="w-28 shrink-0 sm:w-36" />
+          <ChallengeArt kind={assignment.parts[0]!.skill} className="w-36 shrink-0 sm:w-44" />
           <div className="flex w-full flex-col gap-4">
             <p className="text-pretty">
               This challenge has {prompts.length} {prompts.length === 1 ? 'round' : 'rounds'}. Finish a round to save your place. Your first result is the one you can share. Replay afterward to improve your personal best.

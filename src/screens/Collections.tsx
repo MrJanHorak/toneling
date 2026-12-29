@@ -1,3 +1,4 @@
+import { ChallengeArt } from '../components/ChallengeArt'
 import { useState } from 'react'
 import { Button, Tape } from '../components/ui'
 import { ShareText } from '../components/ShareText'
@@ -84,8 +85,13 @@ function List({ list, shared }: { list: Collection; shared: boolean }) {
   const change = (codes: string[]) => replace(list, { name, codes })
   const url = shared || typeof location === 'undefined' ? '' : appLink() + collectionPath(list)
   return <section className="flex flex-col gap-3 rounded-2xl bg-panel p-5">
-    <h2 className="text-xl font-bold wrap-anywhere">{name}</h2>
-    <p>{done.length} of {codes.length} completed</p>
+    <div className={row}>
+      <ChallengeArt kind={next ? 'studio' : 'trophy'} className="w-24" />
+      <div className="min-w-0 flex-1">
+        <h2 className="text-xl font-bold wrap-anywhere">{name}</h2>
+        <p>{done.length} of {codes.length} completed</p>
+      </div>
+    </div>
     {next && <a className="font-semibold underline" href={'#/a/' + next}>Play next unfinished challenge</a>}
     <ol className="flex flex-col gap-3">
       {codes.map((code, index) => {
