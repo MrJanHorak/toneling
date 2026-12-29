@@ -1,3 +1,4 @@
+import { WardrobeLink } from './Wardrobe'
 import { ChallengeArt } from '../components/ChallengeArt'
 import { useAccount } from '../account/account'
 import { ProgressBackup } from './ProgressBackup'
@@ -47,6 +48,7 @@ function DailyCard({ save }: { save: SaveData }) {
             </p>
           )}
         </div>
+        <WardrobeLink />
       </div>
     </section>
   )

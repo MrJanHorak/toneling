@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
+import { accessories, Outfit } from './Accessories'
+import type { Look } from '../state/wardrobe'
 
 export type Mood = 'asleep' | 'ready' | 'listening' | 'thinking' | 'happy' | 'encouraging'
 
@@ -20,7 +22,8 @@ export function Toneling({ mood, className = '' }: { mood: Mood; className?: str
   )
 }
 
-export function NoteHead({ mood }: { mood: Mood }) {
+export function NoteHead({ mood, fallback = 'classic' }: { mood: Mood; fallback?: Look }) {
+  const look = useContext(Outfit)
   const closed = mood === 'asleep' || mood === 'happy'
   const gaze = mood === 'thinking' ? { x: 2, y: -3 } : { x: 0, y: 0 }
   return (
@@ -48,6 +51,7 @@ export function NoteHead({ mood }: { mood: Mood }) {
         fill={mood === 'happy' || mood === 'listening' ? '#23201a' : 'none'}
         stroke="#23201a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
       />
+      {accessories[look === 'classic' ? fallback : look]}
     </g>
   )
 }

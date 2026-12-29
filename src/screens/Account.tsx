@@ -1,3 +1,4 @@
+import { WardrobeLink } from './Wardrobe'
 import { ProgressBackup } from './ProgressBackup'
 import { useState, type ReactNode } from 'react'
 import { createUserWithEmailAndPassword, GoogleAuthProvider, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth'
@@ -105,6 +106,7 @@ export function Account() {
         if (window.confirm('Discard the unsaved progress in this tab and sign out? Download a copy first if you want to keep it.')) void act(discardUnsyncedAndSignOut)
       }}>Discard unsaved progress and sign out</Button>}
       <AccountProgress />
+      <WardrobeLink />
       <ProgressBackup key={account.user.uid} />
       <a href="#/challenge" className="inline-flex min-h-11 items-center self-start font-semibold underline decoration-line underline-offset-4 hover:decoration-cream">Create or open a challenge</a>
       <Button className="self-start" disabled={account.sync !== 'saved' || busy} onClick={() => void act(leaveAccount)}>Sign out</Button>

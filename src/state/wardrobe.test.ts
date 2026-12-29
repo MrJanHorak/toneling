@@ -1,0 +1,36 @@
+import { expect, it } from 'vitest'
+import { LESSON_GOAL, LESSONS } from '../game/path'
+import { readBackup } from './backup'
+import { defaultSave, parseSave, withAssignmentRound } from './save'
+import { canWear, lookIds, wear } from './wardrobe'
+
+it('uses existing bests and skill records without changing the score', () => {
+  const save = defaultSave()
+  expect(lookIds.filter(id => canWear(save, id))).toEqual(['classic'])
+  expect(wear(save, 'crown')).toBe(save)
+  save.streak.best = 3
+  save.path[LESSONS[0]!.id] = LESSON_GOAL
+  for (const skill of Object.values(save.skills).slice(0, 5)) skill.rounds = 10
+  expect(lookIds.filter(id => !canWear(save, id))).toEqual(['scarf'])
+  expect(readBackup(JSON.stringify(wear(save, 'crown')))).toEqual({ ...save, look: 'crown' })
+})
+
+it('restores a completed challenge from legacy backups and keeps the scarf after eviction', () => {
+  const code = '1.test.sgapx2.Quiz'
+  const first = withAssignmentRound(defaultSave(), code, 100)
+  expect(canWear(first, 'scarf')).toBe(false)
+  const { look, finishedChallenge, ...old } = withAssignmentRound(first, code, 300)
+  let save = readBackup(JSON.stringify(old))
+  expect(save).toEqual({ ...old, look, finishedChallenge })
+  for (let i = 0; i < 60; i++) save = withAssignmentRound(save, '1.test' + i + '.sgapx2.Quiz', 100)
+  expect(save.assignments.some(a => a.code === code)).toBe(false)
+  expect(readBackup(JSON.stringify(wear(save, 'scarf'))).look).toBe('scarf')
+})
+
+it('repairs locked and unknown selections and rejects lossy backup imports', () => {
+  for (const look of ['beanie', 'constructor', null]) {
+    const text = JSON.stringify({ ...defaultSave(), look })
+    expect(parseSave(text).look).toBe('classic')
+    expect(() => readBackup(text)).toThrow()
+  }
+})

@@ -1,0 +1,49 @@
+import { createContext } from 'react'
+import type { Look } from '../state/wardrobe'
+
+export const Outfit = createContext<Look>('classic')
+
+const paper = '#fff1ce'
+const ink = '#23201a'
+
+export const accessories = {
+  classic: null,
+  headphones: <g stroke={ink} strokeWidth="4">
+    <path d="M14 73C2 21 66 8 85 57" fill="none" strokeWidth="9" />
+    <path d="M14 73C2 21 66 8 85 57" fill="none" stroke={paper} strokeWidth="3" />
+    <rect x="6" y="62" width="15" height="28" rx="7" fill={paper} />
+    <rect x="78" y="48" width="15" height="28" rx="7" fill={paper} />
+  </g>,
+  scarf: <g stroke={ink} strokeWidth="2.5" strokeLinejoin="round">
+    <path d="M63 95q21 1 34 14l-15 7-21-18" fill="#dc514a" />
+    <path d="M74 100l-5 4m13-1-6 6" stroke={paper} />
+    <path d="M18 88q39 11 66-9l-3 12q-24 19-58 9Z" fill="#ff8061" />
+    <path d="M32 94l2 7m7-6 1 7m17-9 2 7m6-10 3 7" stroke={paper} />
+  </g>,
+  beret: <g stroke={ink} strokeWidth="3" strokeLinejoin="round">
+    <path d="M41 30q-5-12 4-15" stroke="#cba0f5" fill="none" strokeWidth="5" strokeLinecap="round" />
+    <path d="M14 56C-15 28 50 13 70 31q11 9-1 13z" fill="#cba0f5" />
+    <path d="M13 51q26-15 57-13l1 7Q40 44 16 59Z" fill="#8563ac" />
+    <path d="M17 40q6-7 17-9" fill="none" stroke={paper} strokeLinecap="round" />
+  </g>,
+  cap: <g stroke={ink} strokeWidth="3" strokeLinejoin="round">
+    <path d="M13 57q-5-28 24-32 27-4 37 19Z" fill="#5fcbb2" />
+    <path d="M36 26q18 3 20 21" fill="none" />
+    <path d="M58 46Q25 40 3 61q16 3 55-15Z" fill="#309e96" />
+    <circle cx="36" cy="25" r="3" fill={paper} />
+    <path d="M25 39l5 3 7-9" fill="none" stroke={paper} />
+  </g>,
+  beanie: <g stroke={ink} strokeWidth="3" strokeLinejoin="round">
+    <path d="M14 48Q9 24 34 20t34 17Z" fill="#ff8061" />
+    <path d="M18 39q20-11 43-9" fill="none" stroke={paper} strokeWidth="5" />
+    <circle cx="31" cy="16" r="9" fill={paper} />
+    <path d="M10 46q24-12 60-11l2 12q-27-2-58 11Z" fill="#e95649" />
+    <path d="M22 45l2 5m9-9 2 6m10-8 1 5m10-6 1 5" strokeWidth="2" />
+  </g>,
+  crown: <g stroke={ink} strokeWidth="3" strokeLinejoin="round">
+    <path d="M19 55 6 25l20 9 8-24 15 19 18-16-2 31Z" fill="#ffda60" />
+    <path d="M18 48l46-11 2 8-45 11Z" fill="#ff8061" />
+    <path d="M32 32l5-9 8 6-5 9Z" fill="#5fcbb2" strokeWidth="2" />
+    <path d="M73 5l2 7 6 2-6 2-2 7-2-7-6-2 6-2Z" fill={paper} stroke="none" />
+  </g>,
+} satisfies Record<Look, React.ReactNode>

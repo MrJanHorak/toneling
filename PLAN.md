@@ -19,6 +19,10 @@ The next release should let a player discover a challenge, improve a score and s
 
 - Implemented private follows, paginated creator discovery, daily practice suggestions, an Unplayed filter and ordered collections with shareable copies. Older backups open with empty follows and collections.
 
+## Mascot customization
+
+- Six optional accessories use saved skill scores, lesson progress, best streaks and challenge completion. Players can preview and equip a look from Home or Account. The wardrobe works for guests and signed-in players.
+
 ## Before wider release
 
 1. Run the [release checklist](docs/device-validation.md) on real devices and in a test Firebase project. Check audio, keyboard navigation, first-result sharing, review, withdrawal and sign-out. The emulator covers rules only.

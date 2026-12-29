@@ -37,6 +37,23 @@ Under **Create → Mode**, choose **Write a rhythm** or **Write a melody**. Star
 - **Melody.** Choose any major or natural minor key. Tap a staff position or select a numbered note and change its pitch or length. Add up to 16 notes. Choose eighth, quarter, dotted quarter, half or dotted half notes. **Rest after note** inserts half a beat, one beat or two beats before the next note. A plus sign between notes shows the rest length in beats.
 - **Playback.** Changing key keeps the scale degrees. Sing-back and pitch answers use only the notes. Rests affect playback timing. Old links without key or rest data still play in C major without added rests.
 
+## Dress Toneling
+
+Open **Dress Toneling** on Home or in your signed-in Account. Preview each accessory, follow a link to practice, then choose **Wear** to equip one item. **Classic** restores the original illustrations. Your choice stays private and has no effect on scoring.
+
+![Toneling wearing headphones, a scarf, a beret, a cap, a beanie and a crown](docs/toneling-wardrobe.png)
+
+| Accessory | How to earn it |
+| --- | --- |
+| Studio headphones | Finish a round that records a skill score. |
+| Tour scarf | Finish a Community or shared challenge. |
+| Jazz beret | Complete one learning path lesson. |
+| Road crew cap | Record scores in five different skills. A single round can test more than one skill. |
+| Beat beanie | Record ten rhythm rounds. |
+| Encore crown | Reach a three-day Daily Practice streak. Your best streak counts. |
+
+Existing records count when you first open the wardrobe. Older saves can grant the scarf if a completed challenge is still in Recent. Once earned it stays with your progress even when the challenge leaves Recent.
+
 ## Community and repeat play
 
 ![Toneling with a turntable, drum, melody steps, magnifier, globe, compass, tuner, mixer and trophy](docs/toneling-mascots.png)
@@ -131,7 +148,7 @@ The account and rules flow still needs live-project and real-device testing. Fir
 
 ## Back up and restore progress
 
-Guests can open **Back up or restore guest progress** at the bottom of Home. Signed-in players use **Account → Back up or restore account progress**. Download the JSON file and keep it private. It includes settings, practice and lesson records, streaks, recent challenge links, results, favorites, followed aliases and collections. Saved creator challenges and publication status stay in your library. Tap and clap calibration stay on the current device.
+Guests can open **Back up or restore guest progress** at the bottom of Home. Signed-in players use **Account → Back up or restore account progress**. Download the JSON file and keep it private. It includes settings, practice and lesson records, streaks, recent challenge links, results, favorites, followed aliases, collections and wardrobe progress. Saved creator challenges and publication status stay in your library. Tap and clap calibration stay on the current device.
 
 1. Choose a trusted Toneling progress file or an unsaved-progress download (up to 2 MB). Review the current and backup summaries. Selecting a file changes nothing.
 2. Choose **Cancel** to keep the current progress. To restore, choose **Replace guest progress** or **Replace account progress**. This replaces progress without merging. The app starts a download of the previous progress first. Keep a separate backup if your browser blocks downloads.

@@ -1,3 +1,6 @@
+import { Outfit } from './components/Accessories'
+import { UnlockNotice, Wardrobe } from './screens/Wardrobe'
+import { useSave } from './state/store'
 import { Collections } from './screens/Collections'
 import { Community } from './screens/Community'
 import { useState } from 'react'
@@ -24,6 +27,7 @@ export function App() {
 }
 
 function Game() {
+  const { look } = useSave()
   const status = useEngineStatus()
   const route = useRoute()
   const [calibrating, setCalibrating] = useState(false)
@@ -36,7 +40,7 @@ function Game() {
   const community = collections || route === 'community' || route === 'following' || !!creator || !!original
   const challengeBuilder = route === 'challenge' || route === 'teach' || !!remix
   const soundReady = status === 'ready' || status === 'interrupted'
-  const showPowerOn = !soundReady && route !== 'account' && !challengeBuilder && !community
+  const showPowerOn = !soundReady && route !== 'account' && route !== 'wardrobe' && !challengeBuilder && !community
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-5 px-4 pt-4 pb-10 sm:px-6">
@@ -64,18 +68,23 @@ function Game() {
           <Button variant="primary" onClick={() => void engine.unlock()}>Resume sound</Button>
         </div>
       )}
-      {showPowerOn ? <PowerOn status={status} />
-        : route === 'daily' ? <Daily />
-        : route === 'account' ? <Account />
-        : route === 'path' || route.startsWith('path/') ? <LearningPath lessonId={route.startsWith('path/') ? route.slice(5) : undefined} />
-        : route === 'credits' ? <Credits />
-        : route === 'comebacks' ? <Comebacks />
-        : collections ? <Collections key={route} token={route === 'collections' ? undefined : route.slice(11)} />
-        : community ? <Community following={route === 'following'} key={route} creator={creator} source={original} />
-        : challengeBuilder ? <Teach key={route} remix={remix} />
-        : route.startsWith('a/') ? <Assigned key={route} code={route.slice(2)} />
-        : skill ? <Practice key={skill} skill={skill} />
-        : <Home />}
+      <Outfit.Provider value={look}>
+        {showPowerOn ? <PowerOn status={status} />
+          : route === 'wardrobe' ? <Wardrobe />
+          : route === 'daily' ? <Daily />
+          : route === 'account' ? <Account />
+          : route === 'path' || route.startsWith('path/') ? <LearningPath lessonId={route.startsWith('path/') ? route.slice(5) : undefined} />
+          : route === 'credits' ? <Credits />
+          : route === 'comebacks' ? <Comebacks />
+          : collections ? <Collections key={route} token={route === 'collections' ? undefined : route.slice(11)} />
+          : community ? <Community following={route === 'following'} key={route} creator={creator} source={original} />
+          : challengeBuilder ? <Teach key={route} remix={remix} />
+          : route.startsWith('a/') ? <Assigned key={route} code={route.slice(2)} />
+          : skill ? <Practice key={skill} skill={skill} />
+          : <Home />}
+        {(skill || route === 'daily' || route === 'comebacks' || route.startsWith('a/') || route.startsWith('path/')) &&
+          <UnlockNotice key={route} />}
+      </Outfit.Provider>
       {!route && !showPowerOn && (
         <footer className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
           <a href="#/credits" className="underline decoration-line underline-offset-4 hover:decoration-cream">

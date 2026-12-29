@@ -79,12 +79,8 @@ export function ChallengeArt({ kind, className = '' }: { kind: keyof typeof prop
     </g>
     <ellipse cx="89" cy="114" rx="62" ry="8" fill={ink} opacity=".45" />
     <g transform="translate(8 1) rotate(-6 52 75)">
-      <NoteHead mood={kind === 'trophy' ? 'happy' : kind === 'odd' || kind === 'tuner' ? 'thinking' : 'ready'} />
-      {(kind === 'studio' || kind === 'unmask') && <g stroke={ink} strokeWidth="4">
-        <path d="M14 73C2 21 66 8 85 57" fill="none" strokeWidth="9" />
-        <rect x="6" y="62" width="15" height="28" rx="7" fill={paper} />
-        <rect x="78" y="48" width="15" height="28" rx="7" fill={paper} />
-      </g>}
+      <NoteHead mood={kind === 'trophy' ? 'happy' : kind === 'odd' || kind === 'tuner' ? 'thinking' : 'ready'}
+        fallback={kind === 'studio' || kind === 'unmask' ? 'headphones' : 'classic'} />
     </g>
     <g fill="none" stroke={ink} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">{props[kind]}</g>
     <path fill={paper} d="m28 7 3 10 10 3-10 3-3 10-3-10-10-3 10-3ZM148 14l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" />

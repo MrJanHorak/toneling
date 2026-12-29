@@ -1,3 +1,4 @@
+import { canWear, type Look } from './wardrobe'
 import { parseFollowing, parseCollections, type Collection } from './discovery'
 import { decodeAssignment, roundCount } from '../game/assignment'
 import { LESSONS, LESSON_GOAL, LESSON_PASS } from '../game/path'
@@ -26,6 +27,8 @@ export const COMEBACKS = 2
 
 export interface SaveData {
   version: 1
+  look: Look
+  finishedChallenge: boolean
   settings: Settings
   /** Player's tap latency in ms, or null until calibrated. */
   latencyMs: number | null
@@ -72,6 +75,8 @@ const bySkill = <T,>(value: (skill: ScoredSkill) => T) =>
 
 export const defaultSave = (): SaveData => ({
   version: 1,
+  look: 'classic',
+  finishedChallenge: false,
   settings: {
     syllables: 'takadimi',
     pitchLabels: 'solfege',
@@ -144,8 +149,10 @@ export function parseSave(text: string | null): SaveData {
     rounds: num(obj(skills[id]).rounds, 0),
     points: num(obj(skills[id]).points, 0),
   })
-  return {
+  const save: SaveData = {
     version: 1,
+    look: 'classic',
+    finishedChallenge: raw.finishedChallenge === true,
     settings: {
       syllables: oneOf(s.syllables, ['takadimi', 'counting', 'gordon', 'off'], d.settings.syllables),
       pitchLabels: oneOf(s.pitchLabels, ['solfege', 'degrees', 'names'], d.settings.pitchLabels),
@@ -193,6 +200,10 @@ export function parseSave(text: string | null): SaveData {
       return [item]
     }).slice(0, ASSIGNMENTS),
   }
+  // Old saves have only Recent. Keep the unlock when that list rolls over.
+  save.finishedChallenge ||= save.assignments.some(completed)
+  if (canWear(save, raw.look)) save.look = raw.look
+  return save
 }
 
 /** Credit a successful lesson round without changing practice settings. */
@@ -253,9 +264,17 @@ export function withDailyRound(data: SaveData, today: string, total: number): Sa
 export const assignmentTotals = (data: SaveData, code: string) =>
   data.assignments.find((a) => a.code === code)?.totals ?? []
 
+function completed(entry: AssignmentProgress) {
+  const item = decodeAssignment(entry.code)
+  return !!item && entry.totals.length === roundCount(item.parts)
+}
+
 export function withAssignmentRound(data: SaveData, code: string, total: number): SaveData {
   const entry = { code, totals: [...assignmentTotals(data, code), total] }
-  return { ...data, assignments: [entry, ...data.assignments.filter((a) => a.code !== code)].slice(0, ASSIGNMENTS) }
+  return {
+    ...data, finishedChallenge: data.finishedChallenge || completed(entry),
+    assignments: [entry, ...data.assignments.filter((a) => a.code !== code)].slice(0, ASSIGNMENTS),
+  }
 }
 
 /** The streak as of today: it survives until a whole day has been missed. */
