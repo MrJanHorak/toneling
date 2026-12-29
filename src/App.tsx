@@ -1,3 +1,4 @@
+import { Collections } from './screens/Collections'
 import { Community } from './screens/Community'
 import { useState } from 'react'
 import { engine } from './audio/engine'
@@ -31,7 +32,8 @@ function Game() {
   const remix = route.startsWith('remix/') ? route.slice(6) : ''
   const creator = route.startsWith('creator/') ? route.slice(8) : ''
   const original = route.startsWith('original/') ? route.slice(9) : ''
-  const community = route === 'community' || !!creator || !!original
+  const collections = route === 'collections' || route.startsWith('collection/')
+  const community = collections || route === 'community' || route === 'following' || !!creator || !!original
   const challengeBuilder = route === 'challenge' || route === 'teach' || !!remix
   const soundReady = status === 'ready' || status === 'interrupted'
   const showPowerOn = !soundReady && route !== 'account' && !challengeBuilder && !community
@@ -68,7 +70,8 @@ function Game() {
         : route === 'path' || route.startsWith('path/') ? <LearningPath lessonId={route.startsWith('path/') ? route.slice(5) : undefined} />
         : route === 'credits' ? <Credits />
         : route === 'comebacks' ? <Comebacks />
-        : community ? <Community key={route} creator={creator} source={original} />
+        : collections ? <Collections key={route} token={route === 'collections' ? undefined : route.slice(11)} />
+        : community ? <Community following={route === 'following'} key={route} creator={creator} source={original} />
         : challengeBuilder ? <Teach key={route} remix={remix} />
         : route.startsWith('a/') ? <Assigned key={route} code={route.slice(2)} />
         : skill ? <Practice key={skill} skill={skill} />

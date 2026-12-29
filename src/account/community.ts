@@ -1,3 +1,4 @@
+import { validHandle } from '../state/discovery'
 import { bonusCutoff, selectBonus } from '../game/community'
 import { documentId, type QueryDocumentSnapshot, startAfter, deleteDoc, collection, doc, getDocFromServer, getDocsFromServer, limit, orderBy, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore'
 import { db } from './firebase'
@@ -5,7 +6,7 @@ import { decodeAssignment } from '../game/assignment'
 
 export interface Credit { handle?: string; source?: string; remix?: boolean }
 export interface Listing extends Credit { id: string; code: string; daily: boolean }
-export const validHandle = (name: string) => /^[a-z][a-z0-9_]{2,19}$/.test(name)
+export { validHandle } from '../state/discovery'
 export const validId = (id: string) => /^[a-zA-Z0-9_-]{1,128}$/.test(id)
 
 function credit(data: Credit) {
@@ -15,6 +16,13 @@ function credit(data: Credit) {
 export async function creatorName(uid: string) {
   const record = await getDocFromServer(doc(database(), 'users', uid, 'private', 'creator'))
   return String(record.get('handle') ?? '')
+}
+
+export async function followingPage(handles: string[], after?: QueryDocumentSnapshot): Promise<ListingPage> {
+  if (!handles.length) return { rows: [] }
+  const base = query(collection(database(), 'community'), where('handle', 'in', handles), limit(PAGE_SIZE))
+  const { docs } = await getDocsFromServer(after ? query(base, startAfter(after)) : base)
+  return { rows: decodeListings(docs), cursor: docs.length === PAGE_SIZE ? docs.at(-1) : undefined }
 }
 
 export async function creatorPage(handle: string, after?: QueryDocumentSnapshot): Promise<ListingPage> {

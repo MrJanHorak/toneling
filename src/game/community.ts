@@ -1,6 +1,6 @@
 import { spotKindOf } from './make'
 import { dueSpots, type SaveData } from '../state/save'
-import { decodeAssignment } from './assignment'
+import { decodeAssignment, roundCount } from './assignment'
 import { daysBetween } from './daily'
 
 const sets = [
@@ -53,4 +53,26 @@ export function selectBonus<T extends { code: string; daily: boolean }>(day: str
   const eligible = pool.filter(item => item.daily && !requiresMic(item.code))
   if (!eligible.length) return undefined
   return eligible[Math.abs(daysBetween('1970-01-01', day)) % eligible.length]
+}
+
+export function suggestions<T extends { code: string; listing?: { handle?: string } }>(
+  cards: T[], save: SaveData, day: string,
+) {
+  const skills = new Set(save.favorites.flatMap(code => decodeAssignment(code)?.parts.map(p => p.skill) ?? []))
+  const offset = Math.abs(daysBetween('2020-01-01', day)) % cards.length
+  return [...cards.slice(offset), ...cards.slice(0, offset)].flatMap(card => {
+    const item = decodeAssignment(card.code)
+    if (!item) return []
+    const record = save.assignments.find(a => a.code === card.code)
+    const unfinished = record && (record.replay ?? record.totals).length < roundCount(item.parts)
+    const reasons = [
+      unfinished && 'Continue where you left off',
+      recommended(card.code, save) && 'Practice a Comeback skill',
+      card.listing?.handle && save.following.includes(card.listing.handle) && 'From a creator you follow',
+      item.parts.some(p => skills.has(p.skill)) && 'A skill from your favorites',
+    ]
+    const rank = reasons.findIndex(Boolean)
+    return [{ ...card, reason: reasons.find(Boolean) || (record ? 'Play again' : 'Try something new'),
+      priority: (record && !unfinished ? 5 : 0) + (rank < 0 ? 4 : rank) }]
+  }).sort((a, b) => a.priority - b.priority)
 }

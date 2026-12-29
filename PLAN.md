@@ -15,6 +15,10 @@ The next release should let a player discover a challenge, improve a score and s
 - Saved challenges show private, pending and published states. Creator libraries and both moderator queues load in pages of 20.
 - Guest and account backups support preview and explicit replacement, including unsaved-progress downloads. Restore keeps device calibration separate.
 
+## Community discovery
+
+- Implemented private follows, paginated creator discovery, daily practice suggestions, an Unplayed filter and ordered collections with shareable copies. Older backups open with empty follows and collections.
+
 ## Before wider release
 
 1. Run the [release checklist](docs/device-validation.md) on real devices and in a test Firebase project. Check audio, keyboard navigation, first-result sharing, review, withdrawal and sign-out. The emulator covers rules only.
@@ -23,5 +27,5 @@ The next release should let a player discover a challenge, improve a score and s
 
 ## Later milestones
 
-- Add collections and following. Design an alias change and release process that prevents impersonation.
+- Design an alias change and release process that prevents impersonation.
 - Pilot private classrooms, assignments and reports after defining student permissions, retention and account deletion. Keep public rankings off until scores can be verified.

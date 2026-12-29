@@ -39,7 +39,12 @@ Under **Create → Mode**, choose **Write a rhythm** or **Write a melody**. Star
 
 ## Community and repeat play
 
-Open **Community** to browse studio sets, approved submissions, recent challenges and favorites. Search by title, filter by skill or choose **No mic needed**. **Load more challenges** adds up to 40 older listings at a time. Search and filters apply to loaded sets. **For you** appears when a loaded set matches a skill in Comebacks. A weekly creator prompt changes on Monday.
+Open **Community** to browse studio sets, approved submissions, recent challenges and favorites. Search by title, filter by skill, choose **No mic needed** or look for **Unplayed** sets. **Load more challenges** adds up to 40 older listings at a time. Search and filters apply to loaded sets. A weekly creator prompt changes on Monday.
+
+- **For you** puts unfinished challenges first, then prioritizes Comebacks, followed creators and skills from favorites. Suggestions rotate daily within each priority group and explain why they appear.
+- Select a public alias and choose **Follow**. **Following** lists public challenges from up to 20 creators, with its own pages of 40. It does not guarantee chronological order. Your follow list stays private.
+- **Add to collection** groups sets from Community or a challenge link. Keep up to 12 collections of 16 challenges each. **Collections** lets you rename, reorder, remove and continue from the first unfinished set. Completion depends on Recent history.
+- **Share collection** creates a fixed copy of the name and every playable challenge, including private links. Anyone with the link can play or save a copy. Edits and deletion cannot revoke copies. Scores and follows stay private. If a messaging app truncates a long link, share smaller collections.
 
 The daily bonus is separate from Daily Practice. It never affects streaks or daily scores. For each local calendar date, Toneling considers the 40 most recent listings published before that date began anywhere in the world (10:00 UTC on the preceding day). It rotates among those with bonus permission that do not require a microphone. New approvals cannot displace the pick during that date. Withdrawal or moderator removal can change it. If there is no eligible listing or the server is unavailable, a date-seeded studio set takes its place.
 
@@ -122,7 +127,7 @@ The account and rules flow still needs live-project and real-device testing. Fir
 
 ## Back up and restore progress
 
-Guests can open **Back up or restore guest progress** at the bottom of Home. Signed-in players use **Account → Back up or restore account progress**. Download the JSON file and keep it private. It includes settings, practice and lesson records, streaks, recent challenge links, results and favorites. Saved creator challenges and publication status stay in your library. Tap and clap calibration stay on the current device.
+Guests can open **Back up or restore guest progress** at the bottom of Home. Signed-in players use **Account → Back up or restore account progress**. Download the JSON file and keep it private. It includes settings, practice and lesson records, streaks, recent challenge links, results, favorites, followed aliases and collections. Saved creator challenges and publication status stay in your library. Tap and clap calibration stay on the current device.
 
 1. Choose a trusted Toneling progress file or an unsaved-progress download (up to 2 MB). Review the current and backup summaries. Selecting a file changes nothing.
 2. Choose **Cancel** to keep the current progress. To restore, choose **Replace guest progress** or **Replace account progress**. This replaces progress without merging. The app starts a download of the previous progress first. Keep a separate backup if your browser blocks downloads.

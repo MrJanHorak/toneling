@@ -1,3 +1,4 @@
+import { Collect, NextSet } from './Collections'
 import { requiresMic } from '../game/community'
 import { Favorite } from '../components/Favorite'
 import { replayChallenge, sum } from '../state/save'
@@ -38,6 +39,8 @@ function Summary({ code, title, prompts, totals, first, best }: { code: string; 
         <p className="text-sm text-muted">Practice replays update your best. Your shared result and skill records stay the same.</p>
         <Button variant="primary" onClick={() => updateSave(data => replayChallenge(data, code))}>Play again</Button>
         <Favorite code={code} />
+        <Collect code={code} />
+        <NextSet code={code} />
         <ScoreRows prompts={prompts} totals={totals} />
         <label className="flex flex-col gap-1 text-sm text-muted">
           Name (optional, included in the result you share)
@@ -76,6 +79,7 @@ function Play({ code, assignment }: { code: string; assignment: Assignment }) {
             </p>
             {requiresMic(code) && <p className="font-semibold">You’ll need a microphone for Sing It Back.</p>}
             <Favorite code={code} />
+            <Collect code={code} />
             <ul className="flex flex-col gap-1">
               {assignment.parts.map((p, i) => (
                 <li key={i}>

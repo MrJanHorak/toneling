@@ -30,7 +30,10 @@ On December 28, 2026 the local Firestore emulator passed the ownership, moderati
 
 | Session | Check | Expected result |
 | --- | --- | --- |
-| Guest on a narrow phone | Open Community, favorite a set, filter by skill, then switch to Recent and back. | Navigation stays usable. Favorites persist after reload. For you stays available when a loaded set matches a Comeback. |
+| Guest on a narrow phone | Open Community, favorite a set, filter by skill, then switch to Recent and back. | Navigation stays usable. Favorites persist after reload. For you explains its ordering. Unplayed hides started sets and never blocks Recent. |
+| Following | Follow two public aliases. Open Following, load more and unfollow one. | Only the remaining creator appears. Reload and check account isolation after sign-out. |
+| Collections | Add two sets, reorder, rename and play the first. Open the shared link in a fresh browser, then remove a set in the original. | Continue points to the next set. The recipient sees both sets, their own progress and a choice to save a copy. The original stays independent. |
+| Backup compatibility | Restore an older backup, then export and restore one containing follows and collections. | Older files load with empty lists. New files retain aliases and collection order. |
 | Guest with a shared link | Finish a set, replay one round, reload, finish again and share. | Replay resumes. The shared result uses the first score and the best keeps the higher total. |
 | Player with sound | Try each variation in the [creator table](../README.md#build-a-challenge). Check How to play with the keyboard. | Each title matches the task. Keep the Beat has four count-in clicks and eight silent beats. Both listening quizzes wait for full playback. |
 | Daily player | Miss two key guesses and two map pins. Compare melody retries to free practice. | Warmth appears after two misses. Daily melody feedback omits direction. Bonus play leaves daily totals and streak alone. |

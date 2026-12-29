@@ -1,3 +1,5 @@
+import { Collections, NextSet } from './Collections'
+import { collectionPath } from '../state/discovery'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
@@ -45,4 +47,23 @@ it('opens a replay from a completed challenge and labels the shared score', () =
   expect(render()).toContain('Playing again')
   vi.mocked(useSave).mockReturnValue(replayChallenge(practice, code, 5000))
   expect(render()).toContain('Share my first result')
+})
+
+it('keeps follows private and separates shared copies from editable collections', () => {
+  const codes = ['1.test.odetectx1.Quiz', '1.next.odetectx1.Next']
+  const list = { name: 'Week one', codes }
+  const save = withAssignmentRound(defaultSave(), codes[0]!, 3000)
+  vi.mocked(useSave).mockReturnValue({ ...save, collections: [list], following: ['echo'] })
+  expect(renderToStaticMarkup(createElement(Community, { following: true }))).toContain('Unfollow')
+  const own = renderToStaticMarkup(createElement(Collections, {}))
+  expect(own).toContain('1 of 2 completed')
+  expect(own).toContain('Move up')
+  expect(own).toContain('Share playable copy')
+  expect(renderToStaticMarkup(createElement(NextSet, { code: codes[0]! }))).toContain('#/a/' + codes[1])
+  const token = collectionPath(list).split('/').at(-1)!
+  const shared = renderToStaticMarkup(createElement(Collections, { token }))
+  expect(shared).toContain('Save a private copy')
+  expect(shared).not.toContain('Delete collection')
+  expect(shared).not.toContain('echo')
+  expect(renderToStaticMarkup(createElement(Collections, { token: 'bad' }))).toContain('invalid or incomplete')
 })

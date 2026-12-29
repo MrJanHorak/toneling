@@ -178,6 +178,8 @@ try {
   await setDoc(publication, credit)
   const profile = await getDocs(query(collection(guest, 'community'), where('handle', '==', credit.handle), limit(40)))
   assert.equal(profile.size, 1)
+  const followed = await getDocs(query(collection(guest, 'community'), where('handle', 'in', [credit.handle, 'another']), limit(40)))
+  assert.deepEqual(followed.docs.map(d => d.id), profile.docs.map(d => d.id))
   assert.equal(profile.docs[0].get('uid'), undefined)
   const draft = doc(bob, 'users', 'bob', 'challenges', 'remixed')
   const adapted = { ...challengeData, code: '1.copy.s1x1.Variation', source: id }

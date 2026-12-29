@@ -1,3 +1,4 @@
+import { parseFollowing, parseCollections, type Collection } from './discovery'
 import { decodeAssignment, roundCount } from '../game/assignment'
 import { LESSONS, LESSON_GOAL, LESSON_PASS } from '../game/path'
 import { DAILY_ROUNDS, daysBetween } from '../game/daily'
@@ -37,6 +38,8 @@ export interface SaveData {
   daily: { day: string | null; totals: number[] }
   /** Finished dailies, newest first, for the share cards. */
   history: DailyResult[]
+  following: string[]
+  collections: Collection[]
   favorites: string[]
   /** Shared challenges played, most recent first. */
   assignments: AssignmentProgress[]
@@ -88,6 +91,8 @@ export const defaultSave = (): SaveData => ({
   weakSpots: { key: {}, interval: {}, subdivision: {} },
   daily: { day: null, totals: [] },
   history: [],
+  following: [],
+  collections: [],
   favorites: [],
   assignments: [],
   path: {},
@@ -171,6 +176,8 @@ export function parseSave(text: string | null): SaveData {
         : []
     }).slice(0, HISTORY),
     path: Object.fromEntries(LESSONS.map(({ id }) => [id, Math.floor(num(obj(raw.path)[id], 0, 0, LESSON_GOAL))] as const).filter(([, count]) => count > 0)),
+    following: parseFollowing(raw.following),
+    collections: parseCollections(raw.collections),
     favorites: [...new Set((Array.isArray(raw.favorites) ? raw.favorites : []).filter((c): c is string =>
       typeof c === 'string' && c.length <= 1100 && !!decodeAssignment(c)))].slice(0, MAX_FAVORITES),
     assignments: (Array.isArray(raw.assignments) ? raw.assignments : []).flatMap((entry): AssignmentProgress[] => {

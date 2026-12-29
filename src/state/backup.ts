@@ -16,8 +16,9 @@ function sameData(input: unknown, parsed: unknown): boolean {
 export function readBackup(text: string): SaveData {
   const data = JSON.parse(text)
   if (data?.version !== 1) throw Error('Unsupported backup')
-  // Earlier unsynced downloads predate favorites.
-  if (!Object.hasOwn(data, 'favorites')) data.favorites = []
+  for (const key of ['favorites', 'following', 'collections']) {
+    if (!Object.hasOwn(data, key)) data[key] = []
+  }
   const parsed = parseSave(text)
   if (!sameData(data, parsed) || JSON.stringify(parsed).length >= 500000) throw Error('Invalid backup')
   const dates = [parsed.streak.lastDay, parsed.daily.day, ...parsed.history.map(result => result.day)]
