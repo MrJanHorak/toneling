@@ -168,7 +168,7 @@ The app reads choices and totals on demand. Each change updates a private choice
 
 ### Creator pages and remixes
 
-Open **Account** to preview your Toneling. Pick a color and mix unlocked accessories, then choose a frame, creator title and featured badge. Open **How to unlock more styles** for goals. Complete a shared challenge for Vinyl, reach a three-day streak for Starlight or finish four different weeks for Encore. Score five rounds in a skill to earn its title. Feature one earned weekly pin or achievement medal. These choices sync with your progress and travel in your backup.
+Open **Account** to preview your Toneling. Use the illustrated menus to mix unlocked accessories, preview frames in your chosen color and pick a creator title or featured badge. A check marks your current choice. A lock marks a reward you can still earn. Open **How to unlock more styles** for goals. Complete a shared challenge for Vinyl, reach a three-day streak for Starlight or finish four different weeks for Encore. Score five rounds in a skill to earn its title. Feature one earned weekly pin or achievement medal. These choices sync with your progress and travel in your backup.
 
 **Publish portrait** shares the five visible choices on your creator page. Your account email, scores, streak and full badge collection stay private. Changes remain private until you choose **Update public portrait**. Use **Hide portrait** to remove the public copy without changing your local look or your challenges. Restoring a backup does not change the public copy.
 

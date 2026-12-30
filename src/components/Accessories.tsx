@@ -69,3 +69,14 @@ export const accessories = {
     <path d="M73 5l2 7 6 2-6 2-2 7-2-7-6-2 6-2Z" fill={paper} stroke="none" />
   </g>,
 } satisfies Record<Look, React.ReactNode>
+
+// Crop each piece from the same coordinate system used to dress the mascot.
+const bounds = {
+  headphones: '0 22 100 74', frost: '-3 13 106 82', scarf: '12 72 91 50', leaf: '23 74 66 40',
+  beret: '0 8 82 56', cap: '-2 17 82 52', beanie: '5 1 73 63', crown: '1 0 85 62',
+  bloom: '1 18 60 52', sun: '9 46 85 40',
+}
+
+export function AccessoryIcon({ item }: { item: keyof typeof bounds }) {
+  return <svg aria-hidden="true" viewBox={bounds[item]}>{accessories[item]}</svg>
+}

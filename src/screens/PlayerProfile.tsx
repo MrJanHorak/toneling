@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { creatorName, reserveUsername, validHandle } from '../account/community'
 import { PlayerPortrait, PortraitCaption, swatches } from '../components/PlayerPortrait'
+import { AccessoryIcon } from '../components/Accessories'
+import { Badge } from '../components/Badge'
+import { ModeIcon } from '../components/ChallengeArt'
+import { PictureSelect } from '../components/PictureSelect'
 import { SharedPortrait } from './SharedPortrait'
 import { Button, field } from '../components/ui'
 import { earnedStyle, frames, portraitColors, portraitOf, profileBadges, titles, type Style } from '../state/profile'
@@ -64,29 +68,29 @@ export function PlayerProfile({ uid }: { uid: string }) {
       {layerIds.map(layer => {
         const available = itemsFor(layer).filter(id => canWear(save, id))
         if (!available.length) return null
-        return <label key={layer} className="grid min-w-0 gap-1 text-sm text-muted">{layers[layer]}
-          <select className={field + ' min-w-0 w-full'} value={pieces(save.look)[layer] ?? ''} onChange={event => {
-            const item = available.find(id => id === event.target.value)
+        return <PictureSelect key={layer} label={layers[layer]} value={pieces(save.look)[layer] ?? ''}
+          options={[{ value: '', label: 'None' }, ...available.map(item => ({
+            value: item, label: looks[item].name, art: <AccessoryIcon item={item} />,
+          }))]}
+          onChange={value => {
+            const item = available.find(id => id === value)
             updateSave(current => item ? wear(current, item) : removeLayer(current, layer))
-          }}>
-            <option value="">None</option>
-            {available.map(id => <option key={id} value={id}>{looks[id].name}</option>)}
-          </select>
-        </label>
+          }} />
       })}
-      {(['frame', 'title'] as const).map(key => <label key={key} className="grid min-w-0 gap-1 text-sm text-muted">
-        {key === 'frame' ? 'Portrait frame' : 'Creator title'}
-        <select className={field + ' min-w-0 w-full'} value={preview[key]} onChange={e => style(key, e.target.value)}>
-          {Object.entries(key === 'frame' ? frames : titles).map(([id, option]) =>
-            <option key={id} value={id} disabled={!option.earned(save)}>{option.label}{!option.earned(save) && ' (locked)'}</option>)}
-        </select>
-      </label>)}
-      <label className="grid min-w-0 gap-1 text-sm text-muted">Featured badge
-        <select className={field + ' min-w-0 w-full'} value={preview.badge} onChange={e => style('badge', Number(e.target.value))}>
-          <option value={-1}>No badge</option>
-          {badges.map((badge, i) => badge.earned && <option key={i} value={i}>{badge.title}</option>)}
-        </select>
-      </label>
+      <PictureSelect label="Portrait frame" value={preview.frame} onChange={value => style('frame', value)}
+        options={(Object.keys(frames) as Style['frame'][]).map(frame => ({
+          value: frame, label: frames[frame].label, locked: !frames[frame].earned(save),
+          art: <PlayerPortrait small value={{ ...preview, frame, badge: -1 }} />,
+        }))} />
+      <PictureSelect label="Creator title" value={preview.title} onChange={value => style('title', value)}
+        options={(Object.keys(titles) as Style['title'][]).map(title => ({
+          value: title, label: titles[title].label, locked: !titles[title].earned(save),
+          art: title === 'none' ? undefined : <ModeIcon kind={title === 'melody' ? 'sequence' : title} />,
+        }))} />
+      <PictureSelect label="Featured badge" value={String(preview.badge)} onChange={value => style('badge', Number(value))}
+        options={[{ value: '-1', label: 'No badge' }, ...badges.flatMap((badge, i) => badge.earned ? [{
+          value: String(i), label: badge.title, art: <Badge index={i} className="size-full" />,
+        }] : [])]} />
     </div>
     <details className="rounded-xl bg-panel px-3 text-sm">
       <summary className="cursor-pointer py-3 font-semibold text-tape">How to unlock more styles</summary>

@@ -11,10 +11,10 @@ export const swatches: Record<PortraitColor, string> = {
 
 const badges = profileBadges(defaultSave())
 
-export function PlayerPortrait({ value }: { value: Portrait }) {
+export function PlayerPortrait({ value, small = false }: { value: Portrait; small?: boolean }) {
   const { portrait, look, badge, frame } = value
-  return <div className={'relative isolate grid size-20 shrink-0 place-items-center rounded-full min-[380px]:size-24 sm:size-28 ' + swatches[portrait]}>
-    <div className="absolute inset-1 -z-10 rounded-full border border-white/30 bg-desk/65" />
+  return <span className={'relative isolate grid shrink-0 place-items-center rounded-full ' + (small ? 'size-8 ' : 'size-20 min-[380px]:size-24 sm:size-28 ') + swatches[portrait]}>
+    <span className={'absolute -z-10 rounded-full border border-white/30 bg-desk/65 ' + (small ? 'inset-0.5' : 'inset-1')} />
     <svg viewBox="0 0 120 120" aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
       {frame === 'plain' && <path d="m24 13 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#fff1ce" />}
       {frame === 'vinyl' && <g fill="none" stroke="#16191b">
@@ -31,7 +31,7 @@ export function PlayerPortrait({ value }: { value: Portrait }) {
     </svg>
     <Outfit.Provider value={look}><Toneling mood="happy" className="w-3/4" /></Outfit.Provider>
     {badge >= 0 && <Badge index={badge} className="absolute -right-1 -bottom-1 w-2/5 drop-shadow-md" />}
-  </div>
+  </span>
 }
 
 export function PortraitCaption({ value }: { value: Portrait }) {
