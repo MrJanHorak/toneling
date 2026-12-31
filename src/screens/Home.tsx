@@ -1,3 +1,4 @@
+import { engine } from '../audio/engine'
 import { PitchFiveCard } from './PitchFiveCard'
 import { WardrobeLink } from './Wardrobe'
 import { ChallengeArt } from '../components/ChallengeArt'
@@ -13,6 +14,10 @@ import type { SaveData } from '../state/save'
 import { useSave } from '../state/store'
 import { comebackCount } from './Comebacks'
 import { SKILLS, SKILL_IDS } from './skills'
+
+const unlockAudio = () => {
+  if (engine.getStatus() !== 'ready') void engine.unlock()
+}
 
 const linkButton =
   'inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 font-semibold hover:brightness-110'
@@ -37,7 +42,7 @@ function DailyCard({ save }: { save: SaveData }) {
               : 'Five rounds in about five minutes. Listen closely and trust your ear.'}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4">
-          <a href="#/daily" className={`${linkButton} bg-key px-6 text-ink`}>
+          <a href="#/daily" onClick={unlockAudio} className={`${linkButton} bg-key px-6 text-ink`}>
             {done ? 'See today’s results' : totals.length > 0 ? 'Continue today’s rounds' : 'Start today’s five rounds'}
           </a>
           {streak > 0 && (
@@ -66,7 +71,7 @@ function ComebackCard({ count }: { count: number }) {
           one right twice and it leaves the queue.
         </p>
       </div>
-      <a href="#/comebacks" className={`${linkButton} bg-raised ring-1 ring-line ring-inset`}>Bring them back</a>
+      <a href="#/comebacks" onClick={unlockAudio} className={`${linkButton} bg-raised ring-1 ring-line ring-inset`}>Bring them back</a>
     </section>
   )
 }
@@ -98,7 +103,7 @@ function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
           Coming back: <span className="text-cream">{due.join(', ')}</span>
         </p>
       )}
-      <a href={`#/${skill}`} className={`${linkButton} mt-auto bg-(--accent) text-ink`}>Practice</a>
+      <a href={`#/${skill}`} onClick={unlockAudio} className={`${linkButton} mt-auto bg-(--accent) text-ink`}>Practice</a>
     </section>
   )
 }
@@ -116,7 +121,7 @@ export function Home() {
           <Tape as="h2" className="self-start text-2xl">Learning path</Tape>
           <p className="mt-2 max-w-prose text-pretty text-cream/90">Start with the basics and build toward full-scale melodies and syncopation, one short lesson at a time.</p>
         </div>
-        <a href="#/path" className={`${linkButton} bg-key text-ink`}>Explore the path</a>
+        <a href="#/path" onClick={unlockAudio} className={`${linkButton} bg-key text-ink`}>Explore the path</a>
       </section>
       {comebacks > 0 && <ComebackCard count={comebacks} />}
       <div className="grid gap-4 sm:grid-cols-2">

@@ -57,21 +57,30 @@ function Game() {
   const collections = route === 'collections' || route.startsWith('collection/')
   const community = collections || route === 'community' || route === 'following' || !!creator || !!original
   const challengeBuilder = route === 'challenge' || route === 'teach' || !!remix
+  const profile = route === 'account' || route === 'badges' || route === 'creator-badges' || route === 'wardrobe'
+  const needsAudio = Boolean(
+    skill || publicPlay || route === 'daily' || route === 'comebacks' ||
+    route.startsWith('a/') || route.startsWith('path/')
+  )
   const soundReady = status === 'ready' || status === 'interrupted'
-  const showPowerOn = !soundReady && route !== 'account' && route !== 'creator-badges' && route !== 'badges' && route !== 'wardrobe' && !challengeBuilder && !community
+  const showPowerOn = !soundReady && needsAudio
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-5 px-4 pt-4 pb-10 sm:px-6">
+    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-5 px-4 pt-4 pb-24 sm:px-6 sm:pb-10">
       <header className="flex items-center justify-between gap-1 border-b border-line pb-3">
         <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-x-1 gap-y-1 sm:gap-x-3">
           <a href="#/" aria-current={!route ? 'page' : undefined} className="inline-flex min-h-11 items-center hover:brightness-110">
             <Tape className="text-3xl">Toneling</Tape>
           </a>
-          <a href="#/community" aria-current={community ? 'page' : undefined} className="inline-flex min-h-11 items-center"><Tape className="text-xl">Community</Tape></a>
-          <a href="#/challenge" aria-current={challengeBuilder ? 'page' : undefined} className="inline-flex min-h-11 items-center hover:brightness-110">
-            <Tape className="text-xl">Create</Tape>
-          </a>
-          <AccountStatus current={route === 'account'} />
+          <div className="hidden items-center gap-x-3 sm:flex">
+            <a href="#/community" aria-current={community ? 'page' : undefined} className="inline-flex min-h-11 items-center hover:brightness-110">
+              <Tape className="text-xl">Community</Tape>
+            </a>
+            <a href="#/challenge" aria-current={challengeBuilder ? 'page' : undefined} className="inline-flex min-h-11 items-center hover:brightness-110">
+              <Tape className="text-xl">Create</Tape>
+            </a>
+            <AccountStatus current={profile} />
+          </div>
         </nav>
         <SettingsBar soundReady={soundReady}
           onCalibrate={() => {
@@ -118,6 +127,63 @@ function Game() {
         </footer>
       )}
       {calibrating && <CalibrationModal onClose={() => setCalibrating(false)} />}
+      <MobileNav route={route} community={community} challengeBuilder={challengeBuilder} profile={profile} />
     </div>
+  )
+}
+
+function MobileNav({
+  route,
+  community,
+  challengeBuilder,
+  profile,
+}: {
+  route: string
+  community: boolean
+  challengeBuilder: boolean
+  profile: boolean
+}) {
+  const item = (active: boolean) =>
+    `flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors ${
+      active ? 'text-key' : 'text-muted hover:text-cream'
+    }`
+
+  return (
+    <nav
+      aria-label="Mobile navigation"
+      className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-desk/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+    >
+      <a href="#/" aria-current={!route ? 'page' : undefined} className={item(!route)}>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+        <span>Play</span>
+      </a>
+      <a href="#/community" aria-current={community ? 'page' : undefined} className={item(community)}>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <span>Community</span>
+      </a>
+      <a href="#/challenge" aria-current={challengeBuilder ? 'page' : undefined} className={item(challengeBuilder)}>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v8M8 12h8" />
+        </svg>
+        <span>Create</span>
+      </a>
+      <a href="#/account" aria-current={profile ? 'page' : undefined} className={item(profile)}>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20a8 8 0 0 1 16 0" />
+        </svg>
+        <span>Profile</span>
+      </a>
+    </nav>
   )
 }
