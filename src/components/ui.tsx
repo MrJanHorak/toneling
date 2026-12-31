@@ -29,7 +29,7 @@ export function Button({
 export function Tape({ children, className = '', as: Tag = 'span' }: {
   children: ReactNode
   className?: string
-  as?: 'span' | 'h1' | 'h2'
+  as?: 'span' | 'h1' | 'h2' | 'h3'
 }) {
   return (
     <Tag

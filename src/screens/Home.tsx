@@ -76,7 +76,7 @@ function ComebackCard({ count }: { count: number }) {
   )
 }
 
-/** One mode as a channel strip: level meter on top, tape label, faceplate notes. */
+/** One mode as a compact channel strip: level meter on top, tape label, faceplate notes. */
 function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
   const acc = accuracy(save, SKILLS[skill].score)
   const tempo = skill === 'rhythm' ? accuracy(save, 'tempo') : null
@@ -85,25 +85,25 @@ function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
   const percent = (n: number) => `${Math.round(n * 100)}%`
   const summary = acc === null ? 'Not played yet' : `${percent(acc)} ${skill === 'unmask' ? 'of beats named' : 'accuracy'}`
   return (
-    <section style={accent(skill)} className="flex flex-col gap-4 rounded-2xl bg-panel p-5 sm:last:odd:col-span-2">
-      <div className="flex flex-col gap-2">
+    <section style={accent(skill)} className="flex flex-col gap-3 rounded-2xl bg-panel p-4">
+      <div className="flex flex-col gap-1.5">
         <Meter value={acc} label={summary} />
-        <p className="text-sm text-muted">
+        <p className="text-xs text-muted">
           {summary}
           {tempo !== null && `, tempo ${percent(tempo)}`}
         </p>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <Tape as="h2" className="text-2xl">{SKILLS[skill].name}</Tape>
-        <ChallengeArt kind={skill} className="w-1/3 max-w-28 shrink-0" />
+        <Tape as="h3" className="text-xl">{SKILLS[skill].name}</Tape>
+        <ChallengeArt kind={skill} className="w-1/4 max-w-20 shrink-0" />
       </div>
-      <p className="text-pretty text-cream/90">{SKILLS[skill].pitch}</p>
+      <p className="text-sm text-pretty text-cream/90">{SKILLS[skill].pitch}</p>
       {due.length > 0 && (
-        <p className="text-sm text-pretty text-muted">
+        <p className="text-xs text-pretty text-muted">
           Coming back: <span className="text-cream">{due.join(', ')}</span>
         </p>
       )}
-      <a href={`#/${skill}`} onClick={unlockAudio} className={`${linkButton} mt-auto bg-(--accent) text-ink`}>Practice</a>
+      <a href={`#/${skill}`} onClick={unlockAudio} className={`${linkButton} mt-auto bg-(--accent) text-sm text-ink`}>Practice</a>
     </section>
   )
 }
@@ -113,21 +113,47 @@ export function Home() {
   const save = useSave()
   const comebacks = comebackCount(save)
   return (
-    <main className="flex flex-col gap-4">
-      <DailyCard save={save} />
-      <PitchFiveCard />
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-panel p-5">
-        <div>
-          <Tape as="h2" className="self-start text-2xl">Learning path</Tape>
-          <p className="mt-2 max-w-prose text-pretty text-cream/90">Start with the basics and build toward full-scale melodies and syncopation, one short lesson at a time.</p>
+    <main className="flex flex-col gap-8">
+      <section aria-labelledby="home-today" className="flex flex-col gap-3">
+        <h2 id="home-today" className="text-xs font-bold tracking-wider text-muted uppercase">Today</h2>
+        <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+          <DailyCard save={save} />
+          <PitchFiveCard />
         </div>
-        <a href="#/path" onClick={unlockAudio} className={`${linkButton} bg-key text-ink`}>Explore the path</a>
       </section>
-      {comebacks > 0 && <ComebackCard count={comebacks} />}
-      <div className="grid gap-4 sm:grid-cols-2">
-        {SKILL_IDS.map((skill) => <Channel key={skill} skill={skill} save={save} />)}
-      </div>
-      {!account.user && <ProgressBackup />}
+
+      <section aria-labelledby="home-learning" className="flex flex-col gap-3">
+        <h2 id="home-learning" className="text-xs font-bold tracking-wider text-muted uppercase">Continue learning</h2>
+        <div className={comebacks > 0 ? 'grid gap-4 lg:grid-cols-2' : 'grid gap-4'}>
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-panel p-5">
+            <div className="flex flex-col gap-2">
+              <Tape as="h3" className="self-start text-2xl">Learning path</Tape>
+              <p className="max-w-prose text-pretty text-cream/90">Start with the basics and build toward full-scale melodies and syncopation, one short lesson at a time.</p>
+            </div>
+            <a href="#/path" onClick={unlockAudio} className={`${linkButton} bg-key text-ink`}>Explore the path</a>
+          </section>
+          {comebacks > 0 && <ComebackCard count={comebacks} />}
+        </div>
+      </section>
+
+      <section aria-labelledby="home-practice" className="flex flex-col gap-3">
+        <h2 id="home-practice" className="text-xs font-bold tracking-wider text-muted uppercase">Free practice</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {SKILL_IDS.map((skill) => <Channel key={skill} skill={skill} save={save} />)}
+        </div>
+      </section>
+
+      {!account.user && (
+        <details className="group border-t border-line pt-3">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-muted hover:text-cream">
+            <span>Guest progress backup &amp; restore</span>
+            <span aria-hidden="true" className="text-xs transition-transform group-open:rotate-180">▾</span>
+          </summary>
+          <div className="mt-3">
+            <ProgressBackup />
+          </div>
+        </details>
+      )}
     </main>
   )
 }
