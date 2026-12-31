@@ -21,10 +21,21 @@ export function PitchFiveRound({ id, answer, onScored }: { id: string; answer: n
   const [notes, setNotes] = useState<number[]>(() => history.at(-1) ?? [])
   const [cursor, select] = useState(() => notes.length ? Math.max(0, markFive(answer, notes).findIndex(m => m !== 'exact')) : 0)
   const [heard, setHeard] = useState(false)
+  const [trying, setTrying] = useState(false)
   const { play, playing, stop } = usePlayer<'target' | 'key' | 'guess'>()
   const solved = history.at(-1)?.every((note, i) => note === answer[i])
   const done = solved || history.length === 5
   const duplicate = history.some(row => row.every((note, i) => note === notes[i]))
+  const lastMarks = history.length ? markFive(answer, history.at(-1)!) : []
+
+  function nextOpenSlot(current: number, length: number) {
+    if (length < 5) return length
+    for (let offset = 1; offset <= 5; offset++) {
+      const idx = (current + offset) % 5
+      if (lastMarks[idx] !== 'exact') return idx
+    }
+    return current
+  }
 
   function check() {
     if (done || !heard || duplicate || notes.length !== 5) return
@@ -70,14 +81,30 @@ export function PitchFiveRound({ id, answer, onScored }: { id: string; answer: n
       <p className="w-full rounded-xl bg-desk p-3 text-center font-bold">Answer · {answer.map(pitchName).join('  ')}</p>
       <ShareText label="Share grid" text={sharePitchFive(answer, history, !!solved)} />
     </div> : <>
-      <p className="text-sm text-muted">{!heard ? 'Listen first. Then find the five keys in order.' : duplicate ? 'Your last notes carry over. Select a slot to change it.' : 'Choose a slot to edit it, then play a key.'}</p>
+      <p className="text-sm text-muted">
+        {!heard ? 'Listen first. Then find the five keys in order.'
+          : trying ? 'Try keys is on — tap any key to listen without changing your guess.'
+            : duplicate ? 'Your last notes carry over. Select a slot to change it.'
+              : 'Choose a slot to edit it, then play a key.'}
+      </p>
       <FiveSlots notes={notes} cursor={cursor} select={select} />
+      <div role="group" aria-label="Piano key mode" className="grid grid-cols-2 gap-1.5 rounded-lg bg-desk p-1">
+        <button type="button" aria-pressed={!trying} onClick={() => setTrying(false)}
+          className={'min-h-10 rounded-md px-3 text-sm font-semibold transition-colors ' + (!trying ? 'bg-sequence text-ink' : 'text-muted hover:text-cream')}>
+          Place note
+        </button>
+        <button type="button" aria-pressed={trying} onClick={() => setTrying(true)}
+          className={'min-h-10 rounded-md px-3 text-sm font-semibold transition-colors ' + (trying ? 'bg-key text-ink' : 'text-muted hover:text-cream')}>
+          Try keys
+        </button>
+      </div>
       <FivePiano press={key => {
+        play('key', fiveScore([key]))
+        if (trying) return
         const copy = [...notes]
         copy[cursor] = key
         setNotes(copy)
-        select(copy.length < 5 ? copy.length : (cursor + 1) % 5)
-        play('key', fiveScore([key]))
+        select(nextOpenSlot(cursor, copy.length))
       }} />
       <div className="flex flex-wrap gap-2">
         <Button className="grow" disabled={!notes.length} onClick={() => playing === 'guess' ? stop() : play('guess', fiveScore(notes))}>
