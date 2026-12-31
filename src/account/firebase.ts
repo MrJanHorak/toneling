@@ -19,9 +19,7 @@ export const configured = Object.values(config).every(
 );
 export const app = configured ? initializeApp(config) : null;
 export const auth = app ? getAuth(app) : null;
-export const sessionReady = auth
-  ? setPersistence(auth, browserLocalPersistence)
-  : Promise.resolve();
+export const sessionReady = Promise.resolve();
 
 /** Call right before signing in or creating an account. */
 export function setSignInPersistence(sharedComputer: boolean): Promise<void> {
