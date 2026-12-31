@@ -8,12 +8,8 @@ import { CalibrationModal } from './components/CalibrationModal'
 import { SettingsBar } from './components/SettingsBar'
 import { Button, Tape } from './components/ui'
 import { Account, AccountBarrier, AccountStatus } from './screens/Account'
-import { Comebacks } from './screens/Comebacks'
-import { Daily } from './screens/Daily'
 import { Home } from './screens/Home'
-import { LearningPath } from './screens/LearningPath'
 import { PowerOn } from './screens/PowerOn'
-import { Practice } from './screens/Practice'
 import { SKILL_IDS } from './screens/skills'
 import { useRoute } from './useRoute'
 
@@ -24,6 +20,10 @@ const CreatorBadges = lazy(() => import('./screens/CreatorBadges').then(m => ({ 
 const Credits = lazy(() => import('./screens/Credits').then(m => ({ default: m.Credits })))
 const Badges = lazy(() => import('./screens/Badges').then(m => ({ default: m.Badges })))
 const Collections = lazy(() => import('./screens/Collections').then(m => ({ default: m.Collections })))
+const Comebacks = lazy(() => import('./screens/Comebacks').then(m => ({ default: m.Comebacks })))
+const Daily = lazy(() => import('./screens/Daily').then(m => ({ default: m.Daily })))
+const LearningPath = lazy(() => import('./screens/LearningPath').then(m => ({ default: m.LearningPath })))
+const Practice = lazy(() => import('./screens/Practice').then(m => ({ default: m.Practice })))
 
 // Keep the navigation accessible if an optional screen fails to download.
 class ScreenBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -116,8 +116,11 @@ function Game() {
               : <Home />}
           </Suspense>
         </ScreenBoundary>
-        {(skill || publicPlay || route === 'daily' || route === 'comebacks' || route.startsWith('a/') || route.startsWith('path/')) &&
-          <UnlockNotice key={'unlock:' + route} />}
+        {(skill || publicPlay || route === 'daily' || route === 'comebacks' || route.startsWith('a/') || route.startsWith('path/')) && (
+          <Suspense fallback={null}>
+            <UnlockNotice key={'unlock:' + route} />
+          </Suspense>
+        )}
       </Outfit.Provider>
       {!route && !showPowerOn && (
         <footer className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">

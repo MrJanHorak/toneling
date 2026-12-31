@@ -3,30 +3,16 @@ import { ScoreBar } from '../components/ScoreBar'
 import { Toneling } from '../components/Toneling'
 import { Button, Tape, accent } from '../components/ui'
 import { SPOT_SKILL, levelsFor, makePrompt } from '../game/make'
-import { SPOT_KINDS } from '../game/result'
-import type { RoundResult, SpotKind } from '../game/result'
+import { queueOf, comebackCount } from '../game/comebackQueue'
+import type { RoundResult } from '../game/result'
 import { Round } from '../rounds/Round'
-import { dueSpots, withRound } from '../state/save'
-import type { SaveData } from '../state/save'
+import { withRound } from '../state/save'
 import { getSave, updateSave } from '../state/store'
 import { SKILLS } from './skills'
 
-interface Item { kind: SpotKind; id: string }
+export { comebackCount }
 /** Keeps a session inside the daily five to ten minutes. */
 const MAX_ROUNDS = 8
-
-/** The queue, one kind after the other so neighbouring rounds differ. */
-function queueOf(save: SaveData): Item[] {
-  const lists = SPOT_KINDS.map((kind) =>
-    dueSpots(save, kind)
-      .filter((id) => levelsFor(kind, id, save.settings))
-      .map((id): Item => ({ kind, id })),
-  )
-  const longest = Math.max(...lists.map((l) => l.length))
-  return Array.from({ length: longest }, (_, i) => lists.flatMap((l) => l.slice(i, i + 1))).flat()
-}
-
-export const comebackCount = (save: SaveData) => queueOf(save).length
 
 /** Plays through what was missed. A miss gets one more go at the end. */
 export function Comebacks() {

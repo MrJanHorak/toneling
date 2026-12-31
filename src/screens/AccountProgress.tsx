@@ -4,7 +4,7 @@ import { LESSON_GOAL, recommendedLesson } from '../game/path'
 import { MAX_ROUND } from '../game/scoring'
 import { activeStreak } from '../state/save'
 import { useSave } from '../state/store'
-import { comebackCount } from './Comebacks'
+import { comebackCount } from '../game/comebackQueue'
 
 const dateLabel = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
 const linkStyle = 'inline-flex min-h-11 items-center self-start font-semibold underline decoration-line underline-offset-4 hover:decoration-cream'

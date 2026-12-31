@@ -12,7 +12,7 @@ import type { Skill } from '../game/prompts'
 import { accuracy, activeStreak, dailyTotals, dueSpots } from '../state/save'
 import type { SaveData } from '../state/save'
 import { useSave } from '../state/store'
-import { comebackCount } from './Comebacks'
+import { comebackCount } from '../game/comebackQueue'
 import { SKILLS, SKILL_IDS } from './skills'
 
 const unlockAudio = () => {
