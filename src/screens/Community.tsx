@@ -139,12 +139,22 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
       <div className="mt-auto flex flex-wrap items-center gap-2">
         <a className="inline-flex min-h-11 items-center rounded-lg bg-(--accent) px-4 font-bold text-ink hover:brightness-110" href={listing ? '#/play/' + listing.id + '/' + code : '#/a/' + code}>{played.length === count ? 'Results & replay' : played.length ? 'Continue' : record?.replay ? 'Play again' : 'Play'}</a>
         <Favorite code={code} />
-        {listing?.remix && <a className="inline-flex min-h-11 items-center underline" href={'#/remix/' + listing.id}>Remix</a>}
-        {listing && uid && <Button variant="quiet" onClick={() => void flag(listing.id)}>Report</Button>}
-        {listing && !uid && <a href="#/account" className="underline">Sign in to react or report</a>}
       </div>
-      {listing && uid && <ReactToChallenge target={listing} />}
-      <Collect code={code} />
+      <details className="group border-t border-line pt-2">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-muted hover:text-cream">
+          <span>More</span>
+          <span aria-hidden="true" className="text-xs transition-transform group-open:rotate-180">▾</span>
+        </summary>
+        <div className="mt-2 flex flex-col gap-3">
+          {listing && uid && <ReactToChallenge target={listing} />}
+          <Collect code={code} />
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            {listing?.remix && <a className="inline-flex min-h-11 items-center underline" href={'#/remix/' + listing.id}>Remix</a>}
+            {listing && uid && <Button variant="quiet" onClick={() => void flag(listing.id)}>Report</Button>}
+            {listing && !uid && <a href="#/account" className="inline-flex min-h-11 items-center underline">Sign in to react or report</a>}
+          </div>
+        </div>
+      </details>
     </article>]
   })
   return <main className="flex flex-col gap-5">
