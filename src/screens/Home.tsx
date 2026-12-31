@@ -51,6 +51,11 @@ function DailyCard({ save }: { save: SaveData }) {
               {save.streak.best > streak && (
                 <span className="font-normal text-muted"> (best {save.streak.best})</span>
               )}
+              {(save.streak.freezes ?? 0) > 0 && (
+                <span className="ml-2 rounded-full bg-tuner/20 px-2.5 py-0.5 text-xs font-semibold text-tuner">
+                  {save.streak.freezes} {save.streak.freezes === 1 ? 'freeze' : 'freezes'}
+                </span>
+              )}
             </p>
           )}
         </div>

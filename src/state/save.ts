@@ -26,6 +26,9 @@ export interface Tally {
 }
 /** A miss has to be made good this many times. */
 export const COMEBACKS = 2
+/** Streak freezes earned every 7-day milestone, capped at 2 held. */
+export const MAX_FREEZES = 2
+export const FREEZE_INTERVAL = 7
 
 export interface SaveData {
   version: 1
@@ -39,7 +42,7 @@ export interface SaveData {
   latencyMs: number | null
   /** The same for claps into the microphone, which take another way in. */
   clapLatencyMs: number | null
-  streak: { current: number; best: number; lastDay: string | null }
+  streak: { current: number; best: number; lastDay: string | null; freezes?: number; freezeMilestone?: number }
   skills: Record<ScoredSkill, { rounds: number; points: number }>
   weakSpots: Record<SpotKind, Record<string, Tally>>
   /** Round totals of the daily in progress (or finished) on `day`. */
@@ -178,7 +181,13 @@ export function parseSave(text: string | null): SaveData {
     },
     latencyMs: latency(raw.latencyMs),
     clapLatencyMs: latency(raw.clapLatencyMs),
-    streak: { current: num(streak.current, 0), best: num(streak.best, 0), lastDay: day(streak.lastDay) },
+    streak: {
+      current: num(streak.current, 0),
+      best: num(streak.best, 0),
+      lastDay: day(streak.lastDay),
+      ...(streak.freezes !== undefined ? { freezes: num(streak.freezes, 0, 0, MAX_FREEZES) } : {}),
+      ...(streak.freezeMilestone !== undefined ? { freezeMilestone: num(streak.freezeMilestone, 0) } : {}),
+    },
     skills: bySkill(skill),
     weakSpots: {
       key: tallies(weak.key),
@@ -265,11 +274,29 @@ export function withDailyRound(data: SaveData, today: string, total: number): Sa
   const next = { ...data, daily: { day: today, totals } }
   if (totals.length < DAILY_ROUNDS || data.streak.lastDay === today) return next
   const { lastDay } = data.streak
-  const current = lastDay && daysBetween(lastDay, today) === 1 ? data.streak.current + 1 : 1
+  const gap = lastDay ? daysBetween(lastDay, today) : Infinity
+  const prevFreezes = data.streak.freezes ?? 0
+  const prevMilestone = data.streak.freezeMilestone ?? 0
+  let current = 1
+  let freezes = prevFreezes
+  let freezeMilestone = prevMilestone
+  if (gap === 1) {
+    current = data.streak.current + 1
+  } else if (gap === 2 && prevFreezes > 0) {
+    current = data.streak.current + 1
+    freezes = prevFreezes - 1
+  } else {
+    current = 1
+    freezeMilestone = 0
+  }
+  if (current >= FREEZE_INTERVAL && current > freezeMilestone && current % FREEZE_INTERVAL === 0) {
+    freezeMilestone = current
+    freezes = Math.min(MAX_FREEZES, freezes + 1)
+  }
   return {
     ...next,
     history: [{ day: today, totals, streak: current }, ...data.history].slice(0, HISTORY),
-    streak: { current, best: Math.max(current, data.streak.best), lastDay: today },
+    streak: { current, best: Math.max(current, data.streak.best), lastDay: today, freezes, freezeMilestone },
   }
 }
 
@@ -290,9 +317,13 @@ export function withAssignmentRound(data: SaveData, code: string, total: number,
   }
 }
 
-/** The streak as of today: it survives until a whole day has been missed. */
+/** The streak as of today: it survives one missed day when a freeze is available. */
 export function activeStreak({ streak }: SaveData, today: string): number {
-  return streak.lastDay && daysBetween(streak.lastDay, today) <= 1 ? streak.current : 0
+  if (!streak.lastDay || streak.current <= 0) return 0
+  const gap = daysBetween(streak.lastDay, today)
+  if (gap <= 1) return streak.current
+  if (gap === 2 && (streak.freezes ?? 0) > 0) return streak.current
+  return 0
 }
 
 /** Average accuracy 0..1, or null before the first round. */
