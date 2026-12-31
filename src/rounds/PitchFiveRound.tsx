@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { usePlayer } from '../audio/usePlayer'
 import { FivePiano, FiveSlots } from '../components/FivePiano'
 import { Button } from '../components/ui'
-import { clues, fiveScore, isFive, markFive, pitchName } from '../game/pitchFive'
+import { ShareText } from '../components/ShareText'
+import { clues, fiveScore, isFive, markFive, pitchName, sharePitchFive } from '../game/pitchFive'
 import type { RoundResult } from '../game/result'
 
 function resume(key: string): number[][] {
@@ -65,7 +66,10 @@ export function PitchFiveRound({ id, answer, onScored }: { id: string; answer: n
         </div>
       })}
     </div>
-    {done ? <p className="rounded-xl bg-desk p-3 text-center font-bold">Answer · {answer.map(pitchName).join('  ')}</p> : <>
+    {done ? <div className="flex flex-col items-center gap-3">
+      <p className="w-full rounded-xl bg-desk p-3 text-center font-bold">Answer · {answer.map(pitchName).join('  ')}</p>
+      <ShareText label="Share grid" text={sharePitchFive(answer, history, !!solved)} />
+    </div> : <>
       <p className="text-sm text-muted">{!heard ? 'Listen first. Then find the five keys in order.' : duplicate ? 'Your last notes carry over. Select a slot to change it.' : 'Choose a slot to edit it, then play a key.'}</p>
       <FiveSlots notes={notes} cursor={cursor} select={select} />
       <FivePiano press={key => {

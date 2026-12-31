@@ -54,13 +54,19 @@ export function puzzleIndex(seed: string, offset: number) {
 }
 
 export const clues = {
-  exact: { symbol: '✓', text: 'Exact match', color: 'bg-good text-ink' },
-  move: { symbol: '↔', text: 'Right key, move it', color: 'bg-key text-ink' },
-  octave: { symbol: '↕', text: 'Right spot, change octave', color: 'bg-tuner text-ink' },
-  both: { symbol: '✥', text: 'Move and change octave', color: 'bg-odd text-ink' },
-  miss: { symbol: '×', text: 'No match left', color: 'bg-line text-cream' },
+  exact: { symbol: '✓', text: 'Exact match', color: 'bg-good text-ink', emoji: '🟩' },
+  move: { symbol: '↔', text: 'Right key, move it', color: 'bg-key text-ink', emoji: '🟨' },
+  octave: { symbol: '↕', text: 'Right spot, change octave', color: 'bg-tuner text-ink', emoji: '🟦' },
+  both: { symbol: '✥', text: 'Move and change octave', color: 'bg-odd text-ink', emoji: '🟪' },
+  miss: { symbol: '×', text: 'No match left', color: 'bg-line text-cream', emoji: '⬛' },
 } as const
 export type Clue = keyof typeof clues
+
+export function sharePitchFive(answer: number[], history: number[][], solved: boolean, url?: string): string {
+  const header = `Toneling Pitch Five · ${solved ? history.length : 'X'}/5`
+  const rows = history.map(row => markFive(answer, row).map(clue => clues[clue].emoji).join(''))
+  return [header, ...rows, ...(url ? [url] : [])].join('\n')
+}
 
 export function markFive(answer: number[], guess: number[]): Clue[] {
   if (!isFive(answer) || !isFive(guess)) throw Error('Expected five piano keys')
