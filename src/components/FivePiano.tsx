@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { engine } from '../audio/engine'
 import { usePlayer } from '../audio/usePlayer'
-import { FIVE_COUNT, PIANO, fiveScore, pitchName, pitchPuzzle } from '../game/pitchFive'
+import { FIVE_COUNT, PIANO, fiveScore, pitchName, pitchPuzzle, type Clue } from '../game/pitchFive'
 import { Button } from './ui'
 
 export function FiveSlots({ notes, cursor, select }: { notes: number[]; cursor: number; select: (i: number) => void }) {
@@ -17,8 +17,16 @@ export function FiveSlots({ notes, cursor, select }: { notes: number[]; cursor: 
   </div>
 }
 
+const KEY_TINT: Record<Clue, string> = {
+  exact: 'bg-good text-ink shadow-[inset_0_-5px_0_rgba(0,0,0,0.2)]',
+  move: 'bg-key text-ink shadow-[inset_0_-5px_0_rgba(0,0,0,0.2)]',
+  octave: 'bg-tuner text-ink shadow-[inset_0_-5px_0_rgba(0,0,0,0.2)]',
+  both: 'bg-odd text-ink shadow-[inset_0_-5px_0_rgba(0,0,0,0.2)]',
+  miss: 'bg-line/70 text-cream/60',
+}
+
 // One octave at a time keeps even the accidentals usable on a phone.
-export function FivePiano({ press }: { press: (key: number) => void }) {
+export function FivePiano({ press, keyClues }: { press: (key: number) => void; keyClues?: ReadonlyMap<number, Clue> }) {
   const [octave, setOctave] = useState(4)
   const keys = PIANO.filter(key => Math.floor(key / 12) - 1 === octave)
   const white = keys.filter(key => !pitchName(key).includes('#'))
@@ -36,11 +44,13 @@ export function FivePiano({ press }: { press: (key: number) => void }) {
         const label = pitchName(key)
         const black = label.includes('#')
         const left = white.filter(k => k < key).length / white.length * 100
+        const clue = keyClues?.get(key)
+        const tint = clue ? KEY_TINT[clue] : black ? 'bg-desk text-cream' : 'bg-tape text-ink shadow-[inset_0_-5px_0_#ab9d80]'
         return <button type="button" key={key} onClick={() => press(key)} aria-label={label}
           style={black ? { left: left + '%', width: 'min(12%, 3.5rem)' } : undefined}
           className={'flex items-end justify-center rounded-b-md pb-2 font-bold active:bg-sequence active:text-ink ' +
-            (black ? 'absolute top-0 z-10 h-3/5 -translate-x-1/2 bg-desk text-xs text-cream shadow-md ring-1 ring-black' :
-              'flex-1 bg-tape text-sm text-ink shadow-[inset_0_-5px_0_#ab9d80]')}>
+            (black ? 'absolute top-0 z-10 h-3/5 -translate-x-1/2 text-xs shadow-md ring-1 ring-black ' : 'flex-1 text-sm ') +
+            tint}>
           {label}
         </button>
       })}

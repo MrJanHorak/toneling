@@ -4,7 +4,7 @@ import { usePlayer } from '../audio/usePlayer'
 import { FivePiano, FiveSlots } from '../components/FivePiano'
 import { Button } from '../components/ui'
 import { ShareText } from '../components/ShareText'
-import { clues, fiveScore, isFive, markFive, pitchName, sharePitchFive } from '../game/pitchFive'
+import { clues, fiveScore, isFive, markFive, pitchName, sharePitchFive, type Clue } from '../game/pitchFive'
 import type { RoundResult } from '../game/result'
 
 function resume(key: string): number[][] {
@@ -27,6 +27,22 @@ export function PitchFiveRound({ id, answer, onScored }: { id: string; answer: n
   const done = solved || history.length === 5
   const duplicate = history.some(row => row.every((note, i) => note === notes[i]))
   const lastMarks = history.length ? markFive(answer, history.at(-1)!) : []
+
+  const keyClues = new Map<number, Clue>()
+  const matchedPitchClasses = new Set<number>()
+  const rank: Record<Clue, number> = { exact: 4, move: 3, octave: 2, both: 1, miss: 0 }
+  for (const row of history) {
+    const marks = markFive(answer, row)
+    row.forEach((note, i) => {
+      const clue = marks[i]!
+      if (clue !== 'miss') matchedPitchClasses.add(note % 12)
+      const prev = keyClues.get(note)
+      if (!prev || rank[clue] > rank[prev]) keyClues.set(note, clue)
+    })
+  }
+  for (const [note, clue] of keyClues) {
+    if (clue === 'miss' && matchedPitchClasses.has(note % 12)) keyClues.delete(note)
+  }
 
   function nextOpenSlot(current: number, length: number) {
     if (length < 5) return length
@@ -98,7 +114,7 @@ export function PitchFiveRound({ id, answer, onScored }: { id: string; answer: n
           Try keys
         </button>
       </div>
-      <FivePiano press={key => {
+      <FivePiano keyClues={keyClues} press={key => {
         play('key', fiveScore([key]))
         if (trying) return
         const copy = [...notes]
