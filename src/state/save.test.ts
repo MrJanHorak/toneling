@@ -46,6 +46,22 @@ describe('streak', () => {
     expect(d.streak).toMatchObject({ current: 1, best: 2 })
   })
 
+  it('earns freezes every 7 days up to 2 and bridges a single missed day', () => {
+    let d = defaultSave()
+    for (let i = 1; i <= 7; i++) d = finishDaily(d, `2026-12-${String(i).padStart(2, '0')}`)
+    expect(d.streak).toMatchObject({ current: 7, best: 7, freezes: 1, freezeMilestone: 7 })
+    // Skip 2026-12-08: streak stays alive on 2026-12-09 and consumes the freeze.
+    expect(activeStreak(d, '2026-12-09')).toBe(7)
+    d = finishDaily(d, '2026-12-09')
+    expect(d.streak.current).toBe(8)
+    expect(d.streak.freezes).toBeUndefined()
+    // Reach day 21 without missing again: capped at 2 freezes.
+    for (let i = 10; i <= 22; i++) d = finishDaily(d, `2026-12-${String(i).padStart(2, '0')}`)
+    expect(d.streak.current).toBe(21)
+    expect(d.streak.freezes).toBe(2)
+    expect(parseSave(JSON.stringify(d)).streak).toEqual(d.streak)
+  })
+
   it('keeps finished days for the share cards, newest first, and survives a reload', () => {
     let d = defaultSave()
     for (let i = 1; i <= 20; i++) d = finishDaily(d, `2026-12-${String(i).padStart(2, '0')}`)

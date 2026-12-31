@@ -296,7 +296,13 @@ export function withDailyRound(data: SaveData, today: string, total: number): Sa
   return {
     ...next,
     history: [{ day: today, totals, streak: current }, ...data.history].slice(0, HISTORY),
-    streak: { current, best: Math.max(current, data.streak.best), lastDay: today, freezes, freezeMilestone },
+    streak: {
+      current,
+      best: Math.max(current, data.streak.best),
+      lastDay: today,
+      ...(freezes > 0 ? { freezes } : {}),
+      ...(freezeMilestone > 0 ? { freezeMilestone } : {}),
+    },
   }
 }
 
