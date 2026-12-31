@@ -1,3 +1,4 @@
+import { engine } from '../audio/engine'
 import { ChallengeArt } from '../components/ChallengeArt'
 import { useRef, useState } from 'react'
 import { ScoreBar } from '../components/ScoreBar'
@@ -76,7 +77,7 @@ export function LearningPath({ lessonId }: { lessonId?: string }) {
         <Tape as="h1" className="text-3xl">Learning path</Tape>
         <p className="mt-3 max-w-prose text-pretty">Build your ear from melodic shape and a steady beat to full-scale melodies and syncopation. Every lesson uses the existing practice rounds; you can play them in any order.</p>
         <p className="mt-3 text-sm text-muted">{complete} of {LESSONS.length} lessons complete. Two rounds scoring at least {LESSON_PASS} out of 1,000 complete each lesson.</p>
-        {recommended && <a className={`${linkStyle} mt-4`} href={`#/path/${recommended.id}`}>Next: {recommended.title}</a>}
+        {recommended && <a className={`${linkStyle} mt-4`} href={`#/path/${recommended.id}`} onClick={() => { if (engine.getStatus() !== 'ready') void engine.unlock() }}>Next: {recommended.title}</a>}
         {!recommended && <p className="mt-4 font-semibold">You completed the path. Revisit any lesson below.</p>}
       </section>
       {lessonId && <p role="alert">That lesson could not be found. Choose one below.</p>}
@@ -93,7 +94,7 @@ export function LearningPath({ lessonId }: { lessonId?: string }) {
                 <ChallengeArt kind={count >= LESSON_GOAL ? 'trophy' : lesson.skill} className="w-1/3 max-w-24 shrink-0" />
               </div>
               <p className="grow text-pretty text-cream/90">{lesson.aim}</p>
-              <a href={`#/path/${lesson.id}`} className="inline-flex min-h-11 items-center self-start rounded-lg bg-(--accent) px-4 font-semibold text-ink hover:brightness-110">{count ? 'Practice again' : 'Start lesson'}</a>
+              <a href={`#/path/${lesson.id}`} onClick={() => { if (engine.getStatus() !== 'ready') void engine.unlock() }} className="inline-flex min-h-11 items-center self-start rounded-lg bg-(--accent) px-4 font-semibold text-ink hover:brightness-110">{count ? 'Practice again' : 'Start lesson'}</a>
             </li>
           )
         })}

@@ -121,15 +121,19 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
                   }
                 }}
               >
-                {SKILL_IDS.map((id) => <option key={id} value={id}>{SKILLS[id].name}</option>)}
-                <option value="custom-five">Pitch Five · Write five notes</option>
-                <option value="custom-melody">Write a melody</option>
-                <option value="custom-rhythm">Write a rhythm</option>
-                <option value="custom-odd-melody">Melody odd-one-out</option>
-                <option value="custom-odd-rhythm">Rhythm odd-one-out</option>
-                <option value="custom-tempo">Guess my rhythm’s tempo</option>
-                <option value="custom-tuner">Tune my shifted melody</option>
-                <option value="custom-sing">Sing my melody back</option>
+                <optgroup label="Generated practice">
+                  {SKILL_IDS.map((id) => <option key={id} value={id}>{SKILLS[id].name}</option>)}
+                </optgroup>
+                <optgroup label="Write your own music">
+                  <option value="custom-five">Pitch Five · Write five notes</option>
+                  <option value="custom-melody">Write a melody</option>
+                  <option value="custom-rhythm">Write a rhythm</option>
+                  <option value="custom-odd-melody">Melody odd-one-out</option>
+                  <option value="custom-odd-rhythm">Rhythm odd-one-out</option>
+                  <option value="custom-tempo">Guess my rhythm’s tempo</option>
+                  <option value="custom-tuner">Tune my shifted melody</option>
+                  <option value="custom-sing">Sing my melody back</option>
+                </optgroup>
               </select>
             </label>
             {!p.custom && <label className="col-span-2 flex min-w-0 flex-col gap-1 text-sm text-muted sm:col-span-1">

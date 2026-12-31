@@ -1,9 +1,14 @@
 import { useState } from 'react'
+import { engine } from '../audio/engine'
 import { ChallengeArt } from '../components/ChallengeArt'
 import { Button, field } from '../components/ui'
 import { dailyPuzzle, FIVE_COUNT, puzzleCode, puzzleStyle } from '../game/pitchFive'
 import { useLocalDay } from '../useLocalDay'
 import { useSave } from '../state/store'
+
+const unlockAudio = () => {
+  if (engine.getStatus() !== 'ready') void engine.unlock()
+}
 
 export function PitchFiveCard() {
   const today = dailyPuzzle(useLocalDay())
@@ -26,14 +31,17 @@ export function PitchFiveCard() {
       </div>
     </div>
     <div className="mt-3 flex flex-wrap items-center gap-x-4">
-      <a href={'#/a/' + code} className="inline-flex min-h-11 items-center rounded-lg bg-sequence px-4 font-bold text-ink">
+      <a href={'#/a/' + code} onClick={unlockAudio} className="inline-flex min-h-11 items-center rounded-lg bg-sequence px-4 font-bold text-ink">
         {record?.totals.length ? 'See today’s puzzle result' : 'Play Pitch Five'}
       </a>
       <details>
         <summary className="cursor-pointer py-3 font-semibold underline underline-offset-4">Browse 1,200 puzzles</summary>
         <form className="flex flex-wrap items-end gap-2 pb-2" onSubmit={e => {
           e.preventDefault()
-          if (valid) location.hash = '#/a/' + puzzleCode(index)
+          if (valid) {
+            unlockAudio()
+            location.hash = '#/a/' + puzzleCode(index)
+          }
         }}>
           <label className="grid gap-1 text-sm">Puzzle number
             <input type="number" inputMode="numeric" min="1" max={FIVE_COUNT} required placeholder="1–1200"

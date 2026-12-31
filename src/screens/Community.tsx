@@ -172,14 +172,23 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
     {aliases && <div className="flex flex-wrap items-center gap-3">
       {aliases.map(handle => <span key={handle}><a className="underline" href={'#/creator/' + handle}>@{handle}</a> <Follow handle={handle} /></span>)}
     </div>}
-    {!source && <div className="flex flex-wrap items-center gap-3">
-      <input type="search" className={field + ' min-w-0 flex-auto'} aria-label="Search titles" placeholder="Search titles" value={query} onChange={e => setQuery(e.target.value)} />
-      <select className={field} aria-label="Skill" value={skill} onChange={e => setSkill(e.target.value)}>
-        <option value="">All skills</option>
-        {SKILL_IDS.map(s => <option key={s} value={s}>{SKILLS[s].name}</option>)}
-      </select>
-      <label><input type="checkbox" checked={noMic} onChange={e => setNoMic(e.target.checked)} /> No mic needed</label>
-      {view !== 'Recent' && <label><input type="checkbox" checked={unplayed} onChange={e => setUnplayed(e.target.checked)} /> Unplayed</label>}
+    {!source && <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <input type="search" className={field + ' min-w-0 flex-auto'} aria-label="Search titles" placeholder="Search titles" value={query} onChange={e => setQuery(e.target.value)} />
+        <select className={field} aria-label="Skill" value={skill} onChange={e => setSkill(e.target.value)}>
+          <option value="">All skills</option>
+          {SKILL_IDS.map(s => <option key={s} value={s}>{SKILLS[s].name}</option>)}
+        </select>
+        <button type="button" aria-pressed={noMic}
+          className={noMic ? link : field + ' inline-flex items-center ring-1 ring-line ring-inset hover:bg-line'}
+          onClick={() => setNoMic(v => !v)}>No mic needed</button>
+        {view !== 'Recent' && <button type="button" aria-pressed={unplayed}
+          className={unplayed ? link : field + ' inline-flex items-center ring-1 ring-line ring-inset hover:bg-line'}
+          onClick={() => setUnplayed(v => !v)}>Unplayed</button>}
+      </div>
+      {page.cursor && (query || skill || noMic || (view !== 'Recent' && unplayed)) && (
+        <p className="text-xs text-muted">Filtering {entries.length} loaded sets. Load more below to search older listings.</p>
+      )}
     </div>}
 
     {view === 'For you' && <p>Unfinished challenges come first. Then try Comebacks, creators you follow and skills from your favorites.</p>}
