@@ -33,7 +33,7 @@ export function Comebacks() {
     const left = comebackCount(getSave())
     return (
       <main className="flex flex-col gap-5">
-        <Tape as="h1" className="self-start text-3xl">Comebacks</Tape>
+        <Tape as="h1" className="self-start text-3xl">Review</Tape>
         <section className="flex flex-col items-center gap-5 rounded-2xl bg-panel p-6 text-center sm:p-10">
           <Toneling mood="happy" className="w-28" />
           <p className="max-w-prose text-pretty">
@@ -58,7 +58,7 @@ export function Comebacks() {
     <main style={accent(skill)} className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tape as="h1" className="text-3xl">{SKILLS[skill].name}</Tape>
-        <span className="text-sm text-muted">Comeback {index + 1} of {queue.length}</span>
+        <span className="text-sm text-muted">Review {index + 1} of {queue.length}</span>
       </div>
       <Round
         key={prompt.id}
@@ -81,7 +81,7 @@ export function Comebacks() {
               window.scrollTo(0, 0)
             }}
           >
-            {index + 1 < queue.length ? 'Next comeback' : 'Finish'}
+            {index + 1 < queue.length ? 'Next item' : 'Finish'}
           </Button>
         </ScoreBar>
       )}

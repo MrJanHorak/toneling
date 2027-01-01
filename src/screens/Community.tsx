@@ -201,7 +201,7 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
       )}
     </div>}
 
-    {view === 'For you' && <p>Unfinished challenges come first. Then try Comebacks, creators you follow and skills from your favorites.</p>}
+    {view === 'For you' && <p>Unfinished challenges come first. Then try Review, creators you follow and skills from your favorites.</p>}
     {message && <p role="status">{message}</p>}
     {!scoped && uid && <Review key={uid} uid={uid} refresh={() => refresh(r => r + 1)} />}
     {!ready && (following || view === 'Explore') && <p role="status">{scoped || following ? 'Loading challenges…' : 'Daily bonus is loading…'}</p>}

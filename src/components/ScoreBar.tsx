@@ -45,7 +45,7 @@ export function ScoreBar({ result, comeback, skillScore, children }: {
           <p className="text-sm text-pretty text-cream">
             {again
               ? `“${comeback}” got away again, so it will be back.`
-              : `Comeback! You missed “${comeback}” before, and now you’ve got it.`}
+              : `Reviewed! You missed “${comeback}” before, and now you’ve got it.`}
           </p>
         )}
       </div>

@@ -58,7 +58,7 @@ export function suggestions<T extends { code: string; listing?: { handle?: strin
     const unfinished = record && (record.replay ?? record.totals).length < roundCount(item.parts)
     const reasons = [
       unfinished && 'Continue where you left off',
-      recommended(card.code, save) && 'Practice a Comeback skill',
+      recommended(card.code, save) && 'Practice a Review skill',
       card.listing?.handle && save.following.includes(card.listing.handle) && 'From a creator you follow',
       item.parts.some(p => skills.has(p.skill)) && 'A skill from your favorites',
     ]

@@ -57,7 +57,7 @@ export function PitchFivePracticeCard() {
         <p className="text-xs text-muted">1,200 puzzles · 3 styles</p>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <Tape as="h3" className="text-xl">Pitch Five</Tape>
+        <Tape as="h3" className="text-lg">Pitch Five</Tape>
         <ChallengeArt kind="sequence" className="w-1/4 max-w-20 shrink-0" />
       </div>
       <p className="text-sm text-pretty text-cream/90">

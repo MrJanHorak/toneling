@@ -70,13 +70,13 @@ function ComebackCard({ count }: { count: number }) {
   return (
     <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-panel p-5">
       <div className="flex flex-col gap-2">
-        <Tape as="h2" className="self-start text-2xl">Comebacks</Tape>
+        <Tape as="h2" className="self-start text-2xl">Review</Tape>
         <p className="max-w-prose text-pretty text-cream/90">
           {count === 1 ? 'One thing you missed is' : `${count} things you missed are`} waiting. Get each
           one right twice and it leaves the queue.
         </p>
       </div>
-      <a href="#/comebacks" onClick={unlockAudio} className={`${linkButton} bg-raised ring-1 ring-line ring-inset`}>Bring them back</a>
+      <a href="#/comebacks" onClick={unlockAudio} className={`${linkButton} bg-raised ring-1 ring-line ring-inset`}>Start review</a>
     </section>
   )
 }
@@ -100,7 +100,7 @@ function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
         </p>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <Tape as="h3" className="text-xl">{SKILLS[skill].name}</Tape>
+        <Tape as="h3" className="text-lg">{SKILLS[skill].name}</Tape>
         <ChallengeArt kind={skill} className="w-1/4 max-w-20 shrink-0" />
       </div>
       <p className="text-sm text-pretty text-cream/90">{SKILLS[skill].pitch}</p>
@@ -119,6 +119,7 @@ export function Home() {
   const account = useAccount()
   const save = useSave()
   const comebacks = comebackCount(save)
+  const isNewPlayer = Object.values(save.skills).every((s) => s.rounds === 0)
   return (
     <main className="flex flex-col gap-8">
       <section aria-labelledby="home-today" className="flex flex-col gap-3">
@@ -134,6 +135,11 @@ export function Home() {
         <div className={comebacks > 0 ? 'grid gap-4 lg:grid-cols-2' : 'grid gap-4'}>
           <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-panel p-5">
             <div className="flex flex-col gap-2">
+              {isNewPlayer && (
+                <span className="self-start rounded-full bg-key/20 px-2.5 py-0.5 text-xs font-semibold text-key">
+                  New here? Start here
+                </span>
+              )}
               <Tape as="h3" className="self-start text-2xl">Learning path</Tape>
               <p className="max-w-prose text-pretty text-cream/90">Start with the basics and build toward full-scale melodies and syncopation, one short lesson at a time.</p>
             </div>

@@ -44,11 +44,11 @@ export function AccountProgress() {
           </>}
         </section>
         <section className="flex flex-col gap-2 rounded-xl bg-desk p-4">
-          <h3 className="text-sm font-semibold text-muted">Comebacks</h3>
+          <h3 className="text-sm font-semibold text-muted">Review</h3>
           {comebacks > 0 ? <>
             <p className="text-lg font-semibold">{comebacks} {comebacks === 1 ? 'item' : 'items'} to revisit</p>
-            <a href="#/comebacks" className={`${linkStyle} mt-auto`}>Practice Comebacks</a>
-          </> : <p>No Comebacks waiting.</p>}
+            <a href="#/comebacks" className={`${linkStyle} mt-auto`}>Start review</a>
+          </> : <p>Nothing to review yet.</p>}
         </section>
       </div>
 
