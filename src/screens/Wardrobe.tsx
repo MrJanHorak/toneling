@@ -15,7 +15,7 @@ const destinations = {
   beret: ['#/path', 'Choose a lesson'],
   cap: ['#/', 'Explore skills'],
   beanie: ['#/rhythm', 'Practice rhythm'],
-  crown: ['#/daily', 'Daily Practice'],
+  crown: ['#/daily', 'Toneling Daily'],
   frost: weeklyLink, bloom: weeklyLink, sun: weeklyLink, leaf: weeklyLink,
 }
 

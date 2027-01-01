@@ -24,7 +24,7 @@ export const looks = {
   cap: { name: 'Road crew cap', goal: 'Try five scored skills', target: 5, count: skillsPlayed },
   beanie: { name: 'Beat beanie', goal: 'Play ten scored rhythm rounds', target: 10,
     count: (save: SaveData) => save.skills.rhythm.rounds },
-  crown: { name: 'Encore crown', goal: 'Reach a three-day Daily Practice streak', target: 3,
+  crown: { name: 'Encore crown', goal: 'Reach a three-day Toneling Daily streak', target: 3,
     count: (save: SaveData) => save.streak.best },
   frost: seasonal('Snowfall earmuffs', 'December to February', 'frost'),
   bloom: seasonal('Blossom clip', 'March to May', 'bloom'),

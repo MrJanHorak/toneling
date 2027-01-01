@@ -13,7 +13,7 @@ export function badgeBook(save: SaveData) {
       { title: 'Opening act', goal: 'Finish a shared or Community challenge', value: Number(save.finishedChallenge), target: 1 },
       { title: 'All-rounder', goal: 'Try all eight scored skills', value: skills, target: 8 },
       { title: 'Trailblazer', goal: 'Complete three lessons', value: lessons, target: 3 },
-      { title: 'Seven in a row', goal: 'Build a seven-day Daily Practice streak', value: save.streak.best, target: 7 },
+      { title: 'Seven in a row', goal: 'Build a seven-day Toneling Daily streak', value: save.streak.best, target: 7 },
       { title: 'Regular gig', goal: 'Finish four different weeks', value: save.weeks.length, target: 4 },
       { title: 'Full house', goal: 'Collect every weekly pin', value: titles.size, target: themes.length },
     ],

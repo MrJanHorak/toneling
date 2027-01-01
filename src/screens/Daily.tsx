@@ -15,7 +15,7 @@ function Summary({ result, earlier, finalTune }: { result: DailyResult; earlier:
   return (
     <section className="flex flex-col items-center gap-6 rounded-2xl bg-panel p-5 sm:p-10">
       <ChallengeArt kind="trophy" className="w-40" />
-      <h2 ref={heading} tabIndex={-1} className="text-center text-2xl font-semibold">Daily Practice complete</h2>
+      <h2 ref={heading} tabIndex={-1} className="text-center text-2xl font-semibold">Toneling Daily complete</h2>
       <ShareCard result={result} />
       {finalTune && <div className="w-full max-w-md text-sm text-cream/90">
         <p className="font-semibold">Tune Atlas · {finalTune.title}: {placeText(finalTune)}</p>
@@ -42,7 +42,7 @@ export function Daily() {
   const lastPrompt = prompts.at(-1)
   return (
     <DailyMode value><Run
-      title="Daily Practice"
+      title="Toneling Daily"
       prompts={prompts}
       totals={totals}
       tempo

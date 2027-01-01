@@ -54,8 +54,8 @@ export function AccountProgress() {
 
       <section className="flex flex-col gap-4 rounded-xl bg-desk p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-x-4">
-          <h3 className="text-lg font-semibold">Daily Practice</h3>
-          <a href="#/daily" className={linkStyle}>Open Daily Practice</a>
+          <h3 className="text-lg font-semibold">Toneling Daily</h3>
+          <a href="#/daily" className={linkStyle}>Open Toneling Daily</a>
         </div>
         <dl className="grid grid-cols-2 gap-3">
           <div className="rounded-lg bg-panel p-3">
@@ -69,7 +69,7 @@ export function AccountProgress() {
         </dl>
         <div>
           <h4 className="font-semibold">Recent scores</h4>
-          {recent.length === 0 ? <p className="mt-1 text-sm text-muted">Finish a Daily Practice to see your score here.</p> : <>
+          {recent.length === 0 ? <p className="mt-1 text-sm text-muted">Finish a Toneling Daily to see your score here.</p> : <>
             <p className="mt-1 text-sm text-muted">Completed dailies, out of {formatPoints(maxDailyScore)} points</p>
             <ul className="mt-2">
               {recent.map(({ day, totals, timestamp }) => {

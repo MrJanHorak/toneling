@@ -23,7 +23,7 @@ it('shows results when a five-round daily is reopened and starts a new run on th
   vi.setSystemTime(new Date(2026, 11, 27, 12))
 
   const finished = renderToStaticMarkup(createElement(Daily))
-  expect(finished).toContain('Daily Practice complete')
+  expect(finished).toContain('Toneling Daily complete')
   expect(finished).toContain('5 of 5 rounds complete')
   expect(finished).not.toContain('Playable round')
 
@@ -31,5 +31,5 @@ it('shows results when a five-round daily is reopened and starts a new run on th
   const tomorrow = renderToStaticMarkup(createElement(Daily))
   expect(tomorrow).toContain('Round 1 of 5')
   expect(tomorrow).toContain('Playable round')
-  expect(tomorrow).not.toContain('Daily Practice complete')
+  expect(tomorrow).not.toContain('Toneling Daily complete')
 })

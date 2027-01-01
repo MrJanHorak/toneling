@@ -33,7 +33,7 @@ function DailyCard({ save }: { save: SaveData }) {
       {done ? <ChallengeArt kind="trophy" className="w-32 shrink-0 sm:w-40" />
         : <Toneling mood="ready" className="w-32 shrink-0 sm:w-40" />}
       <div className="flex flex-col items-center gap-3 text-center sm:items-start sm:text-left">
-        <Tape as="h1" className="text-3xl sm:text-4xl">Daily Practice</Tape>
+        <Tape as="h1" className="text-3xl sm:text-4xl">Toneling Daily</Tape>
         <p className="max-w-prose text-pretty text-cream/90">
           {done
             ? `Finished with ${score} of 25,000. New rounds arrive tomorrow.`
