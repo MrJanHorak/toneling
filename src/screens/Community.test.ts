@@ -15,7 +15,9 @@ import { Community } from './Community'
 import { Assigned } from './Assigned'
 import { starters, weeklyTheme } from '../game/community'
 
-vi.mock('../account/account', () => ({ useAccount: () => ({ user: null }) }))
+import { useAccount } from '../account/account'
+
+vi.mock('../account/account', () => ({ useAccount: vi.fn(() => ({ user: null })) }))
 vi.mock('../account/community', () => ({}))
 vi.mock('../state/store', () => ({ useSave: vi.fn() }))
 vi.mock('../rounds/Round', () => ({ Round: () => 'Playing again' }))
@@ -102,8 +104,13 @@ it('shows weekly progress, preserves earned badges and identifies practice links
   expect(gallery).toContain('Continue · 1/3')
   const finished = withAssignmentRound(withAssignmentRound(one, week.code, 0, localDay()), week.code, 0, localDay())
   vi.mocked(useSave).mockReturnValue(readBackup(JSON.stringify(finished)))
-  expect(renderToStaticMarkup(createElement(Badges))).toContain('2 of 12 earned')
-  expect(renderToStaticMarkup(createElement(WeeklyReward, { code: week.code }))).toContain('pin earned')
+  vi.mocked(useAccount).mockReturnValue({ user: { uid: 'u1' } } as ReturnType<typeof useAccount>)
+  try {
+    expect(renderToStaticMarkup(createElement(Badges))).toContain('2 of 12 earned')
+    expect(renderToStaticMarkup(createElement(WeeklyReward, { code: week.code }))).toContain('pin earned')
+  } finally {
+    vi.mocked(useAccount).mockReturnValue({ user: null } as ReturnType<typeof useAccount>)
+  }
   const old = weekly(new Date(Date.parse(week.monday) - 604800000).toISOString().slice(0, 10))
   expect(renderToStaticMarkup(createElement(Assigned, { code: old.code }))).toContain('practice only')
 })
@@ -112,7 +119,12 @@ it('rewards different weeks of the same theme without duplicating pins', () => {
   const save = defaultSave()
   save.weeks = ['2026-12-28', '2026-11-16', '2026-10-05', '2026-08-24']
   vi.mocked(useSave).mockReturnValue(save)
-  expect(renderToStaticMarkup(createElement(Badges))).toContain('2 of 12 earned · 4 weeks completed')
+  vi.mocked(useAccount).mockReturnValue({ user: { uid: 'u1' } } as ReturnType<typeof useAccount>)
+  try {
+    expect(renderToStaticMarkup(createElement(Badges))).toContain('2 of 12 earned · 4 weeks completed')
+  } finally {
+    vi.mocked(useAccount).mockReturnValue({ user: null } as ReturnType<typeof useAccount>)
+  }
 })
 
 it('separates private creator recognition from the public gallery and player badges', () => {

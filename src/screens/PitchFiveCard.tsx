@@ -38,9 +38,7 @@ export function PitchFiveCard() {
           >
             {done ? 'See today’s result' : 'Play today’s puzzle'}
           </a>
-          <p className="min-h-6 text-sm text-muted">
-            {done ? 'Play more in Free practice' : 'Outside your daily streak'}
-          </p>
+          <p aria-hidden="true" className="min-h-6 text-sm" />
         </div>
       </div>
     </section>

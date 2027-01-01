@@ -5,7 +5,8 @@ import { defaultSave } from '../state/save'
 import { useSave } from '../state/store'
 import { UnlockNotice, Wardrobe } from './Wardrobe'
 
-vi.mock('../state/store', () => ({ useSave: vi.fn() }))
+vi.mock('../account/account', () => ({ useAccount: () => ({ user: null }) }))
+vi.mock('../state/store', () => ({ useSave: vi.fn(), onAccountChange: vi.fn() }))
 
 it('shows progress and a way to earn each locked item', () => {
   const save = defaultSave()
