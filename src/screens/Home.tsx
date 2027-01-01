@@ -42,7 +42,7 @@ function DailyCard({ save }: { save: SaveData }) {
         </p>
         <div className="mt-auto flex flex-col items-center gap-2 pt-1 sm:items-start">
           <a href="#/daily" onClick={unlockAudio} className={`${linkButton} bg-key px-6 text-ink`}>
-            {done ? 'See today’s results' : totals.length > 0 ? 'Continue today’s rounds' : 'Start today’s five rounds'}
+            {done ? 'See today’s results' : totals.length > 0 ? 'Continue daily' : 'Play today’s daily'}
           </a>
           <p className="min-h-6 text-sm font-semibold">
             {streak > 0 && (
