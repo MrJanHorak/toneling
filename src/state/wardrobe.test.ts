@@ -12,7 +12,8 @@ it('uses existing bests and skill records without changing the score', () => {
   save.path[LESSONS[0]!.id] = LESSON_GOAL
   for (const skill of Object.values(save.skills).slice(0, 5)) skill.rounds = 10
   expect(lookIds.filter(id => !canWear(save, id))).toEqual([
-    'scarf', 'studio', 'monocle', 'explorer', 'baton', 'frost', 'bloom', 'sun', 'leaf',
+    'earcuff', 'scarf', 'ascot', 'pearls', 'laurel', 'studio', 'stars', 'monocle',
+    'treble', 'sharp', 'explorer', 'baton', 'frost', 'bloom', 'sun', 'leaf',
   ])
   expect(readBackup(JSON.stringify(wear(save, 'crown')))).toEqual({ ...save, look: 'crown' })
 })

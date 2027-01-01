@@ -7,8 +7,17 @@ export type StemDir = (typeof STEM_DIRS)[number]
 export const CHEEK_STYLES = ['none', 'freckles', 'blush'] as const
 export type CheekStyle = (typeof CHEEK_STYLES)[number]
 
-export const HAIR_STYLES = ['none', 'curl', 'spiky', 'swoop', 'bob', 'ponytail', 'buns', 'waves'] as const
+export const HAIR_STYLES = [
+  'none', 'curl', 'spiky', 'swoop', 'bob', 'ponytail', 'buns', 'waves',
+  'braids', 'afro', 'highbun', 'sidepony',
+] as const
 export type HairStyle = (typeof HAIR_STYLES)[number]
+
+export const FACE_DETAILS = ['none', 'lashes', 'dimples', 'mole', 'bandaid'] as const
+export type FaceDetail = (typeof FACE_DETAILS)[number]
+
+export const MOUTH_STYLES = ['classic', 'grin', 'smirk', 'cat'] as const
+export type MouthStyle = (typeof MOUTH_STYLES)[number]
 
 export const BODY_COLORS = [
   { hex: '#f2b544', name: 'Amber' },
@@ -48,23 +57,29 @@ export const HAIR_COLORS = [
 export interface Avatar {
   note: NoteShape
   stem: StemDir
+  dotted: boolean
   body: string
   flag: string
   eyeColor: string
   hairColor: string
   cheeks: CheekStyle
   hair: HairStyle
+  detail: FaceDetail
+  mouth: MouthStyle
 }
 
 export const DEFAULT_AVATAR: Avatar = {
   note: 'eighth',
   stem: 'up',
+  dotted: false,
   body: '#f2b544',
   flag: '#ff8061',
   eyeColor: '#23201a',
   hairColor: '#3b2a20',
   cheeks: 'none',
   hair: 'none',
+  detail: 'none',
+  mouth: 'classic',
 }
 
 const bodySet = new Set<string>(BODY_COLORS.map((c) => c.hex))
@@ -77,12 +92,15 @@ export function resolveAvatar(value?: Partial<Avatar> | null): Avatar {
   return {
     note: NOTE_SHAPES.includes(value.note as NoteShape) ? (value.note as NoteShape) : DEFAULT_AVATAR.note,
     stem: STEM_DIRS.includes(value.stem as StemDir) ? (value.stem as StemDir) : DEFAULT_AVATAR.stem,
+    dotted: typeof value.dotted === 'boolean' ? value.dotted : DEFAULT_AVATAR.dotted,
     body: typeof value.body === 'string' && bodySet.has(value.body) ? value.body : DEFAULT_AVATAR.body,
     flag: typeof value.flag === 'string' && flagSet.has(value.flag) ? value.flag : DEFAULT_AVATAR.flag,
     eyeColor: typeof value.eyeColor === 'string' && eyeSet.has(value.eyeColor) ? value.eyeColor : DEFAULT_AVATAR.eyeColor,
     hairColor: typeof value.hairColor === 'string' && hairColorSet.has(value.hairColor) ? value.hairColor : DEFAULT_AVATAR.hairColor,
     cheeks: CHEEK_STYLES.includes(value.cheeks as CheekStyle) ? (value.cheeks as CheekStyle) : DEFAULT_AVATAR.cheeks,
     hair: HAIR_STYLES.includes(value.hair as HairStyle) ? (value.hair as HairStyle) : DEFAULT_AVATAR.hair,
+    detail: FACE_DETAILS.includes(value.detail as FaceDetail) ? (value.detail as FaceDetail) : DEFAULT_AVATAR.detail,
+    mouth: MOUTH_STYLES.includes(value.mouth as MouthStyle) ? (value.mouth as MouthStyle) : DEFAULT_AVATAR.mouth,
   }
 }
 
@@ -90,12 +108,15 @@ export function isDefaultAvatar(avatar: Avatar): boolean {
   return (
     avatar.note === DEFAULT_AVATAR.note &&
     avatar.stem === DEFAULT_AVATAR.stem &&
+    avatar.dotted === DEFAULT_AVATAR.dotted &&
     avatar.body === DEFAULT_AVATAR.body &&
     avatar.flag === DEFAULT_AVATAR.flag &&
     avatar.eyeColor === DEFAULT_AVATAR.eyeColor &&
     avatar.hairColor === DEFAULT_AVATAR.hairColor &&
     avatar.cheeks === DEFAULT_AVATAR.cheeks &&
-    avatar.hair === DEFAULT_AVATAR.hair
+    avatar.hair === DEFAULT_AVATAR.hair &&
+    avatar.detail === DEFAULT_AVATAR.detail &&
+    avatar.mouth === DEFAULT_AVATAR.mouth
   )
 }
 

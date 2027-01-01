@@ -4,14 +4,16 @@ import { AccessoryIcon, Outfit } from '../components/Accessories'
 import { Badge } from '../components/Badge'
 import { PictureSelect } from '../components/PictureSelect'
 import { Toneling } from '../components/Toneling'
-import { Button, Tape } from '../components/ui'
+import { Button, Tape, Toggle } from '../components/ui'
 import {
   BODY_COLORS,
   CHEEK_STYLES,
   EYE_COLORS,
+  FACE_DETAILS,
   FLAG_COLORS,
   HAIR_COLORS,
   HAIR_STYLES,
+  MOUTH_STYLES,
   NOTE_SHAPES,
   STEM_DIRS,
   isDefaultAvatar,
@@ -26,16 +28,30 @@ import { canWear, itemsFor, layerIds, layers, looks, lookIds, pieces, removeLaye
 const weeklyLink = ['#/community', 'See this week’s challenge']
 const destinations = {
   headphones: ['#/', 'Choose a skill'],
+  earbuds: ['#/', 'Play a round'],
+  hoops: ['#/key', 'Key Wheel'],
+  earcuff: ['#/', 'Explore skills'],
   scarf: ['#/community', 'Browse challenges'],
+  ribbon: ['#/', 'Play a round'],
+  choker: ['#/key', 'Key Wheel'],
+  ascot: ['#/path', 'Learning path'],
+  pearls: ['#/daily', 'Toneling Daily'],
   beret: ['#/path', 'Choose a lesson'],
   cap: ['#/', 'Explore skills'],
   beanie: ['#/rhythm', 'Practice rhythm'],
+  bucket: ['#/sequence', 'Sequence & Contour'],
   crown: ['#/daily', 'Toneling Daily'],
+  laurel: ['#/daily', 'Toneling Daily'],
   glasses: ['#/', 'Play a round'],
   hearts: ['#/', 'Explore skills'],
-  studio: ['#/atlas', 'Tune Atlas'],
+  studio: ['#/origin', 'Tune Atlas'],
+  stars: ['#/oddity', 'Odd One Out'],
   monocle: ['#/daily', 'Toneling Daily'],
-  explorer: ['#/atlas', 'Tune Atlas'],
+  treble: ['#/path', 'Learning path'],
+  sharp: ['#/tuning', 'Pitch Drift'],
+  vinyl: ['#/meter', 'Meter'],
+  sticker: ['#/', 'Play a round'],
+  explorer: ['#/origin', 'Tune Atlas'],
   baton: ['#/path', 'Learning path'],
   frost: weeklyLink, bloom: weeklyLink, sun: weeklyLink, leaf: weeklyLink,
 }
@@ -112,6 +128,25 @@ const HAIR_LABELS: Record<Avatar['hair'], string> = {
   ponytail: 'Ponytail',
   buns: 'Buns',
   waves: 'Waves',
+  braids: 'Braids',
+  afro: 'Afro',
+  highbun: 'High bun',
+  sidepony: 'Side ponytail',
+}
+
+const DETAIL_LABELS: Record<Avatar['detail'], string> = {
+  none: 'None',
+  lashes: 'Lashes',
+  dimples: 'Dimples',
+  mole: 'Beauty mark',
+  bandaid: 'Band-aid',
+}
+
+const MOUTH_LABELS: Record<Avatar['mouth'], string> = {
+  classic: 'Classic smile',
+  grin: 'Big grin',
+  smirk: 'Shy smirk',
+  cat: 'Cat smile',
 }
 
 function ColorSwatches({
@@ -209,7 +244,14 @@ export function Wardrobe() {
       </div>
 
       <div className="grid gap-3 border-t border-line pt-4">
-        <h3 className="font-tape text-xl text-tape">Appearance</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-tape text-xl text-tape">Appearance</h3>
+          <Toggle
+            label="Dotted note"
+            checked={avatar.dotted}
+            onChange={dotted => setAvatar({ dotted })}
+          />
+        </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <PictureSelect
             label="Note shape"
@@ -250,6 +292,26 @@ export function Wardrobe() {
               art: <Outfit.Provider value="classic"><Toneling mood="ready" avatar={{ ...avatar, cheeks }} /></Outfit.Provider>,
             }))}
             onChange={cheeks => setAvatar({ cheeks: cheeks as Avatar['cheeks'] })}
+          />
+          <PictureSelect
+            label="Face detail"
+            value={avatar.detail}
+            options={FACE_DETAILS.map(detail => ({
+              value: detail,
+              label: DETAIL_LABELS[detail],
+              art: <Outfit.Provider value="classic"><Toneling mood="ready" avatar={{ ...avatar, detail }} /></Outfit.Provider>,
+            }))}
+            onChange={detail => setAvatar({ detail: detail as Avatar['detail'] })}
+          />
+          <PictureSelect
+            label="Smile"
+            value={avatar.mouth}
+            options={MOUTH_STYLES.map(mouth => ({
+              value: mouth,
+              label: MOUTH_LABELS[mouth],
+              art: <Outfit.Provider value="classic"><Toneling mood="ready" avatar={{ ...avatar, mouth }} /></Outfit.Provider>,
+            }))}
+            onChange={mouth => setAvatar({ mouth: mouth as Avatar['mouth'] })}
           />
         </div>
 

@@ -17,6 +17,13 @@ const MOUTHS: Record<Mood, string> = {
   encouraging: 'M41 78q7 5 15 0',
 }
 
+const READY_MOUTHS: Record<Avatar['mouth'], string> = {
+  classic: 'M40 77q8 8 17 0',
+  grin: 'M38 76q10 13 21 -1q-10 3 -21 1',
+  smirk: 'M42 79q8 2 14 -5',
+  cat: 'M40 78q4 5 8 0q4 5 8 0',
+}
+
 function HairBack({ style, color }: { style: Avatar['hair']; color: string }) {
   if (style === 'ponytail') {
     return (
@@ -29,12 +36,57 @@ function HairBack({ style, color }: { style: Avatar['hair']; color: string }) {
       </g>
     )
   }
+  if (style === 'sidepony') {
+    return (
+      <g>
+        <path
+          d="M72 46c13 0 21 12 18 27c-5 -3 -9 -8 -11 -14c-1 6 -1 12 1 17c-9 -7 -12 -18 -8 -30z"
+          fill={color} stroke="#23201a" strokeWidth="2.2" strokeLinejoin="round"
+        />
+        <circle cx="72" cy="48" r="4" fill="#5fcbb2" stroke="#23201a" strokeWidth="1.8" />
+      </g>
+    )
+  }
   if (style === 'waves') {
     return (
       <path
         d="M15 62c-8 10 -8 28 -1 38c6 -2 11 -6 14 -12c14 10 34 10 50 -2c5 6 10 9 16 10c6 -13 4 -30 -5 -41z"
         fill={color} stroke="#23201a" strokeWidth="2.2" strokeLinejoin="round"
       />
+    )
+  }
+  if (style === 'braids') {
+    return (
+      <g fill={color} stroke="#23201a" strokeWidth="2">
+        <rect x="10" y="60" width="9" height="12" rx="4.5" />
+        <rect x="9" y="70" width="9" height="12" rx="4.5" />
+        <rect x="10" y="80" width="9" height="11" rx="4.5" />
+        <circle cx="14.5" cy="91" r="3" fill="#ffda60" />
+        <rect x="82" y="54" width="9" height="12" rx="4.5" />
+        <rect x="83" y="64" width="9" height="12" rx="4.5" />
+        <rect x="82" y="74" width="9" height="11" rx="4.5" />
+        <circle cx="86.5" cy="85" r="3" fill="#ffda60" />
+      </g>
+    )
+  }
+  if (style === 'afro') {
+    return (
+      <g fill={color} stroke="#23201a" strokeWidth="2.2">
+        <circle cx="24" cy="54" r="14" />
+        <circle cx="38" cy="40" r="16" />
+        <circle cx="56" cy="37" r="17" />
+        <circle cx="72" cy="45" r="14" />
+        <circle cx="78" cy="60" r="12" />
+        <circle cx="18" cy="68" r="11" />
+      </g>
+    )
+  }
+  if (style === 'highbun') {
+    return (
+      <g>
+        <circle cx="48" cy="31" r="12.5" fill={color} stroke="#23201a" strokeWidth="2.2" />
+        <path d="M38 39q10 4 20 -2" fill="none" stroke="#ffda60" strokeWidth="3.5" strokeLinecap="round" />
+      </g>
     )
   }
   if (style === 'buns') {
@@ -74,7 +126,7 @@ function Hair({ style, color }: { style: Avatar['hair']; color: string }) {
       />
     )
   }
-  if (style === 'ponytail') {
+  if (style === 'ponytail' || style === 'sidepony' || style === 'highbun' || style === 'braids') {
     return (
       <path
         d="M21 57c6 -15 24 -22 44 -16c-8 2 -14 5 -18 10c-8 -3 -17 -1 -26 6z"
@@ -98,11 +150,47 @@ function Hair({ style, color }: { style: Avatar['hair']; color: string }) {
       />
     )
   }
+  if (style === 'afro') {
+    return (
+      <path
+        d="M21 55c5 -12 22 -18 42 -12c-9 1 -17 3 -24 7c-6 -1 -12 1 -18 5z"
+        fill={color} stroke="#23201a" strokeWidth="2" strokeLinejoin="round"
+      />
+    )
+  }
   return (
     <path
       d="M27 56c4 -17 24 -22 39 -12c-8 1 -14 5 -18 11c-6 -4 -14 -3 -21 1z"
       fill={color} stroke="#23201a" strokeWidth="2" strokeLinejoin="round"
     />
+  )
+}
+
+function FaceDetailLayer({ detail, showLashes }: { detail: Avatar['detail']; showLashes: boolean }) {
+  if (detail === 'none') return null
+  if (detail === 'lashes') {
+    if (!showLashes) return null
+    return (
+      <g stroke="#23201a" strokeWidth="2.2" strokeLinecap="round">
+        <path d="M29 61l-3.5 -3M32 59l-2 -3.5M67 57l3 -3.5M69 60l4 -2" />
+      </g>
+    )
+  }
+  if (detail === 'dimples') {
+    return (
+      <g fill="none" stroke="#23201a" strokeWidth="2" strokeLinecap="round" opacity="0.6">
+        <path d="M36 77q-2 2 -1 4M61 73q2 1 2 4" />
+      </g>
+    )
+  }
+  if (detail === 'mole') {
+    return <circle cx="65" cy="76" r="1.8" fill="#23201a" opacity="0.85" />
+  }
+  return (
+    <g transform="translate(26 75) rotate(-14)">
+      <rect x="-7" y="-3.2" width="14" height="6.4" rx="2.5" fill="#fff1ce" stroke="#23201a" strokeWidth="1.4" />
+      <rect x="-2.4" y="-3.2" width="4.8" height="6.4" fill="#f29ac4" opacity="0.65" />
+    </g>
   )
 }
 
@@ -147,13 +235,15 @@ export function NoteHead({ mood, fallback = 'classic' }: { mood: Mood; fallback?
   const streak = useContext(StreakFlair)
   const worn = pieces(look === 'classic' ? fallback : look)
   const closed = mood === 'asleep' || mood === 'happy'
-  const hideEyes = worn.eyes === 'sun' || worn.eyes === 'hearts' || worn.eyes === 'monocle'
+  const hideEyes = worn.eyes === 'sun' || worn.eyes === 'hearts' || worn.eyes === 'monocle' || worn.eyes === 'stars'
   const gaze = mood === 'thinking' ? { x: 2, y: -3 } : { x: 0, y: 0 }
   const stemDown = avatar.stem === 'down'
   const stemX = stemDown ? 18 : 84
   const showSingleFlag = avatar.note === 'eighth' || avatar.note === 'sixteenth'
   const showDoubleFlag = avatar.note === 'sixteenth'
   const isHalf = avatar.note === 'half'
+  const mouthPath = mood === 'ready' ? READY_MOUTHS[avatar.mouth] : MOUTHS[mood]
+  const fillMouth = mood === 'happy' || mood === 'listening' || (mood === 'ready' && avatar.mouth === 'grin')
 
   return (
     <g className={mood === 'listening' ? 'motion-safe:animate-[bob_0.7s_ease-in-out_infinite]' : ''}>
@@ -203,6 +293,9 @@ export function NoteHead({ mood, fallback = 'classic' }: { mood: Mood; fallback?
           <ellipse cx="38" cy="56" rx="13" ry="5" transform="rotate(-28 38 56)" fill="#fffaf0" opacity="0.45" />
         </>
       )}
+      {avatar.dotted && (
+        <circle cx="96" cy="77" r="6" fill={avatar.flag} stroke="#23201a" strokeWidth="2" />
+      )}
       <Hair style={avatar.hair} color={avatar.hairColor} />
       {hideEyes ? null : closed ? (
         <path
@@ -217,10 +310,11 @@ export function NoteHead({ mood, fallback = 'classic' }: { mood: Mood; fallback?
           <circle cx={62 + gaze.x} cy={63 + gaze.y} r="3.800" fill={avatar.eyeColor} />
         </>
       )}
+      <FaceDetailLayer detail={avatar.detail} showLashes={!hideEyes && !closed} />
       <Cheeks style={avatar.cheeks} />
       <path
-        d={MOUTHS[mood]}
-        fill={mood === 'happy' || mood === 'listening' ? '#23201a' : 'none'}
+        d={mouthPath}
+        fill={fillMouth ? '#23201a' : 'none'}
         stroke="#23201a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
       />
       {selected(worn).map(id =>
