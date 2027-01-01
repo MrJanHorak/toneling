@@ -317,6 +317,42 @@ const ENTRIES: readonly Entry[] = [
     genre: 'An island dance song played on a bright reed instrument.',
     story: 'Named for a young woman from the Aegean island of Samos, it has been sung across Greece for generations.',
   },
+  {
+    id: 'uskudara-gider-iken', title: 'Üsküdar’a Gider İken', iso: 'TR', region: 'Istanbul', at: [41.01, 28.98],
+    tradition: 'Ottoman-Turkish traditional', meter: '4/4', beats: 4, tonic: 9, mode: 'minor', fifths: 0, unitsPerBeat: 2,
+    abc: 'A2Bcd2cB|A2Bcd2e2|f2edf2ed|e4z2e2|f2edf2ed|c2BAc2B2|B2cBA2^G2|A8', raisedSeventh: true,
+    chords: [1, 1, 4, 5, 4, 1, 5, 1],
+    bpm: 112, groove: 'soft', band: ['upright', 'nylon', 'clarinet'],
+    genre: 'A lively 19th-century city song shared across many neighboring cultures.',
+    story: 'Named for a district on the Asian side of Istanbul, this Ottoman-era melody traveled across the Balkans and the Middle East under dozens of titles.',
+  },
+  {
+    id: 'el-helwa-di', title: 'El Helwa Di', iso: 'EG', region: 'Cairo', at: [30.04, 31.24],
+    tradition: 'Sayed Darwish (1892–1923)', meter: '4/4', beats: 4, tonic: 2, mode: 'minor', fifths: -1, unitsPerBeat: 2,
+    abc: 'd2eff2ed|f2egg2fe|f2ed^c2d2|e4A2^c2|d2eff2ed|f2gag2fe|f2ed^c2e2|d8', raisedSeventh: true,
+    chords: [1, 4, 1, 5, 1, 4, 5, 1],
+    bpm: 108, groove: 'soft', band: ['upright', 'nylon', 'dulcimer'],
+    genre: 'A beloved morning song celebrating bakers and street vendors.',
+    story: 'Composed by Sayed Darwish (1892–1923) in early 20th-century Egypt, this upbeat melody captures everyday life in Cairo.',
+  },
+  {
+    id: 'hov-arek', title: 'Hov Arek', iso: 'AM', region: 'Armenia', at: [40.18, 44.51],
+    tradition: 'Armenian traditional, set by Komitas (1869–1935)', meter: '3/4', beats: 3, tonic: 9, mode: 'minor', fifths: 0, unitsPerBeat: 2,
+    abc: 'e2f2e2|d2c2B2|c2d2e2|d2c2A2|e2g2f2|e2d2c2|B2c2B2|A6',
+    chords: [1, 7, 6, 4, 1, 7, 5, 1],
+    bpm: 76, groove: null, band: ['upright', 'nylon', 'flute'], backing: 'drone',
+    genre: 'A slow mountain lament asking the breeze to bring solace.',
+    story: 'Traditional folk song arranged by the composer and ethnomusicologist Komitas (1869–1935). The flute stands in for the warm breath of a duduk.',
+  },
+  {
+    id: 'suliko', title: 'Suliko', iso: 'GE', region: 'Georgia', at: [41.72, 44.79],
+    tradition: 'Varinka Tsereteli (1874–1948)', meter: '3/4', beats: 3, tonic: 9, mode: 'minor', fifths: 0, unitsPerBeat: 2,
+    abc: 'c2B2A2|e2e2e2|f2e2d2|e4z2|a2g2f2|e2d2c2|B2c2^G2|A6', raisedSeventh: true,
+    chords: [1, 1, 4, 5, 4, 1, 5, 1],
+    bpm: 92, groove: null, band: ['upright', 'nylon', 'choir'],
+    genre: 'A bittersweet choral love song about searching for a lost grave.',
+    story: 'Composed in 1895 by Varinka Tsereteli to a poem by Akaki Tsereteli, it became one of the best-known songs of the Caucasus.',
+  },
 ]
 
 export interface AtlasTrack extends TrackManifestItem {
