@@ -7,11 +7,16 @@ import { litSquares, shareText } from './share'
 const DAYS = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10))
 
 describe('daily set', () => {
-  it('is the same for everyone on a date, differs between dates, and ends on the map', () => {
+  it('is the same for everyone on a date, rotates across all skills, and ends on the map', () => {
+    const skills = new Set<string>()
     for (const day of DAYS) {
-      expect(dailyPrompts(day)).toEqual(dailyPrompts(day))
-      expect(dailyPrompts(day).map((p) => p.skill)).toEqual(['sequence', 'rhythm', 'key', 'rhythm', 'atlas'])
+      const prompts = dailyPrompts(day)
+      expect(prompts).toEqual(dailyPrompts(day))
+      expect(prompts).toHaveLength(DAILY_ROUNDS)
+      expect(prompts[DAILY_ROUNDS - 1]!.skill).toBe('atlas')
+      for (const p of prompts) skills.add(p.skill)
     }
+    expect(skills).toEqual(new Set(['sequence', 'rhythm', 'key', 'tuner', 'odd', 'unmask', 'atlas']))
     const tunes = new Set(DAYS.map((day) => JSON.stringify(dailyPrompts(day)[4])))
     expect(tunes.size).toBeGreaterThan(10)
   })
