@@ -182,7 +182,7 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
     {aliases && <div className="flex flex-wrap items-center gap-3">
       {aliases.map(handle => <span key={handle}><a className="underline" href={'#/creator/' + handle}>@{handle}</a> <Follow handle={handle} /></span>)}
     </div>}
-    {!source && <div className="flex flex-col gap-2">
+    {!source && <div className="flex flex-col gap-2 border-t border-line pt-3">
       <div className="flex flex-wrap items-center gap-2">
         <input type="search" className={field + ' min-w-0 flex-auto'} aria-label="Search titles" placeholder="Search titles" value={query} onChange={e => setQuery(e.target.value)} />
         <select className={field} aria-label="Skill" value={skill} onChange={e => setSkill(e.target.value)}>
@@ -207,9 +207,16 @@ function Gallery({ creator = '', source = '', following = false }: Props) {
     {!ready && (following || view === 'Explore') && <p role="status">{scoped || following ? 'Loading challenges…' : 'Daily bonus is loading…'}</p>}
     {ready && loading && <p role="status">Loading community challenges…</p>}
     {cards.length ? <div className="grid gap-4 sm:grid-cols-2">{cards}</div> :
-      ready && !message && <p role="status">{source ? 'This original is no longer available.' : creator && !items.length ? 'No public challenges for this username.' : aliases?.length === 0 ? 'Open a creator name in Explore and choose Follow.' : query || skill || noMic || (view !== 'Recent' && unplayed) ? 'No matches in the loaded challenges. Try changing the filters.'
-        : view === 'Favorites' ? 'Choose Add to favorites on a challenge to keep its link here.'
-        : view === 'Recent' ? 'Finish a round to see the challenge here.' : 'No matching practice sets yet.'}</p>}
+      ready && !message && (query || skill || noMic || (view !== 'Recent' && unplayed) ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <p role="status">No matches in the loaded challenges. Try changing the filters.</p>
+          <Button variant="quiet" onClick={() => { setQuery(''); setSkill(''); setNoMic(false); setUnplayed(false) }}>Clear filters</Button>
+        </div>
+      ) : (
+        <p role="status">{source ? 'This original is no longer available.' : creator && !items.length ? 'No public challenges for this username.' : aliases?.length === 0 ? 'Open a creator name in Explore and choose Follow.'
+          : view === 'Favorites' ? 'Choose Add to favorites on a challenge to keep its link here.'
+          : view === 'Recent' ? 'Finish a round to see the challenge here.' : 'No matching practice sets yet.'}</p>
+      ))}
     {page.cursor && (following || view === 'Explore' || view === 'For you') && <>
       {moreError && <p role="alert">Could not load more challenges. Try again.</p>}
       <Button disabled={loading} onClick={() => void loadMore()}>Load more challenges</Button>

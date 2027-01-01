@@ -88,7 +88,7 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
         <ModeGuide />
       </div>
       {!uid && accountsEnabled && <p className="max-w-prose rounded-xl border-l-4 border-sequence bg-panel p-3 text-sm">
-        Guests can share a link without a username. <a href="#/account" className="font-bold text-sequence underline">Sign in before editing</a> to save your work or submit it for Community review.</p>}
+        Build and preview a challenge below. <a href="#/account" className="font-bold text-sequence underline">Sign in</a> to save, share a link, or submit it for Community review.</p>}
 
       <label className="flex max-w-xl flex-col gap-1 text-sm text-muted">
         Title (required to save or share)
@@ -148,7 +148,7 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
               <span className="min-w-16 text-center text-sm font-semibold sm:min-w-20 sm:text-base">{p.count} {p.count === 1 ? 'round' : 'rounds'}</span>
               <Button className="px-3 sm:px-4" aria-label="One round more" disabled={total >= MAX_ASSIGNED} onClick={() => change(p.id, { count: p.count + 1 })}>+</Button>
             </div>}
-            <Button className="px-2 sm:px-4" variant="quiet" disabled={parts.length === 1} aria-label={`Remove part ${i + 1}`} onClick={() => setParts(parts.filter((q) => q.id !== p.id))}>
+            <Button className="justify-self-end px-2 sm:ml-2 sm:px-4" variant="quiet" disabled={parts.length === 1} aria-label={`Remove part ${i + 1}`} onClick={() => setParts(parts.filter((q) => q.id !== p.id))}>
               Remove
             </Button>
           </li>
@@ -171,15 +171,26 @@ function AssignmentBuilder({ uid, accountsEnabled, remix, initial }: {
       <section aria-label="Link" className="flex flex-col gap-4 rounded-2xl bg-panel p-5">
         {!valid && <p role="alert" className="text-off">{code.length > 1100 ? 'This challenge is too long for one link. Remove a part or split it into two challenges.' : 'Check the notes, beats and tempo (60–160 BPM).'}</p>}
         {!named && <button type="button" className="min-h-11 text-left font-semibold text-key underline" onClick={() => titleInput.current?.focus()}>Add a title to save or share this challenge</button>}
-        {valid && named && <output className="rounded-lg bg-desk p-3 text-sm break-all">{link}</output>}
+        {valid && named && (uid || !accountsEnabled) && <output className="rounded-lg bg-desk p-3 text-sm break-all">{link}</output>}
         <div className="flex flex-wrap items-start gap-3">
-          {valid && named && <><div><ShareText label="Copy the link" text={link} /></div>
-          <a
-            href={link} target="_blank" rel="noopener"
-            className="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold underline decoration-line underline-offset-4 hover:decoration-cream"
-          >
-            Try it yourself
-          </a></>}
+          {valid && named && <>
+            {uid || !accountsEnabled ? (
+              <div><ShareText label="Copy the link" text={link} /></div>
+            ) : (
+              <a
+                href="#/account"
+                className="inline-flex min-h-11 items-center rounded-lg bg-key px-4 font-semibold text-ink hover:brightness-110"
+              >
+                Sign in to share link
+              </a>
+            )}
+            <a
+              href={link} target="_blank" rel="noopener"
+              className="inline-flex min-h-11 items-center rounded-lg px-4 font-semibold underline decoration-line underline-offset-4 hover:decoration-cream"
+            >
+              Try it yourself
+            </a>
+          </>}
         </div>
         {!isPublic() && (
           <p className="text-sm text-pretty text-close">

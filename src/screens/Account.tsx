@@ -267,7 +267,7 @@ export function Account() {
           Sign out
         </Button>
         <p className='text-sm text-muted'>
-          On a shared computer, sign out when you finish playing.
+          Signing out returns this browser to its separate guest save. On a shared computer, sign out when you finish playing.
         </p>
         {message && <p role='alert'>{message}</p>}
       </AccountPanel>
