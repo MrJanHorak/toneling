@@ -81,7 +81,7 @@ describe('feedback', () => {
   })
   it('repeats a prompt from its seed and reaches the whole atlas', () => {
     expect(makeAtlasPrompt('a').track.id).toBe(makeAtlasPrompt('a').track.id)
-    const seen = new Set(Array.from({ length: 400 }, (_, i) => makeAtlasPrompt(`s${i}`).track.id))
+    const seen = new Set(Array.from({ length: ATLAS.length * 12 }, (_, i) => makeAtlasPrompt(`s${i}`).track.id))
     expect(seen.size).toBe(ATLAS.length)
   })
 })
