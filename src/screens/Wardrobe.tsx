@@ -1,3 +1,4 @@
+import { useAccount } from '../account/account'
 import { Badge } from '../components/Badge'
 import { badgeBook } from '../state/badges'
 import { useState } from 'react'
@@ -25,6 +26,7 @@ function progress(save: SaveData) {
 
 // Compare with the start of this visit, so old unlocks never trigger a celebration on load.
 export function UnlockNotice() {
+  const signedIn = !!useAccount().user
   const save = useSave()
   const { achievements, weeklyPins } = badgeBook(save)
   const earned = [
@@ -43,7 +45,7 @@ export function UnlockNotice() {
     <div className="mr-auto">
       <p role="status" className="font-bold text-key">Unlocked · {fresh.map(item => item.name).join(', ')}</p>
       <div className="flex flex-wrap gap-x-4">
-        {fresh.some(item => item.badge) && <a className="inline-flex min-h-11 items-center underline" href="#/badges">My badges</a>}
+        {signedIn && fresh.some(item => item.badge) && <a className="inline-flex min-h-11 items-center underline" href="#/badges">My badges</a>}
         {fresh.some(item => !item.badge) && <a className="inline-flex min-h-11 items-center underline" href="#/wardrobe">Dress Toneling</a>}
       </div>
     </div>
@@ -52,13 +54,14 @@ export function UnlockNotice() {
 }
 
 export function WardrobeLink() {
+  const signedIn = !!useAccount().user
   const save = useSave()
   return <div className="flex flex-wrap items-center gap-x-4 text-sm">
     <a href="#/wardrobe" className="inline-flex min-h-11 flex-wrap items-center gap-x-2">
       <span className="font-bold text-key underline">Dress Toneling</span>
       <span className="text-muted">{progress(save)}</span>
     </a>
-    <a className="inline-flex min-h-11 items-center underline" href="#/badges">My badges</a>
+    {signedIn && <a className="inline-flex min-h-11 items-center underline" href="#/badges">My badges</a>}
   </div>
 }
 

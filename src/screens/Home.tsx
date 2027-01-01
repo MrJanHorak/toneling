@@ -1,6 +1,5 @@
 import { engine } from '../audio/engine'
-import { PitchFiveCard } from './PitchFiveCard'
-import { WardrobeLink } from './Wardrobe'
+import { PitchFiveCard, PitchFivePracticeCard } from './PitchFiveCard'
 import { ChallengeArt } from '../components/ChallengeArt'
 import { useAccount } from '../account/account'
 import { ProgressBackup } from './ProgressBackup'
@@ -29,10 +28,10 @@ function DailyCard({ save }: { save: SaveData }) {
   const done = totals.length >= DAILY_ROUNDS
   const score = formatPoints(totals.reduce((a, b) => a + b, 0))
   return (
-    <section className="flex flex-col items-center gap-5 rounded-2xl bg-panel p-6 sm:flex-row sm:gap-8 sm:p-8">
+    <section className="flex h-full flex-col items-center gap-5 rounded-2xl bg-panel p-6 sm:flex-row sm:gap-8 sm:p-8">
       {done ? <ChallengeArt kind="trophy" className="w-32 shrink-0 sm:w-40" />
         : <Toneling mood="ready" className="w-32 shrink-0 sm:w-40" />}
-      <div className="flex flex-col items-center gap-3 text-center sm:items-start sm:text-left">
+      <div className="flex h-full flex-1 flex-col items-center gap-3 text-center sm:items-start sm:text-left">
         <Tape as="h1" className="text-3xl sm:text-4xl">Toneling Daily</Tape>
         <p className="max-w-prose text-pretty text-cream/90">
           {done
@@ -41,25 +40,26 @@ function DailyCard({ save }: { save: SaveData }) {
               ? `${totals.length} of ${DAILY_ROUNDS} rounds done, ${score} points so far.`
               : 'Five rounds in about five minutes. Listen closely and trust your ear.'}
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-4">
+        <div className="mt-auto flex flex-col items-center gap-2 pt-1 sm:items-start">
           <a href="#/daily" onClick={unlockAudio} className={`${linkButton} bg-key px-6 text-ink`}>
             {done ? 'See today’s results' : totals.length > 0 ? 'Continue today’s rounds' : 'Start today’s five rounds'}
           </a>
-          {streak > 0 && (
-            <p className="font-semibold">
-              {streak}-day streak
-              {save.streak.best > streak && (
-                <span className="font-normal text-muted"> (best {save.streak.best})</span>
-              )}
-              {(save.streak.freezes ?? 0) > 0 && (
-                <span className="ml-2 rounded-full bg-tuner/20 px-2.5 py-0.5 text-xs font-semibold text-tuner">
-                  {save.streak.freezes} {save.streak.freezes === 1 ? 'freeze' : 'freezes'}
-                </span>
-              )}
-            </p>
-          )}
+          <p className="min-h-6 text-sm font-semibold">
+            {streak > 0 && (
+              <>
+                {streak}-day streak
+                {save.streak.best > streak && (
+                  <span className="font-normal text-muted"> (best {save.streak.best})</span>
+                )}
+                {(save.streak.freezes ?? 0) > 0 && (
+                  <span className="ml-2 rounded-full bg-tuner/20 px-2.5 py-0.5 text-xs font-semibold text-tuner">
+                    {save.streak.freezes} {save.streak.freezes === 1 ? 'freeze' : 'freezes'}
+                  </span>
+                )}
+              </>
+            )}
+          </p>
         </div>
-        <WardrobeLink />
       </div>
     </section>
   )
@@ -121,7 +121,7 @@ export function Home() {
     <main className="flex flex-col gap-8">
       <section aria-labelledby="home-today" className="flex flex-col gap-3">
         <h2 id="home-today" className="text-xs font-bold tracking-wider text-muted uppercase">Today</h2>
-        <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+        <div className="grid gap-4 lg:grid-cols-2">
           <DailyCard save={save} />
           <PitchFiveCard />
         </div>
@@ -143,8 +143,9 @@ export function Home() {
 
       <section aria-labelledby="home-practice" className="flex flex-col gap-3">
         <h2 id="home-practice" className="text-xs font-bold tracking-wider text-muted uppercase">Free practice</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {SKILL_IDS.map((skill) => <Channel key={skill} skill={skill} save={save} />)}
+          <PitchFivePracticeCard />
         </div>
       </section>
 

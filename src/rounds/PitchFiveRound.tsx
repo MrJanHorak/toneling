@@ -67,7 +67,7 @@ export function PitchFiveRound({ id, answer, onScored }: { id: string; answer: n
     } catch { /* Keep playing in memory. */ }
     if (finished) {
       const total = next === -1 ? 5000 - history.length * 1000 : 0
-      onScored({ total, scores: [{ skill: 'sequence', points: total }], tested: [] })
+      onScored({ total, scores: [{ skill: 'sequence', points: Math.round(total / 5) }], tested: [] })
     } else select(next)
   }
 

@@ -335,7 +335,7 @@ export function activeStreak({ streak }: SaveData, today: string): number {
 /** Average accuracy 0..1, or null before the first round. */
 export function accuracy(data: SaveData, skill: ScoredSkill): number | null {
   const { rounds, points } = data.skills[skill]
-  return rounds === 0 ? null : points / (rounds * 1000)
+  return rounds === 0 ? null : Math.min(1, points / (rounds * 1000))
 }
 
 /** What still has to come back, the most often missed first. */

@@ -1,3 +1,4 @@
+import { useAccount } from '../account/account'
 import { appLink } from '../components/ShareCard'
 import { ShareText } from '../components/ShareText'
 import { useLocalDay } from '../useLocalDay'
@@ -38,7 +39,7 @@ export function WeeklyChallenge({ onShelf = false }: { onShelf?: boolean }) {
             {played === 3 ? 'Results & replay' : played ? 'Continue · ' + played + '/3' : 'Play weekly challenge'}
           </a>
           {typeof location !== 'undefined' && <ShareText compact label="Share challenge" text={appLink() + '#/a/' + week.code} />}
-          {!onShelf && <a href="#/badges" className="inline-flex min-h-11 items-center underline">My badges</a>}
+          {!onShelf && false}
         </div>
       </div>
     </div>
@@ -50,6 +51,7 @@ export function WeeklyChallenge({ onShelf = false }: { onShelf?: boolean }) {
 }
 
 export function WeeklyReward({ code, preview = false }: { code: string; preview?: boolean }) {
+  const signedIn = !!useAccount().user
   const save = useSave()
   const week = weekly(useLocalDay())
   const monday = /^1\.week(\d{4})(\d{2})(\d{2})\./.exec(code)
@@ -65,13 +67,20 @@ export function WeeklyReward({ code, preview = false }: { code: string; preview?
     <div>
       <p className="font-bold">{earned ? set.title + ' pin earned' : current ?
         (preview ? 'Finish by Sunday to earn this week’s pin.' : 'Replay all three rounds this week to earn the pin.') : 'Outside the event week · practice only'}</p>
-      {(!current || earned) && <a className="underline" href={earned ? '#/badges' : '#/community'}>{earned ? 'See my badges' : 'This week’s challenge'}</a>}
+      {earned && signedIn && <a className="underline" href="#/badges">See my badges</a>}
+      {!current && !earned && <a className="underline" href="#/community">This week’s challenge</a>}
     </div>
   </div>
 }
 
 export function Badges() {
+  const signedIn = !!useAccount().user
   const save = useSave()
+  if (!signedIn) return <main className="mx-auto flex max-w-lg flex-col gap-4 rounded-2xl bg-panel p-6">
+    <Tape as="h1" className="self-start text-3xl">My badges</Tape>
+    <p className="text-pretty text-cream/90">Sign in to view your badges and weekly pins in your profile.</p>
+    <a className="inline-flex min-h-11 items-center self-start rounded-lg bg-key px-5 font-semibold text-ink hover:brightness-110" href="#/account">Sign in</a>
+  </main>
   const { weeklyPins, achievements } = badgeBook(save)
   const earned = weeklyPins.filter(p => p.earned).length + achievements.filter(a => a.value >= a.target).length
   return <main className="flex flex-col gap-4">
