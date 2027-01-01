@@ -159,7 +159,14 @@ function comp(
     } else {
       for (let start = 0; start < beatsPerBar; start += patternBeats) {
         for (const [beat, durationBeats, velocity] of pattern) {
-          events.push({ beat: at + start + beat, durationBeats, voice: 'harmony', midi: voicing, velocity })
+          if (start + beat >= beatsPerBar) continue
+          events.push({
+            beat: at + start + beat,
+            durationBeats: Math.min(durationBeats, beatsPerBar - (start + beat)),
+            voice: 'harmony',
+            midi: voicing,
+            velocity,
+          })
         }
       }
     }
