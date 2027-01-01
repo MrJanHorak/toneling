@@ -15,7 +15,7 @@ import { useSave } from '../state/store'
 const pinIndex = (title: string) => themes.findIndex(theme => theme.title === title)
 const date = (day: string) => new Date(day).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' })
 
-export function WeeklyChallenge({ onShelf = false }: { onShelf?: boolean }) {
+export function WeeklyChallenge() {
   const save = useSave()
   const week = weekly(useLocalDay())
   const earned = save.weeks.includes(week.monday)
@@ -89,7 +89,7 @@ export function Badges() {
       <a className="underline" href="#/community">Back to Community</a>
     </div>
     <p className="text-lg font-bold">{earned} of {weeklyPins.length + achievements.length} earned · {save.weeks.length} {save.weeks.length === 1 ? 'week' : 'weeks'} completed</p>
-    <WeeklyChallenge onShelf />
+    <WeeklyChallenge />
     <h2 className="font-tape text-3xl">Weekly pins</h2>
     <p>Earn one pin per theme. Missed a week? Each theme returns every six weeks with new rounds.</p>
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
