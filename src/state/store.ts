@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { trackEvent } from '../analytics'
 import { parseSave } from './save'
 import type { SaveData, Settings } from './save'
 
@@ -19,6 +20,18 @@ const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((l) => l())
 
 export const getSave = () => data
+
+function reportProgressEvents(before: SaveData, next: SaveData) {
+  for (const [skill, entry] of Object.entries(next.skills)) {
+    if (entry.rounds > before.skills[skill as keyof SaveData['skills']].rounds) {
+      trackEvent('round_completed', { skill, guest: !accountActive })
+    }
+  }
+  const latest = next.history[0]
+  if (latest && latest.day !== before.history[0]?.day) {
+    trackEvent('daily_completed', { guest: !accountActive })
+  }
+}
 
 export function updateSave(change: (data: SaveData) => SaveData, requireStorage = false) {
   const before = data
@@ -45,6 +58,7 @@ export function updateSave(change: (data: SaveData) => SaveData, requireStorage 
       // Still playable: progress just lasts for this visit.
     }
   }
+  reportProgressEvents(before, data)
   notify()
 }
 

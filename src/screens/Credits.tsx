@@ -34,6 +34,12 @@ export function Credits() {
           <a className={link} href="https://tonejs.github.io/">Tone.js</a>{' '}
           (<a className={link} href="licenses/tone.txt">MIT</a>).
         </p>
+        <p>
+          Privacy &amp; analytics: guest progress stays in your browser, and microphone audio is never
+          recorded or uploaded. When analytics are enabled on a deployment, Toneling sends only
+          cookieless, anonymous aggregate route views and mode completion counts—no personal data,
+          usernames, or challenge codes.
+        </p>
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-bold">Tune Atlas: {ATLAS.length} tunes</h2>

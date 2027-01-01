@@ -3,7 +3,8 @@ import { AvatarLook, StreakFlair } from './components/Toneling'
 import { resolveAvatar } from './state/avatar'
 import { UnlockNotice, Wardrobe } from './screens/Wardrobe'
 import { useSave } from './state/store'
-import { Component, lazy, Suspense, useState, type ReactNode } from 'react'
+import { trackRouteView } from './analytics'
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { engine } from './audio/engine'
 import { useEngineStatus } from './audio/usePlayer'
 import { CalibrationModal } from './components/CalibrationModal'
@@ -50,6 +51,10 @@ function Game() {
   const status = useEngineStatus()
   const route = useRoute()
   const [calibrating, setCalibrating] = useState(false)
+
+  useEffect(() => {
+    trackRouteView()
+  }, [route])
 
   const skill = SKILL_IDS.find((id) => id === route)
   const publicPlay = /^play\/([a-zA-Z0-9_-]{1,128})\/(.+)$/.exec(route)
