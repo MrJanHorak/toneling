@@ -19,13 +19,20 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/users/$(request.auth.uid)/private/creator).data.handle == handle;
       }
       function validOutfit(o) {
-        return (o is string && o in ['classic', 'headphones', 'scarf', 'beret', 'cap', 'beanie', 'crown', 'frost', 'bloom', 'sun', 'leaf'])
+        return (o is string && o in [
+            'classic',
+            'headphones', 'frost', 'earbuds', 'hoops', 'earcuff',
+            'beret', 'cap', 'beanie', 'bucket', 'crown', 'laurel',
+            'sun', 'glasses', 'hearts', 'studio', 'stars', 'monocle',
+            'scarf', 'leaf', 'ribbon', 'choker', 'ascot', 'pearls',
+            'bloom', 'treble', 'sharp', 'vinyl', 'sticker', 'explorer', 'baton'
+          ])
           || (o is map && o.size() >= 2 && o.keys().hasOnly(['ears', 'head', 'eyes', 'neck', 'clip'])
-            && o.get('ears', 'headphones') in ['headphones', 'frost']
-            && o.get('head', 'cap') in ['cap', 'beret', 'beanie', 'crown']
-            && o.get('eyes', 'sun') == 'sun'
-            && o.get('neck', 'scarf') in ['scarf', 'leaf']
-            && o.get('clip', 'bloom') == 'bloom');
+            && o.get('ears', 'headphones') in ['headphones', 'frost', 'earbuds', 'hoops', 'earcuff']
+            && o.get('head', 'cap') in ['beret', 'cap', 'beanie', 'bucket', 'crown', 'laurel']
+            && o.get('eyes', 'sun') in ['sun', 'glasses', 'hearts', 'studio', 'stars', 'monocle']
+            && o.get('neck', 'scarf') in ['scarf', 'leaf', 'ribbon', 'choker', 'ascot', 'pearls']
+            && o.get('clip', 'bloom') in ['bloom', 'treble', 'sharp', 'vinyl', 'sticker', 'explorer', 'baton']);
       }
       function validPortrait(p) {
         return p.keys().hasOnly(['portrait', 'look', 'frame', 'title', 'badge'])
