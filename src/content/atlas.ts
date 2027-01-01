@@ -425,6 +425,42 @@ const ENTRIES: readonly Entry[] = [
     genre: 'A playful folk song named after a rice-filled drum, on five notes.',
     story: 'Sung in the Red River Delta, it celebrates the cylindrical clay drum traditionally smeared with cooked rice to tune its head.',
   },
+  {
+    id: 'el-choclo', title: 'El Choclo', iso: 'AR', region: 'Buenos Aires', at: [-34.6, -58.38],
+    tradition: 'Ángel Villoldo (1861–1919)', meter: '2/4', beats: 2, tonic: 2, mode: 'minor', fifths: -1, unitsPerBeat: 2,
+    abc: 'DAFA|d2A2|BGFD|E4|A,^CEA|^c2A2|GFE^C|D4', raisedSeventh: true,
+    chords: [1, 1, 4, 5, 5, 5, 5, 1],
+    bpm: 112, groove: 'polka', band: ['upright', 'nylon', 'accordion'],
+    genre: 'An early urban tango named after an ear of corn.',
+    story: 'Composed by Ángel Villoldo in 1903, it became one of the foundational tangos of the Río de la Plata.',
+  },
+  {
+    id: 'la-cumparsita', title: 'La Cumparsita', iso: 'UY', region: 'Montevideo', at: [-33.0, -56.0],
+    tradition: 'Gerardo Matos Rodríguez (1897–1948)', meter: '2/4', beats: 2, tonic: 7, mode: 'minor', fifths: -2, unitsPerBeat: 2,
+    abc: 'GBdg|d2B2|Aceg|d4|D^FAc|c2A2|B^FGD|G4', raisedSeventh: true,
+    chords: [1, 1, 4, 5, 5, 5, 5, 1],
+    bpm: 116, groove: 'soft', band: ['upright', 'nylon', 'accordion'],
+    genre: 'A famous minor-key tango written originally as a carnival march.',
+    story: 'Written in 1917 by Gerardo Matos Rodríguez (1897–1948) in Montevideo, it became one of the most recorded tangos in the world.',
+  },
+  {
+    id: 'linstead-market', title: 'Linstead Market', iso: 'JM', region: 'Saint Catherine', at: [18.1, -77.3],
+    tradition: 'Jamaican traditional', meter: '2/4', beats: 2, tonic: 0, mode: 'major', fifths: 0, unitsPerBeat: 2,
+    abc: 'EGGE|c2G2|A2GF|E4|G2EG|c2AG|F2ED|C4',
+    chords: [1, 1, 4, 1, 1, 4, 5, 1],
+    bpm: 108, groove: 'baiao', band: ['upright', 'steel', 'guitar'],
+    genre: 'A bouncy market song about trying to sell ackee.',
+    story: 'A classic Caribbean folk song complaining that nobody wants to buy ackee at the market on a slow Saturday.',
+  },
+  {
+    id: 'alma-llanera', title: 'Alma Llanera', iso: 'VE', region: 'Llanos', at: [8.5, -67.0],
+    tradition: 'Pedro Elías Gutiérrez (1870–1954)', meter: '3/4', beats: 3, tonic: 7, mode: 'major', fifths: 1, unitsPerBeat: 2,
+    abc: 'B2c2d2|g2e2d2|c2B2A2|B4z2|A2B2c2|e2d2c2|B2A2F2|G6',
+    chords: [1, 4, 5, 1, 4, 4, 5, 1],
+    bpm: 162, groove: 'waltz', band: ['upright', 'nylon', 'guitar'],
+    genre: 'A brisk joropo celebrating life on the wide grassy plains.',
+    story: 'Composed in 1914 by Pedro Elías Gutiérrez to a poem by Rafael Bolívar Coronado, this joropo is often called an unofficial second national anthem.',
+  },
 ]
 
 export interface AtlasTrack extends TrackManifestItem {
