@@ -353,6 +353,33 @@ const ENTRIES: readonly Entry[] = [
     genre: 'A bittersweet choral love song about searching for a lost grave.',
     story: 'Composed in 1895 by Varinka Tsereteli to a poem by Akaki Tsereteli, it became one of the best-known songs of the Caucasus.',
   },
+  {
+    id: 'nkosi-sikelel-iafrika', title: 'Nkosi Sikelel’ iAfrika', iso: 'ZA', region: 'South Africa', at: [-26.2, 28.05],
+    tradition: 'Enoch Sontonga (1873–1905)', meter: '4/4', beats: 4, tonic: 7, mode: 'major', fifths: 1, unitsPerBeat: 2,
+    abc: 'B2A2B2d2|e2d2B4|A2B2c2B2|A4z2G2|B2A2B2d2|e2d2B2G2|A2B2c2A2|G8',
+    chords: [1, 1, 5, 5, 1, 4, 5, 1],
+    bpm: 84, groove: null, band: ['upright', 'nylon', 'choir'], backing: 'none',
+    genre: 'A solemn choral hymn written as a blessing for a continent.',
+    story: 'Composed by Enoch Sontonga in 1897 in Johannesburg, this hymn became an anthem of hope and liberation across southern Africa.',
+  },
+  {
+    id: 'ise-oluwa', title: 'Ise Oluwa', iso: 'NG', region: 'Southwest', at: [7.38, 3.94],
+    tradition: 'Yoruba traditional', meter: '4/4', beats: 4, tonic: 5, mode: 'major', fifths: -1, unitsPerBeat: 2,
+    abc: 'F2A2c2c2|d2c2A2F2|G2A2c2A2|G4z2F2|F2A2c2d2|c2A2G2F2|A2G2F2G2|F8',
+    chords: [1, 4, 1, 5, 1, 4, 5, 1],
+    bpm: 102, groove: 'soft', band: ['upright', 'nylon', 'choir'],
+    genre: 'A bright pentatonic hymn affirming that good work endures.',
+    story: 'A beloved Yoruba folk hymn meaning “God’s work can never be undone,” sung widely in West African churches and community gatherings.',
+  },
+  {
+    id: 'tizita', title: 'Tizita', iso: 'ET', region: 'Addis Ababa', at: [9.02, 38.75],
+    tradition: 'Ethiopian traditional', meter: '6/8', beats: 2, tonic: 2, mode: 'minor', fifths: -1, unitsPerBeat: 3,
+    abc: 'D2FE2D|F2EA2F|_B2AF2E|D3A3|d2AF2E|_B2AF2D|F2EA2E|D6',
+    chords: [1, 1, 6, 5, 1, 6, 5, 1],
+    bpm: 64, groove: null, band: ['upright', 'nylon', 'flute'], backing: 'drone',
+    genre: 'A nostalgic ballad of memory on a five-note scale.',
+    story: 'Tizita means “nostalgia” or “memory” in Amharic. It names both a beloved Ethiopian folk scale and the slow ballads composed in it.',
+  },
 ]
 
 export interface AtlasTrack extends TrackManifestItem {
