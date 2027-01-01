@@ -3,12 +3,13 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 interface Choice {
   value: string
   label: string
+  hint?: string
   art?: ReactNode
   locked?: boolean
 }
 
-function Picture({ art }: { art?: ReactNode }) {
-  return <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center [&>svg]:size-full">
+function Picture({ art, locked }: { art?: ReactNode; locked?: boolean }) {
+  return <span aria-hidden="true" className={'grid size-9 shrink-0 place-items-center [&>svg]:size-full ' + (locked ? 'opacity-45 grayscale' : '')}>
     {art ?? <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted">
       <circle cx="18" cy="18" r="11" strokeDasharray="3 2" /><path d="M10 26 26 10" />
     </svg>}
@@ -101,8 +102,11 @@ export function PictureSelect({ label, value, options, onChange }: {
         className={'flex min-h-13 items-center gap-2 rounded-lg px-2 py-1 text-sm ' +
           (option.locked ? 'text-muted ' : 'cursor-pointer hover:bg-raised ') +
           (active === i ? 'bg-raised ring-1 ring-inset ring-sequence' : '')}>
-        <Picture art={option.art} />
-        <span className="grow wrap-anywhere">{option.label}</span>
+        <Picture art={option.art} locked={option.locked} />
+        <span className="grow wrap-anywhere">
+          {option.label}
+          {option.hint && <span className="ml-1.5 text-xs text-muted">{option.hint}</span>}
+        </span>
         {option.locked ? <svg aria-label="Locked" role="img" viewBox="0 0 16 16" className="size-4 shrink-0" stroke="currentColor" fill="none" strokeWidth="1.6">
           <rect x="3" y="7" width="10" height="8" rx="2" /><path d="M5 7V5a3 3 0 0 1 6 0v2" />
         </svg> : i === current && <span aria-hidden="true" className="text-lg text-sequence">&#10003;</span>}

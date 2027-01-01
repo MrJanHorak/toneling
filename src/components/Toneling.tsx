@@ -6,6 +6,7 @@ import { selected, pieces, type Look } from '../state/wardrobe'
 export type Mood = 'asleep' | 'ready' | 'listening' | 'thinking' | 'happy' | 'encouraging'
 
 export const AvatarLook = createContext<Avatar>(DEFAULT_AVATAR)
+export const StreakFlair = createContext(0)
 
 const MOUTHS: Record<Mood, string> = {
   asleep: 'M44 79q4 2 8 0',
@@ -143,8 +144,10 @@ export function Toneling({ mood, className = '', avatar }: { mood: Mood; classNa
 export function NoteHead({ mood, fallback = 'classic' }: { mood: Mood; fallback?: Look }) {
   const look = useContext(Outfit)
   const avatar = resolveAvatar(useContext(AvatarLook))
+  const streak = useContext(StreakFlair)
   const worn = pieces(look === 'classic' ? fallback : look)
   const closed = mood === 'asleep' || mood === 'happy'
+  const hideEyes = worn.eyes === 'sun' || worn.eyes === 'hearts' || worn.eyes === 'monocle'
   const gaze = mood === 'thinking' ? { x: 2, y: -3 } : { x: 0, y: 0 }
   const stemDown = avatar.stem === 'down'
   const stemX = stemDown ? 18 : 84
@@ -154,6 +157,20 @@ export function NoteHead({ mood, fallback = 'classic' }: { mood: Mood; fallback?
 
   return (
     <g className={mood === 'listening' ? 'motion-safe:animate-[bob_0.7s_ease-in-out_infinite]' : ''}>
+      {streak >= 7 && (
+        <ellipse cx="52" cy="70" rx="46" ry="37" fill="#f2b544" opacity={streak >= 14 ? '0.2' : '0.12'} />
+      )}
+      {streak >= 3 && (
+        <g aria-hidden="true" data-streak-flair="true">
+          <path d="M12 28l1.6 4.4L18 34l-4.4 1.6L12 40l-1.6-4.4L6 34l4.4-1.6Z" fill="#ffda60" />
+          {streak >= 7 && (
+            <path d="M97 22l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4Z" fill="#fff1ce" />
+          )}
+          {streak >= 14 && (
+            <path d="M95 88l1.2 3.2 3.2 1.2-3.2 1.2-1.2 3.2-1.2-3.2-3.2-1.2 3.2-1.2Z" fill="#5fcbb2" />
+          )}
+        </g>
+      )}
       <path d="M40 98q-3 9 -12 10M62 96q3 9 12 10" fill="none" stroke={avatar.body} strokeWidth="6" strokeLinecap="round" opacity="0.82" />
       {stemDown ? (
         <path d={`M${stemX} 80V116`} fill="none" stroke={avatar.body} strokeWidth="7" strokeLinecap="round" />
@@ -187,7 +204,7 @@ export function NoteHead({ mood, fallback = 'classic' }: { mood: Mood; fallback?
         </>
       )}
       <Hair style={avatar.hair} color={avatar.hairColor} />
-      {worn.eyes ? null : closed ? (
+      {hideEyes ? null : closed ? (
         <path
           d={mood === 'happy' ? 'M30 68q5 -7 10 0M57 64q5 -7 10 0' : 'M30 66q5 5 10 0M57 62q5 5 10 0'}
           fill="none" stroke="#23201a" strokeWidth="3.500" strokeLinecap="round"

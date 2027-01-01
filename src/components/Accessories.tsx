@@ -68,6 +68,43 @@ export const accessories = {
     <path d="M32 32l5-9 8 6-5 9Z" fill="#5fcbb2" strokeWidth="2" />
     <path d="M73 5l2 7 6 2-6 2-2 7-2-7-6-2 6-2Z" fill={paper} stroke="none" />
   </g>,
+  glasses: <g transform="rotate(-8 50 65)" stroke={ink} strokeWidth="2.8" fill="none">
+    <circle cx="35" cy="66" r="10.5" fill={paper} fillOpacity="0.18" />
+    <circle cx="62" cy="62" r="10.5" fill={paper} fillOpacity="0.18" />
+    <path d="M45.5 64.5q3 -3 6 -1" strokeLinecap="round" />
+    <path d="M16 64h8.5M72.5 60h9" strokeLinecap="round" />
+  </g>,
+  hearts: <g transform="rotate(-8 50 65)" stroke={ink} strokeWidth="2.6" strokeLinejoin="round">
+    <path d="M35 76l-10-9a5.5 5.5 0 0 1 8-7.5l2 2 2-2a5.5 5.5 0 0 1 8 7.5Z" fill="#f29ac4" />
+    <path d="M62 72l-10-9a5.5 5.5 0 0 1 8-7.5l2 2 2-2a5.5 5.5 0 0 1 8 7.5Z" fill="#f29ac4" />
+    <path d="M44 63h9M16 62h8M73 59h8" fill="none" strokeLinecap="round" />
+    <path d="M29 62l3-2m24 0 3-2" stroke={paper} strokeWidth="2" strokeLinecap="round" />
+  </g>,
+  studio: <g transform="rotate(-8 50 65)" stroke={ink} strokeWidth="3" strokeLinejoin="round">
+    <rect x="21" y="55" width="24" height="17" rx="5" fill="#5fcbb2" fillOpacity="0.72" />
+    <rect x="51" y="52" width="24" height="17" rx="5" fill="#5fcbb2" fillOpacity="0.72" />
+    <path d="M45 61h6M14 60h7M75 58h8" fill="none" strokeLinecap="round" />
+    <path d="M26 59l4 9m26-12 4 9" stroke={paper} strokeWidth="2.4" strokeLinecap="round" />
+  </g>,
+  monocle: <g stroke={ink} strokeWidth="2.6" fill="none">
+    <ellipse cx="35" cy="66" rx="6.5" ry="7.5" fill="#fffaf0" stroke="none" />
+    <ellipse cx="62" cy="62" rx="6.5" ry="7.5" fill="#fffaf0" stroke="none" />
+    <circle cx="36" cy="67" r="3.8" fill={ink} stroke="none" />
+    <circle cx="62" cy="63" r="3.8" fill={ink} stroke="none" />
+    <circle cx="62" cy="62" r="11.5" stroke="#ffda60" strokeWidth="3" fill={paper} fillOpacity="0.16" />
+    <circle cx="62" cy="62" r="11.5" stroke={ink} strokeWidth="1.2" />
+    <path d="M72 68q12 10 8 28" stroke="#ffda60" strokeWidth="2.2" strokeLinecap="round" />
+  </g>,
+  explorer: <g transform="translate(26 42) rotate(-10)" stroke={ink} strokeWidth="2.2" strokeLinejoin="round">
+    <circle r="11" fill="#5fcbb2" />
+    <path d="M-4 -4q3 1 4 4t4 4M-7 3q4 0 6-3" fill="none" stroke="#b9d968" strokeWidth="3" strokeLinecap="round" />
+    <circle r="11" fill="none" stroke="#ffda60" strokeWidth="2" />
+  </g>,
+  baton: <g transform="translate(76 80) rotate(-32)" stroke={ink} strokeWidth="2" strokeLinecap="round">
+    <path d="M-16 0H24" stroke={paper} strokeWidth="4.5" />
+    <path d="M-16 0H24" stroke={ink} strokeWidth="1.4" />
+    <ellipse cx="-14" cy="0" rx="6.5" ry="4" fill="#8b5a2b" />
+  </g>,
 } satisfies Record<Look, React.ReactNode>
 
 // Crop each piece from the same coordinate system used to dress the mascot.
@@ -75,6 +112,8 @@ const bounds = {
   headphones: '0 22 100 74', frost: '-3 13 106 82', scarf: '12 72 91 50', leaf: '23 74 66 40',
   beret: '0 8 82 56', cap: '-2 17 82 52', beanie: '5 1 73 63', crown: '1 0 85 62',
   bloom: '1 18 60 52', sun: '9 46 85 40',
+  glasses: '12 48 75 34', hearts: '12 48 75 34', studio: '10 47 78 32', monocle: '26 48 60 52',
+  explorer: '12 28 28 28', baton: '55 56 48 36',
 }
 
 export function AccessoryIcon({ item }: { item: keyof typeof bounds }) {

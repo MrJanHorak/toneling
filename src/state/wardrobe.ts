@@ -1,4 +1,4 @@
-import { LESSON_GOAL } from '../game/path'
+import { LESSONS, LESSON_GOAL } from '../game/path'
 import type { SaveData } from './save'
 
 // Weekly credit is keyed by the Monday that started the challenge.
@@ -19,13 +19,22 @@ export const looks = {
   headphones: { name: 'Studio headphones', goal: 'Score your first skill', target: 1, count: skillsPlayed },
   scarf: { name: 'Tour scarf', goal: 'Finish a Community or shared challenge', target: 1,
     count: (save: SaveData) => Number(save.finishedChallenge) },
-  beret: { name: 'Jazz beret', goal: 'Complete a learning path lesson', target: 1,
-    count: (save: SaveData) => Object.values(save.path).filter(n => n >= LESSON_GOAL).length },
+  beret: { name: 'Jazz beret', goal: 'Complete a learning path lesson', target: 1, count: lessonsDone },
   cap: { name: 'Road crew cap', goal: 'Try five scored skills', target: 5, count: skillsPlayed },
   beanie: { name: 'Beat beanie', goal: 'Play ten scored rhythm rounds', target: 10,
     count: (save: SaveData) => save.skills.rhythm.rounds },
   crown: { name: 'Encore crown', goal: 'Reach a three-day Toneling Daily streak', target: 3,
     count: (save: SaveData) => save.streak.best },
+  glasses: { name: 'Round wire glasses', goal: 'Play three scored rounds', target: 3, count: totalRounds },
+  hearts: { name: 'Heart shades', goal: 'Try three scored skills', target: 3, count: skillsPlayed },
+  studio: { name: 'Retro studio frames', goal: 'Play five Tune Atlas rounds', target: 5,
+    count: (save: SaveData) => save.skills.origin.rounds },
+  monocle: { name: 'Monocle', goal: 'Reach a seven-day Toneling Daily streak', target: 7,
+    count: (save: SaveData) => save.streak.best },
+  explorer: { name: 'World explorer pin', goal: 'Play ten Tune Atlas rounds', target: 10,
+    count: (save: SaveData) => save.skills.origin.rounds },
+  baton: { name: 'Conductor’s baton', goal: 'Complete all learning path lessons', target: LESSONS.length,
+    count: lessonsDone },
   frost: seasonal('Snowfall earmuffs', 'December to February', 'frost'),
   bloom: seasonal('Blossom clip', 'March to May', 'bloom'),
   sun: seasonal('Sunset shades', 'June to August', 'sun'),
@@ -34,6 +43,14 @@ export const looks = {
 
 function skillsPlayed(save: SaveData) {
   return Object.values(save.skills).filter(skill => skill.rounds > 0).length
+}
+
+function totalRounds(save: SaveData) {
+  return Object.values(save.skills).reduce((sum, skill) => sum + skill.rounds, 0)
+}
+
+function lessonsDone(save: SaveData) {
+  return Object.values(save.path).filter(n => n >= LESSON_GOAL).length
 }
 
 export type Look = keyof typeof looks
@@ -51,7 +68,8 @@ export const layerIds = Object.keys(layers) as Layer[]
 type Item = Exclude<Look, 'classic'>
 export const slot: Record<Item, Layer> = {
   headphones: 'ears', frost: 'ears', beret: 'head', cap: 'head', beanie: 'head', crown: 'head',
-  sun: 'eyes', scarf: 'neck', leaf: 'neck', bloom: 'clip',
+  sun: 'eyes', glasses: 'eyes', hearts: 'eyes', studio: 'eyes', monocle: 'eyes',
+  scarf: 'neck', leaf: 'neck', bloom: 'clip', explorer: 'clip', baton: 'clip',
 }
 export const itemsFor = (layer: Layer) => lookIds.filter((id): id is Item => id !== 'classic' && slot[id] === layer)
 

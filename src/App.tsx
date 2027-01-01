@@ -1,5 +1,5 @@
 import { Outfit } from './components/Accessories'
-import { AvatarLook } from './components/Toneling'
+import { AvatarLook, StreakFlair } from './components/Toneling'
 import { resolveAvatar } from './state/avatar'
 import { UnlockNotice, Wardrobe } from './screens/Wardrobe'
 import { useSave } from './state/store'
@@ -46,7 +46,7 @@ export function App() {
 }
 
 function Game() {
-  const { look, avatar } = useSave()
+  const { look, avatar, streak } = useSave()
   const status = useEngineStatus()
   const route = useRoute()
   const [calibrating, setCalibrating] = useState(false)
@@ -97,6 +97,7 @@ function Game() {
           <Button variant="primary" onClick={() => void engine.unlock()}>Resume sound</Button>
         </div>
       )}
+      <StreakFlair.Provider value={streak.current}>
       <AvatarLook.Provider value={resolveAvatar(avatar)}>
       <Outfit.Provider value={look}>
         <ScreenBoundary key={route}>
@@ -126,6 +127,7 @@ function Game() {
         )}
       </Outfit.Provider>
       </AvatarLook.Provider>
+      </StreakFlair.Provider>
       {!route && !showPowerOn && (
         <footer className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
           <a href="#/credits" className="underline decoration-line underline-offset-4 hover:decoration-cream">
