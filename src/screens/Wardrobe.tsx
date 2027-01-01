@@ -4,7 +4,20 @@ import { badgeBook } from '../state/badges'
 import { useState } from 'react'
 import { Outfit } from '../components/Accessories'
 import { Toneling } from '../components/Toneling'
-import { Button, Tape } from '../components/ui'
+import { Button, Segmented, Tape } from '../components/ui'
+import {
+  BODY_COLORS,
+  CHEEK_STYLES,
+  EYE_COLORS,
+  FLAG_COLORS,
+  HAIR_COLORS,
+  HAIR_STYLES,
+  NOTE_SHAPES,
+  STEM_DIRS,
+  isDefaultAvatar,
+  resolveAvatar,
+  type Avatar,
+} from '../state/avatar'
 import { updateSave, useSave } from '../state/store'
 import { canWear, itemsFor, layerIds, layers, looks, lookIds, pieces, removeLayer, selected, slot, wear, withItem } from '../state/wardrobe'
 import type { SaveData } from '../state/save'
@@ -90,6 +103,7 @@ export function Wardrobe() {
         </>}
       </div>
     </section>
+    <AvatarCustomizer />
     {layerIds.map(layer => <section key={layer} className="grid gap-3">
       <h2 className="font-tape text-2xl text-tape">{layers[layer]}</h2>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -118,4 +132,179 @@ export function Wardrobe() {
       </div>
     </section>)}
   </main>
+}
+
+const NOTE_LABELS: Record<Avatar['note'], string> = {
+  eighth: 'Eighth',
+  quarter: 'Quarter',
+  sixteenth: 'Sixteenth',
+  half: 'Half',
+}
+
+const STEM_LABELS: Record<Avatar['stem'], string> = {
+  up: 'Up',
+  down: 'Down',
+}
+
+const CHEEK_LABELS: Record<Avatar['cheeks'], string> = {
+  none: 'None',
+  freckles: 'Freckles',
+  blush: 'Blush',
+}
+
+const HAIR_LABELS: Record<Avatar['hair'], string> = {
+  none: 'None',
+  curl: 'Curl',
+  spiky: 'Spiky',
+  swoop: 'Swoop',
+  bob: 'Bob',
+  ponytail: 'Ponytail',
+  buns: 'Buns',
+  waves: 'Waves',
+}
+
+function ColorSwatches({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: string
+  options: readonly { hex: string; name: string }[]
+  onChange: (hex: string) => void
+}) {
+  return (
+    <div className="grid gap-1.5">
+      <span className="text-sm font-semibold text-muted">{label}</span>
+      <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+        {options.map(option => {
+          const active = option.hex === value
+          return (
+            <button
+              key={option.hex}
+              type="button"
+              aria-label={label + ': ' + option.name}
+              aria-pressed={active}
+              title={option.name}
+              onClick={() => onChange(option.hex)}
+              className={
+                'size-10 rounded-full border-2 transition-transform hover:scale-105 ' +
+                (active ? 'border-cream ring-2 ring-key' : 'border-line')
+              }
+              style={{ backgroundColor: option.hex }}
+            />
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function AvatarCustomizer() {
+  const save = useSave()
+  const avatar = resolveAvatar(save.avatar)
+  const isDefault = isDefaultAvatar(avatar)
+
+  function setAvatar(patch: Partial<Avatar>) {
+    updateSave(data => {
+      const next = resolveAvatar({ ...resolveAvatar(data.avatar), ...patch })
+      if (isDefaultAvatar(next)) {
+        const rest = { ...data }
+        delete rest.avatar
+        return rest
+      }
+      return { ...data, avatar: next }
+    })
+  }
+
+  function resetAvatar() {
+    updateSave(data => {
+      const rest = { ...data }
+      delete rest.avatar
+      return rest
+    })
+  }
+
+  return (
+    <section className="grid gap-4 rounded-2xl bg-panel p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="font-tape text-2xl text-tape">Your Toneling</h2>
+          <p className="text-sm text-muted">Free from day one. Pick your note shape, stem direction, colors, cheeks, and hair.</p>
+        </div>
+        {!isDefault && (
+          <Button variant="quiet" onClick={resetAvatar}>
+            Reset avatar
+          </Button>
+        )}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-1.5">
+          <span className="text-sm font-semibold text-muted">Note shape</span>
+          <Segmented
+            label="Note shape"
+            value={avatar.note}
+            options={NOTE_SHAPES.map(value => ({ value, label: NOTE_LABELS[value] }))}
+            onChange={note => setAvatar({ note })}
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <span className="text-sm font-semibold text-muted">Stem &amp; flag</span>
+          <Segmented
+            label="Stem and flag direction"
+            value={avatar.stem}
+            options={STEM_DIRS.map(value => ({ value, label: STEM_LABELS[value] }))}
+            onChange={stem => setAvatar({ stem })}
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <span className="text-sm font-semibold text-muted">Cheeks</span>
+          <Segmented
+            label="Cheeks"
+            value={avatar.cheeks}
+            options={CHEEK_STYLES.map(value => ({ value, label: CHEEK_LABELS[value] }))}
+            onChange={cheeks => setAvatar({ cheeks })}
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <span className="text-sm font-semibold text-muted">Hair</span>
+          <Segmented
+            label="Hair"
+            value={avatar.hair}
+            options={HAIR_STYLES.map(value => ({ value, label: HAIR_LABELS[value] }))}
+            onChange={hair => setAvatar({ hair })}
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <ColorSwatches
+          label="Body color"
+          value={avatar.body}
+          options={BODY_COLORS}
+          onChange={body => setAvatar({ body })}
+        />
+        <ColorSwatches
+          label="Flag color"
+          value={avatar.flag}
+          options={FLAG_COLORS}
+          onChange={flag => setAvatar({ flag })}
+        />
+        <ColorSwatches
+          label="Hair color"
+          value={avatar.hairColor}
+          options={HAIR_COLORS}
+          onChange={hairColor => setAvatar({ hairColor })}
+        />
+        <ColorSwatches
+          label="Eye color"
+          value={avatar.eyeColor}
+          options={EYE_COLORS}
+          onChange={eyeColor => setAvatar({ eyeColor })}
+        />
+      </div>
+    </section>
+  )
 }

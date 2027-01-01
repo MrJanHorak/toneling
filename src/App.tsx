@@ -1,4 +1,6 @@
 import { Outfit } from './components/Accessories'
+import { AvatarLook } from './components/Toneling'
+import { resolveAvatar } from './state/avatar'
 import { UnlockNotice, Wardrobe } from './screens/Wardrobe'
 import { useSave } from './state/store'
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react'
@@ -44,7 +46,7 @@ export function App() {
 }
 
 function Game() {
-  const { look } = useSave()
+  const { look, avatar } = useSave()
   const status = useEngineStatus()
   const route = useRoute()
   const [calibrating, setCalibrating] = useState(false)
@@ -95,6 +97,7 @@ function Game() {
           <Button variant="primary" onClick={() => void engine.unlock()}>Resume sound</Button>
         </div>
       )}
+      <AvatarLook.Provider value={resolveAvatar(avatar)}>
       <Outfit.Provider value={look}>
         <ScreenBoundary key={route}>
           <Suspense fallback={<p role="status">Loading…</p>}>
@@ -122,6 +125,7 @@ function Game() {
           </Suspense>
         )}
       </Outfit.Provider>
+      </AvatarLook.Provider>
       {!route && !showPowerOn && (
         <footer className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
           <a href="#/credits" className="underline decoration-line underline-offset-4 hover:decoration-cream">

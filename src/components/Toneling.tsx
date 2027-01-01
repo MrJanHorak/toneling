@@ -1,8 +1,11 @@
-import { useContext, type ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
+import { DEFAULT_AVATAR, resolveAvatar, type Avatar } from '../state/avatar'
 import { accessories, Outfit } from './Accessories'
 import { selected, pieces, type Look } from '../state/wardrobe'
 
 export type Mood = 'asleep' | 'ready' | 'listening' | 'thinking' | 'happy' | 'encouraging'
+
+export const AvatarLook = createContext<Avatar>(DEFAULT_AVATAR)
 
 const MOUTHS: Record<Mood, string> = {
   asleep: 'M44 79q4 2 8 0',
@@ -13,27 +16,177 @@ const MOUTHS: Record<Mood, string> = {
   encouraging: 'M41 78q7 5 15 0',
 }
 
+function HairBack({ style, color }: { style: Avatar['hair']; color: string }) {
+  if (style === 'ponytail') {
+    return (
+      <g>
+        <path
+          d="M22 50c-12 2 -19 14 -14 27c4 -4 8 -9 10 -15c3 6 4 12 3 18c8 -8 10 -19 7 -28z"
+          fill={color} stroke="#23201a" strokeWidth="2.2" strokeLinejoin="round"
+        />
+        <circle cx="24" cy="51" r="4" fill="#f29ac4" stroke="#23201a" strokeWidth="1.8" />
+      </g>
+    )
+  }
+  if (style === 'waves') {
+    return (
+      <path
+        d="M15 62c-8 10 -8 28 -1 38c6 -2 11 -6 14 -12c14 10 34 10 50 -2c5 6 10 9 16 10c6 -13 4 -30 -5 -41z"
+        fill={color} stroke="#23201a" strokeWidth="2.2" strokeLinejoin="round"
+      />
+    )
+  }
+  if (style === 'buns') {
+    return (
+      <g>
+        <circle cx="26" cy="46" r="10.5" fill={color} stroke="#23201a" strokeWidth="2.2" />
+        <circle cx="67" cy="36" r="10.5" fill={color} stroke="#23201a" strokeWidth="2.2" />
+      </g>
+    )
+  }
+  return null
+}
+
+function Hair({ style, color }: { style: Avatar['hair']; color: string }) {
+  if (style === 'none') return null
+  if (style === 'curl') {
+    return (
+      <path
+        d="M42 44c0 -10 14 -12 16 -2c4 -6 14 -2 10 6"
+        fill="none" stroke={color} strokeWidth="5" strokeLinecap="round"
+      />
+    )
+  }
+  if (style === 'spiky') {
+    return (
+      <path
+        d="M34 49l6 -14l8 9l8 -13l6 12l8 -7l-2 13"
+        fill={color} stroke="#23201a" strokeWidth="2.5" strokeLinejoin="round"
+      />
+    )
+  }
+  if (style === 'bob') {
+    return (
+      <path
+        d="M12 72c-1 -23 15 -35 38 -36c19 -1 34 10 37 28c-6 -4 -11 -9 -14 -15c-11 5 -26 7 -41 4c-5 7 -11 14 -20 19z"
+        fill={color} stroke="#23201a" strokeWidth="2.2" strokeLinejoin="round"
+      />
+    )
+  }
+  if (style === 'ponytail') {
+    return (
+      <path
+        d="M21 57c6 -15 24 -22 44 -16c-8 2 -14 5 -18 10c-8 -3 -17 -1 -26 6z"
+        fill={color} stroke="#23201a" strokeWidth="2.2" strokeLinejoin="round"
+      />
+    )
+  }
+  if (style === 'buns') {
+    return (
+      <path
+        d="M22 57c6 -15 24 -22 43 -15c-7 2 -13 5 -17 10c-8 -3 -17 -1 -26 5z"
+        fill={color} stroke="#23201a" strokeWidth="2.2" strokeLinejoin="round"
+      />
+    )
+  }
+  if (style === 'waves') {
+    return (
+      <path
+        d="M15 62c4 -19 22 -28 45 -25c14 2 24 9 29 20c-8 -2 -16 -6 -22 -12c-11 8 -26 11 -39 8c-4 4 -8 7 -13 9z"
+        fill={color} stroke="#23201a" strokeWidth="2.2" strokeLinejoin="round"
+      />
+    )
+  }
+  return (
+    <path
+      d="M27 56c4 -17 24 -22 39 -12c-8 1 -14 5 -18 11c-6 -4 -14 -3 -21 1z"
+      fill={color} stroke="#23201a" strokeWidth="2" strokeLinejoin="round"
+    />
+  )
+}
+
+function Cheeks({ style }: { style: Avatar['cheeks'] }) {
+  if (style === 'none') return null
+  if (style === 'blush') {
+    return (
+      <g opacity="0.45">
+        <ellipse cx="28" cy="76" rx="5.5" ry="3.2" fill="#ff8061" />
+        <ellipse cx="69" cy="71" rx="5.5" ry="3.2" fill="#ff8061" />
+      </g>
+    )
+  }
+  return (
+    <g fill="#7c4a1d" opacity="0.72">
+      <circle cx="26" cy="74" r="1.4" />
+      <circle cx="30" cy="76.5" r="1.2" />
+      <circle cx="28.5" cy="72" r="1.1" />
+      <circle cx="67" cy="70" r="1.4" />
+      <circle cx="71" cy="72" r="1.2" />
+      <circle cx="69" cy="68" r="1.1" />
+    </g>
+  )
+}
+
 /** The guide: a notehead with a stem for an antenna. Bobs its flag while music plays. */
-export function Toneling({ mood, className = '' }: { mood: Mood; className?: string }) {
+export function Toneling({ mood, className = '', avatar }: { mood: Mood; className?: string; avatar?: Avatar }) {
+  const ctx = useContext(AvatarLook)
+  const resolved = resolveAvatar(avatar ?? ctx)
   return (
     <svg viewBox="0 0 110 120" className={className} role="img" aria-label="Toneling">
-      <NoteHead mood={mood} />
+      <AvatarLook.Provider value={resolved}>
+        <NoteHead mood={mood} />
+      </AvatarLook.Provider>
     </svg>
   )
 }
 
 export function NoteHead({ mood, fallback = 'classic' }: { mood: Mood; fallback?: Look }) {
   const look = useContext(Outfit)
+  const avatar = resolveAvatar(useContext(AvatarLook))
   const worn = pieces(look === 'classic' ? fallback : look)
   const closed = mood === 'asleep' || mood === 'happy'
   const gaze = mood === 'thinking' ? { x: 2, y: -3 } : { x: 0, y: 0 }
+  const stemDown = avatar.stem === 'down'
+  const stemX = stemDown ? 18 : 84
+  const showSingleFlag = avatar.note === 'eighth' || avatar.note === 'sixteenth'
+  const showDoubleFlag = avatar.note === 'sixteenth'
+  const isHalf = avatar.note === 'half'
+
   return (
     <g className={mood === 'listening' ? 'motion-safe:animate-[bob_0.7s_ease-in-out_infinite]' : ''}>
-      <path d="M40 98q-3 9 -12 10M62 96q3 9 12 10" fill="none" stroke="#c98f2a" strokeWidth="6" strokeLinecap="round" />
-      <path d="M84 58V8" fill="none" stroke="#f2b544" strokeWidth="7" strokeLinecap="round" />
-      <path d="M84 8c2 15 21 15 17 36c-2 -11 -10 -14 -17 -16z" fill="#ff8061" />
-      <ellipse cx="51" cy="72" rx="39" ry="29" transform="rotate(-16 51 72)" fill="#f2b544" />
-      <ellipse cx="38" cy="56" rx="13" ry="5" transform="rotate(-28 38 56)" fill="#fbdc9a" />
+      <path d="M40 98q-3 9 -12 10M62 96q3 9 12 10" fill="none" stroke={avatar.body} strokeWidth="6" strokeLinecap="round" opacity="0.82" />
+      {stemDown ? (
+        <path d={`M${stemX} 80V116`} fill="none" stroke={avatar.body} strokeWidth="7" strokeLinecap="round" />
+      ) : (
+        <path d={`M${stemX} 58V8`} fill="none" stroke={avatar.body} strokeWidth="7" strokeLinecap="round" />
+      )}
+      {showSingleFlag && (
+        stemDown ? (
+          <path d={`M${stemX} 116c2 -15 18 -14 15 -31c-2 9 -9 12 -15 14z`} fill={avatar.flag} />
+        ) : (
+          <path d={`M${stemX} 8c2 15 21 15 17 36c-2 -11 -10 -14 -17 -16z`} fill={avatar.flag} />
+        )
+      )}
+      {showDoubleFlag && (
+        stemDown ? (
+          <path d={`M${stemX} 102c2 -14 17 -13 14 -28c-2 8 -8 11 -14 13z`} fill={avatar.flag} opacity="0.92" />
+        ) : (
+          <path d={`M${stemX} 23c2 14 19 14 16 32c-2 -10 -9 -12 -16 -14z`} fill={avatar.flag} opacity="0.92" />
+        )
+      )}
+      <HairBack style={avatar.hair} color={avatar.hairColor} />
+      {isHalf ? (
+        <>
+          <ellipse cx="51" cy="72" rx="39" ry="29" transform="rotate(-16 51 72)" fill="#1f2426" stroke={avatar.body} strokeWidth="8" />
+          <ellipse cx="51" cy="72" rx="31" ry="21" transform="rotate(-16 51 72)" fill={avatar.body} opacity="0.22" />
+        </>
+      ) : (
+        <>
+          <ellipse cx="51" cy="72" rx="39" ry="29" transform="rotate(-16 51 72)" fill={avatar.body} />
+          <ellipse cx="38" cy="56" rx="13" ry="5" transform="rotate(-28 38 56)" fill="#fffaf0" opacity="0.45" />
+        </>
+      )}
+      <Hair style={avatar.hair} color={avatar.hairColor} />
       {worn.eyes ? null : closed ? (
         <path
           d={mood === 'happy' ? 'M30 68q5 -7 10 0M57 64q5 -7 10 0' : 'M30 66q5 5 10 0M57 62q5 5 10 0'}
@@ -43,10 +196,11 @@ export function NoteHead({ mood, fallback = 'classic' }: { mood: Mood; fallback?
         <>
           <ellipse cx="35" cy="66" rx="6.500" ry="7.500" fill="#fffaf0" />
           <ellipse cx="62" cy="62" rx="6.500" ry="7.500" fill="#fffaf0" />
-          <circle cx={36 + gaze.x} cy={67 + gaze.y} r="3.800" fill="#23201a" />
-          <circle cx={62 + gaze.x} cy={63 + gaze.y} r="3.800" fill="#23201a" />
+          <circle cx={36 + gaze.x} cy={67 + gaze.y} r="3.800" fill={avatar.eyeColor} />
+          <circle cx={62 + gaze.x} cy={63 + gaze.y} r="3.800" fill={avatar.eyeColor} />
         </>
       )}
+      <Cheeks style={avatar.cheeks} />
       <path
         d={MOUTHS[mood]}
         fill={mood === 'happy' || mood === 'listening' ? '#23201a' : 'none'}

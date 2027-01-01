@@ -1,5 +1,6 @@
 import { basicStyle, earnedStyle, portraitColors, type PortraitColor, type Style } from './profile'
 import { creditWeek, parseWeeks } from '../game/weekly'
+import { parseAvatar, type Avatar } from './avatar'
 import { restoreLook, type OutfitLook } from './wardrobe'
 import { parseFollowing, parseCollections, type Collection } from './discovery'
 import { decodeAssignment, roundCount } from '../game/assignment'
@@ -36,6 +37,7 @@ export interface SaveData {
   style: Style
   portrait: PortraitColor
   look: OutfitLook
+  avatar?: Avatar
   finishedChallenge: boolean
   settings: Settings
   /** Player's tap latency in ms, or null until calibrated. */
@@ -224,6 +226,8 @@ export function parseSave(text: string | null): SaveData {
   save.finishedChallenge ||= save.assignments.some(completed)
   save.style = earnedStyle(save, raw.style)
   save.look = restoreLook(save, raw.look)
+  const avatar = parseAvatar(raw.avatar)
+  if (avatar) save.avatar = avatar
   return save
 }
 
