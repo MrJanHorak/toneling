@@ -2,7 +2,7 @@ import { engine } from '../audio/engine'
 import { ChallengeArt } from '../components/ChallengeArt'
 import { useRef, useState } from 'react'
 import { ScoreBar } from '../components/ScoreBar'
-import { Button, Tape, accent } from '../components/ui'
+import { Button, Meter, Tape, accent } from '../components/ui'
 import { LESSON_GOAL, LESSON_PASS, LESSONS, recommendedLesson } from '../game/path'
 import type { Lesson } from '../game/path'
 import { makePrompt } from '../game/make'
@@ -49,7 +49,7 @@ function LessonRound({ lesson }: { lesson: Lesson }) {
       {result && (
         <ScoreBar result={result} skillScore={SKILLS[lesson.skill].score}>
           <p className="w-full text-sm" role="status">{count >= LESSON_GOAL ? 'Lesson complete!' : points >= LESSON_PASS ? `That round counts. ${LESSON_GOAL - count} more to complete the lesson.` : 'Try another round when you are ready.'}</p>
-          {count >= LESSON_GOAL && next && <a href={`#/path/${next.id}`} className={linkStyle}>Next: {next.title}</a>}
+          {count >= LESSON_GOAL && next && <a href={`#/path/${next.id}`} onClick={() => { if (engine.getStatus() !== 'ready') void engine.unlock() }} className={linkStyle}>Next: {next.title}</a>}
           <Button variant="primary" onClick={() => {
             credited.current = false
             setResult(null)
@@ -76,7 +76,10 @@ export function LearningPath({ lessonId }: { lessonId?: string }) {
       <section className="rounded-2xl bg-panel p-6">
         <Tape as="h1" className="text-3xl">Learning path</Tape>
         <p className="mt-3 max-w-prose text-pretty">Build your ear from melodic shape and a steady beat to full-scale melodies and syncopation. Every lesson uses the existing practice rounds; you can play them in any order.</p>
-        <p className="mt-3 text-sm text-muted">{complete} of {LESSONS.length} lessons complete. Two rounds scoring at least {LESSON_PASS} out of 1,000 complete each lesson.</p>
+        <div className="mt-3 max-w-sm">
+          <Meter value={complete / LESSONS.length} label={`${complete} of ${LESSONS.length} lessons complete`} />
+        </div>
+        <p className="mt-2 text-sm text-muted">{complete} of {LESSONS.length} lessons complete. Two rounds scoring at least {LESSON_PASS} out of 1,000 complete each lesson.</p>
         {recommended && <a className={`${linkStyle} mt-4`} href={`#/path/${recommended.id}`} onClick={() => { if (engine.getStatus() !== 'ready') void engine.unlock() }}>Next: {recommended.title}</a>}
         {!recommended && <p className="mt-4 font-semibold">You completed the path. Revisit any lesson below.</p>}
       </section>
