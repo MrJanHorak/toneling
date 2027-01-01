@@ -39,7 +39,6 @@ export function WeeklyChallenge({ onShelf = false }: { onShelf?: boolean }) {
             {played === 3 ? 'Results & replay' : played ? 'Continue · ' + played + '/3' : 'Play weekly challenge'}
           </a>
           {typeof location !== 'undefined' && <ShareText compact label="Share challenge" text={appLink() + '#/a/' + week.code} />}
-          {!onShelf && false}
         </div>
       </div>
     </div>

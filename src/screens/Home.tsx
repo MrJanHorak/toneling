@@ -4,11 +4,11 @@ import { ChallengeArt } from '../components/ChallengeArt'
 import { useAccount } from '../account/account'
 import { ProgressBackup } from './ProgressBackup'
 import { Toneling } from '../components/Toneling'
+import { ATLAS } from '../content/atlas'
 import { Meter, Tape, accent, formatPoints } from '../components/ui'
 import { DAILY_ROUNDS, localDay } from '../game/daily'
-import { spotKindOf } from '../game/make'
 import type { Skill } from '../game/prompts'
-import { accuracy, activeStreak, dailyTotals, dueSpots } from '../state/save'
+import { accuracy, activeStreak, dailyTotals } from '../state/save'
 import type { SaveData } from '../state/save'
 import { useSave } from '../state/store'
 import { comebackCount } from '../game/comebackQueue'
@@ -81,14 +81,15 @@ function ComebackCard({ count }: { count: number }) {
   )
 }
 
+const ATLAS_COUNTRY_COUNT = new Set(ATLAS.map((t) => t.originCountryIso)).size
+
 /** One mode as a compact channel strip: level meter on top, tape label, faceplate notes. */
 function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
   const acc = accuracy(save, SKILLS[skill].score)
   const tempo = skill === 'rhythm' ? accuracy(save, 'tempo') : null
-  const kind = spotKindOf(skill)
-  const due = kind ? dueSpots(save, kind).slice(0, 3) : []
   const percent = (n: number) => `${Math.round(n * 100)}%`
   const summary = acc === null ? 'Not played yet' : `${percent(acc)} ${skill === 'unmask' ? 'of beats named' : 'accuracy'}`
+  const atlasRounds = save.skills.origin.rounds
   return (
     <section style={accent(skill)} className="flex flex-col gap-3 rounded-2xl bg-panel p-4">
       <div className="flex flex-col gap-1.5">
@@ -103,9 +104,10 @@ function Channel({ skill, save }: { skill: Skill; save: SaveData }) {
         <ChallengeArt kind={skill} className="w-1/4 max-w-20 shrink-0" />
       </div>
       <p className="text-sm text-pretty text-cream/90">{SKILLS[skill].pitch}</p>
-      {due.length > 0 && (
-        <p className="text-xs text-pretty text-muted">
-          Coming back: <span className="text-cream">{due.join(', ')}</span>
+      {skill === 'atlas' && (
+        <p className="text-xs text-muted">
+          {ATLAS.length} tunes · {ATLAS_COUNTRY_COUNT} countries
+          {atlasRounds > 0 && ` · ${atlasRounds} played`}
         </p>
       )}
       <a href={`#/${skill}`} onClick={unlockAudio} className={`${linkButton} mt-auto bg-(--accent) text-sm text-ink`}>Practice</a>
