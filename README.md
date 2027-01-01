@@ -6,9 +6,9 @@ Toneling is a browser game for training your ear and discovering where tunes com
 
 ## Play
 
-- **Learning path:** ten lessons progress from melodic shape and basic rhythm to full-scale melodies and syncopation. Complete two rounds at 700/1,000 or better to finish a lesson, or choose any lesson in any order.
-- **Daily Practice:** five date-seeded rounds in melody, rhythm, key and geography, with a spoiler-free share card. A run is worth up to 25,000 points.
-- **Comebacks:** missed keys, intervals and subdivisions return for practice; two successful rounds clear a weak spot from the queue.
+- **Learning path:** 14 lessons progress from melodic shape and basic rhythm to full-scale melodies, syncopation, pitch drift, odd-one-out, stems and world tunes. Complete two rounds at 700/1,000 or better to finish a lesson, or choose any lesson in any order.
+- **Toneling Daily:** five date-seeded rounds with a deterministic 7-day rotation across all seven skills and drill variations (always ending with Tune Atlas; Saturday keeps the classic lineup) and a spoiler-free share card. A run is worth up to 25,000 points.
+- **Review:** missed keys, intervals and subdivisions return for practice; two successful rounds clear a weak spot from the queue.
 - **Community** offers ten studio sets, reviewed player creations and an optional daily bonus. Browse and play as a guest. Sign in to submit your own work for review.
 - **Shared challenges:** choose modes and levels, write a four- or eight-beat rhythm or a melody of 4–16 notes, or make an odd-one-out version. Creators can also ask players to guess a written rhythm’s tempo, tune a shifted melody, or sing a melody back. Share a link with friends or a class. Sign in to keep a private library, share a saved link again, or load a copy to adapt it. Players can share their results as text.
 
@@ -39,26 +39,61 @@ Under **Create → Mode**, choose **Write a rhythm** or **Write a melody**. Star
 
 ## Dress Toneling
 
-Open **Dress Toneling** on Home or **Open wardrobe** in Account. Choose **Wear** to combine up to five unlocked pieces, one each for ears, head, eyes, neck and clip. Each card previews the item with the rest of your outfit. A hat replaces another hat, while headphones and a scarf stay put. Tap an equipped item or choose **Remove** to take it off. **Reset to Classic** clears the outfit and keeps your unlocks. Your choice has no effect on scoring. It only appears on your creator page if you publish your portrait.
+Open **Dress Toneling** on Home or **Open wardrobe** in Account. The wardrobe uses a single **Your Toneling** preview card with compact illustrated dropdowns matching **Your profile**. Your choices have no effect on scoring and stay private unless you publish your portrait.
+
+### Free appearance options
+
+Available from day one (and omitted from saved JSON when left at default):
+
+- **Note shape:** Eighth, Quarter, Sixteenth or Half.
+- **Stem & flag:** Up or Down, plus a **Dotted note** toggle.
+- **Hair:** 12 styles (None, Curl, Spiky, Swoop, Bob, Ponytail, Buns, Waves, Braids, Afro, High bun, Side ponytail).
+- **Face:** Cheeks (None, Freckles, Blush), Face detail (None, Lashes, Dimples, Beauty mark, Band-aid) and resting Smile (Classic smile, Big grin, Shy smirk, Cat smile).
+- **Colors:** 8 Body colors, 8 Flag colors, 10 independent Hair colors and 6 Eye colors.
+- **Streak flair:** Active Toneling Daily streaks automatically add subtle sparkles and glow at 3+, 7+ and 14+ days.
+
+Use **Reset avatar** to restore defaults without changing your outfit or unlocks.
+
+### Unlockable accessories
+
+Combine up to five unlocked pieces—one each for **Earwear**, **Hats & crowns**, **Eyewear**, **Neckwear** and **Clips**. Locked options stay visible inside each dropdown (grayed out with a lock icon and progress hint) and are listed with direct links under **How to unlock more accessories**. Tap an equipped chip to take it off or **Reset outfit** to return to Classic.
 
 ![Toneling wearing headphones, a scarf, a beret, a cap, a beanie and a crown](docs/toneling-wardrobe.png)
 
-| Accessory | How to earn it |
-| --- | --- |
-| Studio headphones | Finish a round that records a skill score. |
-| Tour scarf | Finish a Community or shared challenge. |
-| Jazz beret | Complete one learning path lesson. |
-| Road crew cap | Record scores in five different skills. A single round can test more than one skill. |
-| Beat beanie | Record ten rhythm rounds. |
-| Encore crown | Reach a three-day Daily Practice streak. Your best streak counts. |
-| Snowfall earmuffs | Finish a weekly challenge starting in December, January or February. |
-| Blossom clip | Finish a weekly challenge starting in March, April or May. |
-| Sunset shades | Finish a weekly challenge starting in June, July or August. |
-| Maple bow tie | Finish a weekly challenge starting in September, October or November. |
+| Layer | Accessory | How to earn it |
+| --- | --- | --- |
+| Earwear | Studio headphones | Finish a round that records a skill score. |
+| Earwear | Studio earbuds | Play five scored rounds. |
+| Earwear | Gold hoop earrings | Play ten Key Wheel rounds. |
+| Earwear | Star ear cuff | Try seven scored skills. |
+| Earwear | Snowfall earmuffs | Finish a weekly challenge starting in December, January or February. |
+| Hats & crowns | Jazz beret | Complete one learning path lesson. |
+| Hats & crowns | Road crew cap | Record scores in five different skills. |
+| Hats & crowns | Beat beanie | Record ten rhythm rounds. |
+| Hats & crowns | Vinyl bucket hat | Play ten Sequence & Contour rounds. |
+| Hats & crowns | Encore crown | Reach a three-day Toneling Daily streak. Your best streak counts. |
+| Hats & crowns | Gold laurel wreath | Reach a 30-day Toneling Daily streak. |
+| Eyewear | Round wire glasses | Play three scored rounds. |
+| Eyewear | Heart shades | Try three scored skills. |
+| Eyewear | Retro studio frames | Play five Tune Atlas rounds. |
+| Eyewear | Star shades | Play five odd-one-out rounds. |
+| Eyewear | Sunset shades | Finish a weekly challenge starting in June, July or August. |
+| Eyewear | Monocle | Reach a seven-day Toneling Daily streak. |
+| Neckwear | Tiny bow tie | Play two scored rounds. |
+| Neckwear | Tour scarf | Finish a Community or shared challenge. |
+| Neckwear | Clef choker | Play five Key Wheel rounds. |
+| Neckwear | Silk ascot | Complete seven learning path lessons. |
+| Neckwear | Pearl necklace | Reach a 14-day Toneling Daily streak. |
+| Neckwear | Maple bow tie | Finish a weekly challenge starting in September, October or November. |
+| Clips | Treble clef pin | Complete three learning path lessons. |
+| Clips | Sharp hairpin | Play five tuning rounds. |
+| Clips | Vinyl record pin | Play five meter rounds. |
+| Clips | Star sticker | Play 15 scored rounds. |
+| Clips | World explorer pin | Play ten Tune Atlas rounds. |
+| Clips | Conductor’s baton | Complete all 14 learning path lessons. |
+| Clips | Blossom clip | Finish a weekly challenge starting in March, April or May. |
 
-The Monday that starts the week determines the season. Past qualifying weeks count. You can wear earned accessories throughout the year.
-
-Existing records count when you first open the wardrobe. Older saves can grant the scarf if a completed challenge is still in Recent. Once earned it stays with your progress even when the challenge leaves Recent.
+The Monday that starts the week determines the seasonal challenge. Past qualifying weeks count. You can wear earned accessories throughout the year. Existing records count automatically when you first open the wardrobe, and older saves keep the Tour scarf once earned even after a challenge leaves Recent.
 
 ## Community and repeat play
 
@@ -250,7 +285,7 @@ Guests can open **Back up or restore guest progress** at the bottom of Home. Sig
 
 - `src/game/`: pure rules with no DOM or audio. Theory, seeded prompt generators, scoring, hints.
 - `src/audio/`: `engine.ts` owns the only `AudioContext`. `types.ts` defines `AudioAdapter`, the only audio surface the rest of the app uses. `toneAdapter.ts` implements it on Tone.js's Transport. `bandPlayer.ts` plays the stems of a track through a SoundFont (spessasynth in an AudioWorklet), driven by that same Transport. `microphone.ts`, `clapProcessor.js` and `pitch.ts` listen to claps and singing.
-- `src/content/`: `atlas.ts` holds the 24 tunes of the world map, written in a small subset of ABC notation (`abc.ts`). `world.json` holds the country shapes, keyed by ISO code. The other files are the 60 Stem Unmask tracks. `catalog.ts` is the set list and manifest, `arrange.ts` turns a melody and a drum loop into four stems, `tunes.json` and `grooves.json` are written by `scripts/`.
+- `src/content/`: `atlas.ts` holds the 100 tunes of the world map across 88 countries (including odd meters `5/4`, `7/8` and `8/8` and grooves `habanera`, `rachenitsa` and `lesnoto`), written in a small subset of ABC notation (`abc.ts`). `world.json` holds the country shapes, keyed by ISO code. The other files are the 60 Stem Unmask tracks. `catalog.ts` is the set list and manifest, `arrange.ts` turns a melody and a drum loop into four stems, `tunes.json` and `grooves.json` are written by `scripts/`.
 - `src/state/`: versioned save data, including the last 14 finished dailies for the share cards.
 - `src/rounds/`: the seven core rounds shared by practice, the daily, comebacks and assignments, plus three custom performance rounds and five challenge variations.
 - `src/types/track.ts`: `TrackManifestItem`, the schema every track fills in.
@@ -266,7 +301,7 @@ Guests can open **Back up or restore guest progress** at the bottom of Home. Sig
 
 ## Comebacks, assignments and the microphone
 
-- **Learning path.** `#/path` recommends ten short lessons, from contour and simple rhythm to full-scale melodies and syncopation. Players can choose any lesson. Two rounds scoring at least 700/1,000 complete a lesson; progress is saved locally and lesson rounds also update the normal skill and comeback records. Lesson settings do not change the player's free-practice settings.
+- **Learning path.** `#/path` recommends 14 short lessons, from contour and simple rhythm to full-scale melodies, syncopation, pitch drift, odd-one-out, stems and world tunes. Players can choose any lesson. Two rounds scoring at least 700/1,000 complete a lesson; progress is saved locally and lesson rounds also update the normal skill and review records. Lesson settings do not change the player's free-practice settings.
 - **Comebacks.** A missed key, interval or subdivision is owed two good rounds (`owed` in `save.ts`). Half of the practice rounds bring one back if the level allows it, but never the one from a moment ago. `#/comebacks` plays the queue. Prompt generators take the weak spot as an optional `focus`. Without one, a seed gives the same round as before.
 - **Shared challenges.** `#/challenge` builds a link that holds the version, seed, rounds and title (`assignment.ts`). Existing preset-only links keep version 1. Links containing written music use version 2 and store the notes or beats in the URL, so a creator can share them without an account. Creator-only tempo, tuning and sing-back rounds also use version 2. Keep mode letters and level codes stable for existing links. Changes to a prompt generator can change the questions behind existing preset links.
 - **Microphone.** Off until the player switches it on, and closed when they leave the mode or hide the tab. Nothing is recorded, stored or sent. While claps are graded, the clicks stop after the count-in, so the microphone can't hear them. Claps have their own calibration.
@@ -333,7 +368,7 @@ node scripts/trim_soundfont.mjs FluidR3Mono_GM.sf3 src/assets/band.sf3
 ## The world map and the daily
 
 - A pin inside the right country scores 1,000. Otherwise the distance to that country's closest border goes through `scoreGeoDistance()`. Each further pin takes 10% off, and the best one counts.
-- The map has no tune yet from Africa, South Asia or the Middle East: no source with a clear license and reliable notation was at hand.
-- The daily is seeded with the player's local date. `daily.ts` builds its five rounds: sequence, rhythm, key, rhythm, atlas. Changing the order of `ATLAS`, or adding to it, changes which tune a date gets, and which tunes assignments and the tuner pick.
+- The map now includes 100 public-domain tunes across 88 countries, including entries from Africa, South Asia, the Middle East, Europe, the Americas, East/Southeast Asia and Oceania.
+- The daily is seeded with the player's local date. `daily.ts` uses a deterministic 7-day rotation across all seven skills and drill variations, always ending on `atlas` (Saturday keeps the classic `sequence, rhythm, key, rhythm, atlas` lineup). Changing the order of `ATLAS`, or adding to it, changes which tune a date gets, and which tunes assignments and the tuner pick.
 - To add an atlas tune, add an entry to `atlas.ts`. The first clue must not name the place, which a test checks. Every bar is checked for length.
 - `node scripts/build_map.mjs` rebuilds `world.json`. At this scale the source leaves out very small countries, such as Malta and Singapore.

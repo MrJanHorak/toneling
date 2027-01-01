@@ -21,7 +21,9 @@ The next release should let a player discover a challenge, improve a score and s
 
 ## Mascot customization
 
-- Ten optional accessories use saved skill scores, lesson progress, best streaks and challenge completion. Players can preview and equip a look from Home or Account. The wardrobe works for guests and signed-in players.
+- Free day-one **Appearance** controls let players choose note shape (eighth, quarter, sixteenth, half), stem and flag direction (up or down), dotted note toggle, 12 hairstyles, 10 hair colors, 8 body/flag colors, 6 eye colors, cheeks, 5 face details and 4 resting smiles.
+- Thirty optional accessories across five layers (earwear, hats & crowns, eyewear, neckwear, clips) unlock via saved skill scores, lesson progress, best streaks, weekly challenges and Tune Atlas rounds, alongside subtle streak flair at 3+, 7+ and 14+ days.
+- The wardrobe uses compact illustrated dropdowns with grayed-out locked items, progress hints and a collapsible unlock guide. It works for guests and signed-in players. `firestore.rules` allows all 30 accessories in public portraits.
 
 ## Weekly events and achievements
 
@@ -44,7 +46,7 @@ The next release should let a player discover a challenge, improve a score and s
 ## Before wider release
 
 1. Run the [release checklist](docs/device-validation.md) on real devices and in a test Firebase project. Check audio, keyboard navigation, first-result sharing, review, withdrawal and sign-out. The emulator covers rules only.
-2. Deploy the updated sharing rules before the client. Verify mixed status reads in a test project, then limit submission volume and design feedback for declined submissions.
+2. Deploy the updated Firestore rules (including `validOutfit` for all 30 wardrobe accessories) before the client. Verify mixed status reads in a test project, then limit submission volume and design feedback for declined submissions.
 3. Validate recovery across devices, measure real-device loading times and version question generation for long-lived classroom links.
 
 ## Later milestones
